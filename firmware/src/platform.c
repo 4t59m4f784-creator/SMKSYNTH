@@ -458,6 +458,9 @@ static int32_t abuf[2u * HALF_WORDS] __attribute__((aligned(4)));
 static volatile int32_t master_q12 = 2048;
 static void app_audio(int32_t *out, uint32_t n);
 static void app_main(void);
+#if BOARD_SMK37 && OBV_DUAL_CORE
+static unsigned app_load_audio_core_preference(void);
+#endif
 
 #if OBV_DUAL_CORE
 static volatile uint32_t dc_irq_peak_ticks,dc_irq_overruns,dc_clips;
@@ -626,6 +629,17 @@ void fm1_cstart(void)
 #endif
     smk_owner_check();
 #endif
+#if OBV_DUAL_CORE
+#if BOARD_SMK37
+#if OBV_VOICE_HW
+    unsigned want_cpu1 = !boot_mode && !b2_pending && app_load_audio_core_preference();
+#else
+    unsigned want_cpu1 = !boot_mode && app_load_audio_core_preference();
+#endif
+#else
+    unsigned want_cpu1 = !boot_mode;
+#endif
+#endif
     fm1_audio_init(abuf, HALF_WORDS, isr_alnk0, 3);   /* (abuf is zero: .bss) */
     usb_start();
 #if BOARD_SMK37
@@ -641,7 +655,7 @@ void fm1_cstart(void)
     }
     if ((p3 & 4u) && (fm1_mc_bar.barred & 2u)) fm1_mc_bar_set();
     fm1_mc_bar.barred &= ~2u;
-    if (!boot_mode && !fm1_mc_barred()) fm1_mc_start();
+    if (want_cpu1 && !fm1_mc_barred()) fm1_mc_start();
 #endif
     fm1_guard_lock_top();
     fm1_irq_enable_all();

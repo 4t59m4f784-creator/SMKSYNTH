@@ -12,8 +12,7 @@ static void su3_tempo_turn(int e){
 static void su3_source_set(unsigned source){
  source=!!source;if(source==ctl_pattern_tempo)return;ctl_pattern_tempo=source;
  if(source&&pattern_tempo(&pat)){set.tempo=(uint8_t)pattern_tempo(&pat);ctl_tempo=set.tempo;set_dirty=1;set_t=fm1_ms;}
- mm_data.reserved[0]=0x5A;mm_data.reserved[1]=(uint8_t)(zm_zoom|(source<<1));
- zm_theme_pending=1;zm_theme_t=fm1_ms;su2_redraw();
+ zm_system_changed();su2_redraw();
 }
 static void su3_tempo_draw(void){
  for(unsigned y=0;y<240;y+=120){mui_begin(y);zm_head("TEMPO SOURCE","GLOBE",'G');

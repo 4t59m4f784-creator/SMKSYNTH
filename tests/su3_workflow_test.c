@@ -12,11 +12,9 @@ int main(){
  const char*names[]={"WARM STR","SOFT PAD","DEEP BASS","DRUM"};
  for(unsigned t=0;t<NTRK;t++){patch_from_factory(&live_p[t],&FACT_INIT);memset(live_p[t].v+NPARAM,' ',PATCH_NAME);memcpy(live_p[t].v+NPARAM,names[t],strlen(names[t]));trk_prog[t]=22+t*10;set.mix_lvl[t]=100;}
  fx_sync();mix_apply();
- /* Real encoder -> immediate master controls, with neither pattern switch nor save. */
- page=PG_MIXER;mix_row=6;layer=0;memset(host_enc,0,sizeof host_enc);host_enc[0]=2;host_enc[1]=-2;host_enc[2]=2;host_enc[3]=2;panel_encoders();
- assert(set.m_vol==ctl_m_vol&&set.m_dj==ctl_m_dj&&set.m_drive==ctl_m_drive&&set.m_comp==ctl_m_comp);assert(ctl_m_comp&&ctl_m_drive&&ctl_m_dj!=64);
- /* All six actual mixer grids receive exactly their four part badges. */
- zm_zoom=1;for(unsigned row=0;row<7;row++){mix_row=row;draw_page();if(row<6)for(unsigned i=0;i<4;i++)assert(fb[(54+i/2*76)*240+4+i%2*120]==C_TRKC[i]);if(row==0)snap("mixer-levels");if(row==3)snap("send-delay");}
+ page=PG_MIXER;layer=0;
+ assert(sizeof MIX_ROWS / sizeof MIX_ROWS[0] == 6);
+ zm_zoom=1;for(unsigned row=0;row<6;row++){mix_row=row;draw_page();for(unsigned i=0;i<4;i++)assert(fb[(54+i/2*76)*240+4+i%2*120]==C_TRKC[i]);if(row==0)snap("mixer-levels");if(row==3)snap("send-delay");}
  /* Actual selected SINGLE part can differ from the remembered pair. */
  pf_nav(3);page=PG_KEYBOARD;seq_trk=2;zm_zoom=1;draw_page();snap("single-C");assert(fb[64*240+17]==C_TRKC[2]);
  pat.keyboard.mode=KB_LAYER;pat.keyboard.level[0]=90;pat.keyboard.level[1]=75;seq_trk=0;draw_page();snap("layer");
@@ -77,5 +75,24 @@ int main(){
  pat_init(&pat);assert(!pattern_slot_save(0,&pat,&psnd[0]));set.tempo=ctl_tempo=119;load_pattern(0);assert(ctl_tempo==119&&!pattern_tempo(&pat));
  /* MODO MIDI keeps the K5 CC mapping and never calls synth tempo handling. */
  mm_on=1;mm_settings=mm_edit=mm_reset_ask=mm_kbank=0;mm_values[4]=20;unsigned prevtempo=set.tempo;host_enc[4]=2;mm_input();assert(mm_values[4]>20&&set.tempo==prevtempo);mm_on=0;
- puts("PASS SU3: tempo metadata/save/copy; MASTER/PATTERN audio-boundary recall; legacy fallback; K5 on every synth page; init auto return; keyboard footer preservation; SUB/SUPER voices; Endless cache invalidation. PASS SU2: master real controls; six colored mixer pages; SINGLE actual-part identity; levels/octaves; Endless READY/play/REC; REC progress/abort/ack; init cancel/busy/target-change/execution; parts and manual flash preservation; INIT + basic DRUM-X, 16 empty steps per track.");
+#if OBV_DUAL_CORE
+ /* K2 changes the next boot only. Failed saves preserve the committed selection. */
+ assert(!zm_multicore && !zm_boot_multicore);
+ page=PG_THEME;layer=0;host_enc[1]=1;panel_encoders();
+ assert(zm_multicore && !zm_boot_multicore && zm_theme_pending);
+ ctl_seq_run=0;fm1_ms+=1600;host_mm_fail=1;zm_theme_poll();
+ assert(zm_theme_pending==2u);
+ assert(!mm_store_load(mm_slot,&persisted,sizeof persisted));
+ assert(persisted.reserved[0]==ZM_SYSTEM_1C && persisted.profile[0].map[4].num==77);
+ fm1_ms+=5000;zm_theme_poll();assert(!zm_theme_pending);
+ mm_boot();zm_boot();assert(zm_multicore && zm_boot_multicore && ctl_pattern_tempo);
+ assert(mm_data.profile[0].map[4].num==77);
+ zm_theme_set(!zm_zoom);su3_source_set(0);
+ fm1_ms+=1600;zm_theme_poll();mm_boot();zm_boot();
+ assert(zm_multicore && !ctl_pattern_tempo);
+ host_enc[1]=-1;panel_encoders();fm1_ms+=1600;zm_theme_poll();
+ mm_boot();zm_boot();assert(!zm_multicore && !zm_boot_multicore);
+ assert(mm_data.reserved[0]==ZM_SYSTEM_1C);
+#endif
+ puts("PASS SU3: tempo metadata/save/copy; MASTER/PATTERN audio-boundary recall; legacy fallback; K5 on every synth page; init auto return; keyboard footer preservation; SUB/SUPER voices; Endless cache invalidation. PASS SU2: six colored mixer pages; SINGLE actual-part identity; levels/octaves; Endless READY/play/REC; REC progress/abort/ack; init cancel/busy/target-change/execution; parts and manual flash preservation; INIT + basic DRUM-X, 16 empty steps per track.");
 }

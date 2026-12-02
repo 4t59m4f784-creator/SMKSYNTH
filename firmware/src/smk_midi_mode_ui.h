@@ -10,7 +10,7 @@ static void mm_discard_midi(void){uint8_t s,a,b;while(midi_get(&s,&a,&b)){}midi_
 static void mm_enter(void){
  if(mm_on)return;
  smk_panel_panic();
- fm1_irq_off();mm_on=1;engine_events();smk_synth_controller_reset();fx_used=0;memset(fx_mem,0,sizeof fx_mem);fx_init();dly_lpl=dly_lpr=rv_lp_in=rv_lpl=rv_lpr=rv_yl=rv_yr=0;memset(&m_fl,0,sizeof m_fl);memset(&m_fr,0,sizeof m_fr);m_env=0;m_g=1<<14;fm1_irq_on();
+ fm1_irq_off();mm_on=1;engine_events();smk_synth_controller_reset();fx_used=0;memset(fx_mem,0,sizeof fx_mem);fx_init();dly_lpl=dly_lpr=rv_lp_in=rv_lpl=rv_lpr=rv_yl=rv_yr=0;fm1_irq_on();
  for(unsigned e=0;e<8;e++)fm1_enc_take(e);
  smk_panic_tx=0; /* controller owns the complete safety flush */
  mm_edit=mm_settings=mm_pick=mm_reset_ask=0;mm_oct=0;mm_kbank=mm_fbank=mm_pbank=0;

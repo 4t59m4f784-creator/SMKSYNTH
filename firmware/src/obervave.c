@@ -77,7 +77,7 @@ static struct {
     uint8_t rec_qt[NTRK], rec_qt_ok;            /* REC's quantise per track; ok: RQT_OK */
     uint8_t mix_drv[NTRK], dv_type, dv_amt, dv_tone, dv_mix, dv_ok;   /* the drive send per track, the drive's type,
                                                    amount, tone, return; ok: DV_OK */
-    uint8_t m_vol, m_dj, m_drive, m_comp, m_ok; /* MASTER: volume (100 = unity), DJ filter (64 = off, below LP, above
+    uint8_t m_vol, m_dj, m_drive, m_comp, m_ok; /* Legacy MASTER settings retained in storage: volume (100 = unity), DJ filter (64 = off, below LP, above
                                                    HP), drive, compressor; ok: M_OK */
 } set;
 #define MIDI_OUT_CH (set.midi_ch ? (set.midi_ch - 1u + seq_trk % NTRK) & 15u : 0u)   /* the keys go out on the track's MIDI channel (OMNI: 1) */
@@ -129,7 +129,13 @@ static uint32_t ps_dirty;                       /* bit i: program sector i to sa
 
 static uint32_t page = PG_PERFORM, hold, save_armed, save_t, save_to;   /* save_to: SAVE's slot (PRESETS); hold: bit t = track t's HOLD */
 static uint32_t trk_prog[NTRK], trk_edited[NTRK];   /* each track's program, and whether its sound was changed since */
-static uint32_t mix_row;                        /* the mixer page's knobs: 0 LEVEL, 1 PAN, 2 CHORUS, 3 DELAY, 4 REVERB, 5 DRIVE, 6 MASTER */
+static const char *const MIX_ROWS[] = {
+    "LEVEL", "PAN", "SEND CHORUS", "SEND DELAY", "SEND REVERB", "SEND DRIVE",
+#if !BOARD_SMK37
+    "MASTER",
+#endif
+};
+static uint32_t mix_row;                        /* index into MIX_ROWS */
 
 /* the sequencer, as the panel sees it */
 enum { REC_OFF, REC_READY, REC_ON };            /* REC: off, armed (the first note starts the loop), recording */
@@ -380,9 +386,11 @@ static void mix_apply(void)
     }
     ctl_mix_off = solo ? ~solo & ((1u << NTRK) - 1u) : set.mix_mute & ((1u << NTRK) - 1u);
     ctl_dv_type = set.dv_type; ctl_dv_amt = set.dv_amt; ctl_dv_tone = set.dv_tone; ctl_dv_mix = set.dv_mix;   /* (VIBE) */
+#if !BOARD_SMK37
     fm1_irq_off();
     ctl_m_vol=set.m_vol;ctl_m_dj=set.m_dj;ctl_m_drive=set.m_drive;ctl_m_comp=set.m_comp;
     fm1_irq_on();
+#endif
 }
 static uint32_t trk_silent(uint32_t t) { return ctl_mix_off >> (t % NTRK) & 1u; }
 
@@ -429,7 +437,9 @@ static void mx_prepare(uint32_t n)              /* pattern n's mixer, drive, mas
     if (s->magic != PSN2_MAGIC) {               /* (no own set: the mix stays as it is) */
         for (t = 0; t < NTRK; t++) { mx_q.lvl[t] = ctl_mix_lvl[t]; mx_q.cho[t] = ctl_mix_cho[t]; mx_q.dly[t] = ctl_mix_dly[t]; mx_q.rev[t] = ctl_mix_rev[t]; mx_q.drv[t] = ctl_mix_drv[t]; mx_q.pan[t] = ctl_mix_pan[t]; }
         mx_q.off = ctl_mix_off; mx_q.dv_type = ctl_dv_type; mx_q.dv_amt = ctl_dv_amt; mx_q.dv_tone = ctl_dv_tone; mx_q.dv_mix = ctl_dv_mix;
+#if !BOARD_SMK37
         mx_q.m_vol = ctl_m_vol; mx_q.m_dj = ctl_m_dj; mx_q.m_drive = ctl_m_drive; mx_q.m_comp = ctl_m_comp;
+#endif
         return;
     }
     for (t = 0; t < NTRK; t++) {
@@ -440,7 +450,9 @@ static void mx_prepare(uint32_t n)              /* pattern n's mixer, drive, mas
     solo = s->mx.solo & ((1u << NTRK) - 1u); mute = s->mx.mute & ((1u << NTRK) - 1u);
     mx_q.off = solo ? ~solo & ((1u << NTRK) - 1u) : mute;
     mx_q.dv_type = s->mx.dv_type; mx_q.dv_amt = s->mx.dv_amt; mx_q.dv_tone = s->mx.dv_tone; mx_q.dv_mix = s->mx.dv_mix;
+#if !BOARD_SMK37
     mx_q.m_vol = s->mx.m_vol; mx_q.m_dj = s->mx.m_dj; mx_q.m_drive = s->mx.m_drive; mx_q.m_comp = s->mx.m_comp;
+#endif
 }
 static void snd_capture(uint32_t n)             /* what plays now into pattern n's set */
 {
@@ -1216,18 +1228,22 @@ static void draw_page(void)
             else if(id==OBV_DRUMS){static const char *const kn[5]={"808","909","606","707","DRUM-X"};scat(k[i].value,kn[k[i].v%NDRUMKIT]);}
             else fmt_u(k[i].value,k[i].v+1u);
         } else if (page == PG_MIXER && !layer) {      /* the mixer: A-D, the row LEVEL / PAN / SEND (F1 again: the next row) */
-            static const char *const ML[NTRK] = {"A", "B", "C", "D"}, *const MM[4] = {"VOLUME", "FILTER", "DRIVE", "COMP"};
+            static const char *const ML[NTRK] = {"A", "B", "C", "D"};
             uint32_t t = i;
-            k[i].label = mix_row == 6u ? MM[t] : ML[t];
+            k[i].label = ML[t];
             k[i].present = 1;
+#if !BOARD_SMK37
             if (mix_row == 6u) {                /* (VIBE) MASTER */
+                static const char *const MM[4] = {"VOLUME", "FILTER", "DRIVE", "COMP"};
+                k[i].label = MM[t];
                 if (t == 0u) { fmt_u(k[i].value, set.m_vol); k[i].v = set.m_vol; k[i].max = 127; }
                 else if (t == 1u) { int32_t d = (int32_t)set.m_dj - 64;
                     if (d > -2 && d < 2) scat(k[i].value, "OFF"); else { scat(k[i].value, d < 0 ? "LP " : "HP "); fmt_u(k[i].value + 3, (uint32_t)(d < 0 ? -d : d)); }
                     k[i].v = set.m_dj; k[i].max = 128; k[i].bip = 1; }
                 else { uint32_t v = t == 2u ? set.m_drive : set.m_comp; fmt_u(k[i].value, (v * 100u + 63u) / 127u); scat(k[i].value, "%"); k[i].v = v; k[i].max = 127; }
-            }
-            else if (mix_row == 0u) { fmt_u(k[i].value, set.mix_lvl[t]); k[i].v = set.mix_lvl[t]; k[i].max = 127; }
+            } else
+#endif
+            if (mix_row == 0u) { fmt_u(k[i].value, set.mix_lvl[t]); k[i].v = set.mix_lvl[t]; k[i].max = 127; }
             else if (mix_row == 1u) {
                 int32_t pn = set.mix_pan[t];
                 if (!pn) scat(k[i].value, "C"); else { scat(k[i].value, pn < 0 ? "L" : "R"); fmt_u(k[i].value + 1, (uint32_t)(pn < 0 ? -pn : pn)); }
@@ -1284,7 +1300,7 @@ static void draw_page(void)
         if(obv_drums_selected() && (page==PG_PERFORM||page==PG_VOICE))t="DRUM PERFORMANCE";
         if(perf_drum_bank()&&!layer&&page==PG_DSOUND)t=obv_drums_selected()?"DRUM PADS":"DRUM PADS / INACTIVE";
         if (layer == L_EDIT) { title[0] = 0; scat(title, "EDIT "); title[5] = TRK_L[seq_trk % NTRK]; title[6] = 0; scat(title, ": ERASE"); t = title; }
-        else if (page == PG_MIXER && !layer) t = mix_row == 0u ? "MIXER  LEVEL" : mix_row == 1u ? "MIXER  PAN" : mix_row == 2u ? "SEND  CHORUS" : mix_row == 3u ? "SEND  DELAY" : mix_row == 4u ? "SEND  REVERB" : mix_row == 5u ? "SEND  DRIVE" : "MASTER";
+        else if (page == PG_MIXER && !layer) t = mix_row == 0u ? "MIXER  LEVEL" : mix_row == 1u ? "MIXER  PAN" : mix_row == 2u ? "SEND  CHORUS" : mix_row == 3u ? "SEND  DELAY" : mix_row == 4u ? "SEND  REVERB" : MIX_ROWS[mix_row];
         else if (layer == L_GLO) t = "GLO: MUTE SOLO TAP";
         else if (layer == L_SAVE) t = "SAVE: PATTERNS";
         else if (layer == L_FX) t = "FX MIX";
@@ -2620,13 +2636,15 @@ static void panel_encoders(void)
                 else if(id==OBV_DRUMS){uint32_t n=(uint32_t)clampi((int32_t)live_p[t].v[73]+(e>0?1:-1),0,NDRUMKIT-1);obv_drums_choose(t,n);}
                 dirty_hdr=dirty_tags=1;
             } else if (page == PG_MIXER && !layer) {  /* the mixer: track k's LEVEL / PAN / SEND */
+#if !BOARD_SMK37
                 if (mix_row == 6u) {            /* (VIBE) MASTER */
                     if (k == 0) set.m_vol = (uint8_t)clampi((int32_t)set.m_vol + e, 0, 127);
                     else if (k == 1) set.m_dj = (uint8_t)clampi((int32_t)set.m_dj + e, 0, 128);
                     else if (k == 2) set.m_drive = (uint8_t)clampi((int32_t)set.m_drive + e * 2, 0, 127);
                     else set.m_comp = (uint8_t)clampi((int32_t)set.m_comp + e * 2, 0, 127);
-                }
-                else if (mix_row == 0u) set.mix_lvl[k] = (uint8_t)clampi((int32_t)set.mix_lvl[k] + e, 0, 127);
+                } else
+#endif
+                if (mix_row == 0u) set.mix_lvl[k] = (uint8_t)clampi((int32_t)set.mix_lvl[k] + e, 0, 127);
                 else if (mix_row == 1u) set.mix_pan[k] = (int8_t)clampi((int32_t)set.mix_pan[k] + e, -64, 64);
                 else { uint8_t *sv = mix_row == 2u ? set.mix_cho : mix_row == 3u ? set.mix_dly : mix_row == 5u ? set.mix_drv : set.mix_rev; sv[k] = (uint8_t)clampi((int32_t)sv[k] + e * 2, 0, 127); }
                 mix_apply(); set_dirty = 1; set_t = fm1_ms;
@@ -2642,6 +2660,9 @@ static void panel_encoders(void)
             } else if (page == PG_THEME && !layer) {
 #if BOARD_SMK37
                 if(!k){zm_theme_set(e>0);dirty_hdr=dirty_tags=dirty_steps=1;}
+#if BOARD_SMK37 && OBV_DUAL_CORE
+                if(k==1u)zm_core_set(e>0);
+#endif
 #endif
             } else if (page == PG_CONTROLS && !layer) {
 #if BOARD_SMK37
@@ -2692,6 +2713,15 @@ static void panel_encoders(void)
 #if OBV_DUAL_CORE && !defined(OBV_HOST)
 #include "smk_dual_core_ui.h"
 #endif
+#if BOARD_SMK37 && OBV_DUAL_CORE && !defined(OBV_HOST)
+static unsigned app_load_audio_core_preference(void)
+{
+    mm_boot();
+    zm_boot();
+    return zm_multicore;
+}
+#endif
+
 static void app_main(void)
 {
     uint32_t k, i, t_led = 0, t_scope = 0, t_page = 0, t_hdr = 0, leds_q = 1;
@@ -2701,7 +2731,7 @@ static void app_main(void)
     smk_pad_events = 1;                         /* the pads are OberVave's step pads (obv_smk.h), not notes */
 #endif
     engine_init();
-#if BOARD_SMK37
+#if BOARD_SMK37 && (!OBV_DUAL_CORE || defined(OBV_HOST))
     mm_boot();zm_boot();
 #endif
     cc_map_init();
@@ -2793,6 +2823,13 @@ static void app_main(void)
         platform_poll();
 #if BOARD_SMK37
         if(smk_battery_poll()){dirty_hdr=dirty_page=1;end_ui_seen=0;if(mm_on)mm_full_dirty();}
+#if OBV_DUAL_CORE && !defined(OBV_HOST)
+        static uint8_t cpu1_seen;
+        if (cpu1_seen != fm1_mc_on) {
+            cpu1_seen = fm1_mc_on;
+            if (page == PG_THEME) dirty_page = 1;
+        }
+#endif
         mm_service();
         if(mm_on){mm_poll();continue;}
         if(mm_wait_release){uint32_t rel;fm1_input_edges(&rel);while(smk_pad_take()>=0){}while(smk_extkey_take()>=0){}for(unsigned e=0;e<8;e++)fm1_enc_take(e);mm_discard_midi();if(mm_return_poll())continue;leds_prev=glow_prev=0xFFFFFFFFu;leds_q=hints_key=0xFFFFFFFFu;}
@@ -2937,8 +2974,8 @@ static void app_main(void)
 #endif
             }   /* again: the MIXER (VIBE's F1) */
             else if (page == PG_MIXER) {        /* there: its next row */
-                static const char *const MR[7] = {"LEVEL", "PAN", "SEND CHORUS", "SEND DELAY", "SEND REVERB", "SEND DRIVE", "MASTER"};
-                mix_row = (mix_row + 1u) % 7u; say(MR[mix_row]); dirty_page = dirty_steps = 1;
+                mix_row = (mix_row + 1u) % (sizeof MIX_ROWS / sizeof MIX_ROWS[0]);
+                say(MIX_ROWS[mix_row]); dirty_page = dirty_steps = 1;
             }
             else {np = PG_PERFORM;
 #if BOARD_SMK37

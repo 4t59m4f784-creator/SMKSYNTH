@@ -11,10 +11,55 @@ static void zm_focus_capture(unsigned k,int p);
 static uint32_t zm_focus_t,zm_focus_on,zm_footer_t,zm_footer_hash,zm_scope_t,zm_display_owner;
 static char zm_focus_label[24],zm_focus_value[32];
 static void zm_copy(char*d,const char*s,unsigned cap){unsigned i=0;while(i+1<cap&&s[i]){d[i]=s[i];i++;}d[i]=0;}
-static void zm_boot(void){zm_zoom=mm_data.reserved[0]==0x5Au&&(mm_data.reserved[1]&1u)&&mm_data.reserved[1]<=3u;ctl_pattern_tempo=mm_data.reserved[0]==0x5Au&&mm_data.reserved[1]<=3u?(mm_data.reserved[1]>>1)&1u:0u;zm_scope=zm_theme_pending=zm_focus_on=0;}
-static void zm_theme_set(unsigned zoom){if(zm_zoom==!!zoom)return;zm_zoom=!!zoom;mm_data.reserved[0]=0x5A;mm_data.reserved[1]=(uint8_t)(zm_zoom|(ctl_pattern_tempo<<1));zm_theme_pending=1;zm_theme_t=fm1_ms;zm_focus_on=0;}
+/* A new marker records 2C while keeping the saved map envelope intact. */
+#define ZM_SYSTEM_1C 0x5Au
+#define ZM_SYSTEM_2C 0x5Bu
+#if OBV_DUAL_CORE
+static unsigned zm_multicore, zm_boot_multicore;
+#endif
+static void zm_system_write(mm_store_t *store)
+{
+    store->reserved[0] = ZM_SYSTEM_1C;
+#if OBV_DUAL_CORE
+    if (zm_multicore) store->reserved[0] = ZM_SYSTEM_2C;
+#endif
+    store->reserved[1] = (uint8_t)(zm_zoom | (ctl_pattern_tempo << 1));
+}
+static void zm_boot(void)
+{
+    unsigned marker = mm_data.reserved[0], flags = mm_data.reserved[1];
+    unsigned valid = (marker == ZM_SYSTEM_1C || marker == ZM_SYSTEM_2C) && flags <= 3u;
+    zm_zoom = valid ? flags & 1u : 0u;
+    ctl_pattern_tempo = valid ? (flags >> 1) & 1u : 0u;
+#if OBV_DUAL_CORE
+    zm_multicore = zm_boot_multicore = valid && marker == ZM_SYSTEM_2C;
+#endif
+    zm_scope = zm_theme_pending = zm_focus_on = 0;
+}
+static void zm_system_changed(void)
+{
+    zm_system_write(&mm_data);
+    zm_theme_pending = 1;
+    zm_theme_t = fm1_ms;
+    zm_mark_dirty();
+}
+static void zm_theme_set(unsigned zoom)
+{
+    if (zm_zoom == !!zoom) return;
+    zm_zoom = !!zoom;
+    zm_focus_on = 0;
+    zm_system_changed();
+}
+#if OBV_DUAL_CORE
+static void zm_core_set(unsigned multi)
+{
+    if (zm_multicore == !!multi) return;
+    zm_multicore = !!multi;
+    zm_system_changed();
+}
+#endif
 static uint32_t zm_hash(const void*p,unsigned n){uint32_t h=2166136261u;const uint8_t*b=p;while(n--)h=(h^*b++)*16777619u;return h;}
-/* Save ONLY the theme over the last committed maps. Never commit unsaved edits. */
+/* Save system preferences over the last committed maps, excluding unsaved map edits. */
 static void zm_theme_poll(void){
  if(!zm_theme_pending||mm_on||ctl_seq_run||!engine_quiet()||fm1_ms-zm_theme_t<(zm_theme_pending==2u?5000u:1500u))return;
  if(mm_store_load(mm_slot,&mm_verify,sizeof mm_verify)||!mm_valid(&mm_verify)){
@@ -22,7 +67,7 @@ static void zm_theme_poll(void){
   for(unsigned i=0;i<4;i++)mm_default(&mm_verify.profile[i]);
  }
  unsigned seq=mm_data.seq+1u;if(!seq)seq=1;
- mm_verify.seq=seq;mm_verify.reserved[0]=0x5A;mm_verify.reserved[1]=(uint8_t)(zm_zoom|(ctl_pattern_tempo<<1));
+ mm_verify.seq=seq;zm_system_write(&mm_verify);
  uint32_t h=zm_hash(&mm_verify,sizeof mm_verify);unsigned slot=mm_slot^1u;
  int bad=mm_store_save(slot,&mm_verify,sizeof mm_verify)||mm_store_load(slot,&mm_verify,sizeof mm_verify)||!mm_valid(&mm_verify)||zm_hash(&mm_verify,sizeof mm_verify)!=h;
  if(!bad){mm_data.seq=seq;mm_slot=slot;zm_theme_pending=0;}else {zm_theme_pending=2;zm_theme_t=fm1_ms;}
@@ -125,4 +170,30 @@ static void zm_grid(const char*title,const knob_view_t*k){
  }
  if(zm_scope_active()){zm_scope_plot();zm_activity();}
 }
-static void zm_theme_draw(void){for(unsigned y=0;y<240;y+=120){mui_begin(y);zm_head("THEME",SMK_RELEASE_LABEL,'G');zm_center(120,65,"K1 THEME",24,C_AMBER);mui_knob(120,126,23,zm_zoom,1,C_AMBER,0);zm_center(120,171,zm_zoom?"ZOOM":"OBERVAVE",32,C_CREAM);zm_text(8,222,zm_theme_pending==2?"SAVE FAILED / RETRY":zm_theme_pending?"WAIT: STOP / RELEASE":APP_VER,16,C_DIMT);mui_end(y);}}
+static void zm_theme_draw(void)
+{
+#if OBV_DUAL_CORE
+#ifdef OBV_HOST
+    unsigned active = dc_enabled;
+#else
+    unsigned active = fm1_mc_on;
+#endif
+    const char *status = zm_theme_pending == 2u ? "SAVE FAILED / RETRY"
+        : zm_theme_pending ? "WAIT: STOP / RELEASE"
+        : zm_multicore != zm_boot_multicore ? "POWER CYCLE TO APPLY"
+        : zm_boot_multicore && !active ? "CPU1 UNAVAILABLE" : APP_VER;
+    for (unsigned y = 0; y < 240; y += 120) {
+        mui_begin(y);
+        zm_head("THEME / AUDIO CORES", SMK_RELEASE_LABEL, 'G');
+        zm_text(8, 66, "K1 THEME", 16, C_AMBER);
+        zm_text(8, 85, zm_zoom ? "ZOOM" : "OBERVAVE", 24, C_CREAM);
+        zm_text(8, 123, "K2 AUDIO AT BOOT", 16, C_AMBER);
+        zm_text(8, 142, zm_multicore ? "MULTICORE" : "SINGLE CORE", 24, C_CREAM);
+        zm_text(8, 181, active ? "ACTIVE: MULTICORE" : "ACTIVE: SINGLE CORE", 16, C_CREAM);
+        zm_text(8, 222, status, 16, C_DIMT);
+        mui_end(y);
+    }
+#else
+    for(unsigned y=0;y<240;y+=120){mui_begin(y);zm_head("THEME",SMK_RELEASE_LABEL,'G');zm_center(120,65,"K1 THEME",24,C_AMBER);mui_knob(120,126,23,zm_zoom,1,C_AMBER,0);zm_center(120,171,zm_zoom?"ZOOM":"OBERVAVE",32,C_CREAM);zm_text(8,222,zm_theme_pending==2?"SAVE FAILED / RETRY":zm_theme_pending?"WAIT: STOP / RELEASE":APP_VER,16,C_DIMT);mui_end(y);}
+#endif
+}

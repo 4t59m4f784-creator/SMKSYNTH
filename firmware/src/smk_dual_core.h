@@ -26,7 +26,12 @@ static int dc_sync_run(void (*fn)(uint32_t),uint32_t arg){fn(arg);return 1;}
 #define DC_READY() fm1_mc_on
 #define DC_POOL __attribute__((section(".pool"),aligned(64)))
 #endif
+#ifdef OBV_HOST
 static volatile uint8_t dc_enabled=1;
+#define DC_ENABLED() dc_enabled
+#else
+#define DC_ENABLED() 1
+#endif
 static volatile uint32_t dc_jobs,dc_fallbacks,dc_worker_peak_ticks,dc_wait_peak_ticks;
 static struct {
     voice_t voice[NV];
@@ -64,7 +69,7 @@ static __attribute__((noinline)) void dc_copy(void *dst,const void *src,unsigned
 static unsigned dc_super(unsigned v){return pt[vc[v].part].w1==W_SUPER;}
 static uint32_t dc_begin(uint32_t active)
 {
-    if(!dc_enabled||!DC_READY())return 0;
+    if(!DC_ENABLED()||!DC_READY())return 0;
     unsigned total=0,selected=0;uint32_t mask=0;
     for(unsigned v=0;v<NV;v++)if((active&(1u<<v))&&!obv_engines[obv_voice_engine[v]]->render)
         total+=dc_super(v)?3u:2u;

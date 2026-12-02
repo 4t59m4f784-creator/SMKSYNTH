@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>SMKSYNTH AC1 · Áudio</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header><p>SMKSYNTH · PRO / ELITE · EXPERIMENTAL</p><h1>Áudio <span>AC1</span></h1><p>1.3.1-ac1 · 19669</p></header>
+<p><a href="backup/">Backup e restauração</a> · <a href="README.md">Notas de teste</a></p>
+<section><h2>Novidades da versão</h2><p>A página THEME, acessível por GLOBE, permite escolher com K2 entre SINGLE CORE e MULTICORE. O modo inicial é SINGLE CORE. A página MASTER do mixer foi retirada.</p></section>
+<details><summary>1 · Antes de começar</summary><p>Somente para teclados que já usam SMKSYNTH. Exporte seu backup. Os pacotes de teste e de retorno preservam os dados salvos; não fazem instalação inicial pelo firmware M-VAVE.</p><p>Use Chrome ou Edge no computador. Feche DAWs, outros instaladores e aplicativos MIDI. Mantenha alimentação e cabo USB conectados; não mude de aba durante a gravação.</p></details>
+<section class="device"><h2>2 · Conecte e instale</h2><p id="packageStatus">Conferindo arquivos locais…</p><button id="connect">Conectar e consultar</button><p id="deviceStatus">Nenhum dispositivo acessado.</p><div class="actions"><button id="update" class="primary" disabled>Instalar AC1 · 19669</button><button id="release" disabled>Voltar à 1.2.2 oficial</button></div><progress id="progress" max="1" value="0"></progress><p id="operationStatus">Conecte para identificar o modelo.</p></section>
+<details><summary>Depois da instalação</summary><p>Em GLOBE → THEME, use K2 para escolher o modo de áudio. Pare o sequenciador e solte as teclas ou o pedal para gravar a escolha. Quando a tela indicar POWER CYCLE TO APPLY, desligue e ligue o teclado. Confira o modo em ACTIVE.</p><p>Compare o mesmo pattern nos dois modos, com Supersaw em release longo e DRUM-X tocando junto. A página de diagnóstico GLOBE + SCALE permite armar uma medição com K2 e consultar as páginas com K3. PATCH volta.</p></details>
+<details><summary>English quick guide</summary><p>For SMK-37 Pro and Elite running SMKSYNTH. Back up first. After installing AC1, use GLOBE → THEME and K2 to select SINGLE CORE or MULTICORE. Stop playback and release notes and sustain. Power-cycle when prompted and verify the ACTIVE mode. Repeat the same pattern, including long Supersaw release with DRUM-X. The return button installs official 1.2.2.</p></details>
+<details><summary>Problemas na instalação?</summary><p>Preserve o log e use esta mesma página para retomar uma operação pendente. Não inicie outro procedimento sobre uma transferência incompleta. Esta página não instala nem restaura firmware M-VAVE V016.</p><p><a href="https://4t59m4f784-creator.github.io/SMKSYNTH/">Site oficial e orientações de recuperação</a> · <a href="README.md">Notas e validação</a></p></details>
+<details><summary>Log</summary><pre id="log"></pre><button id="downloadLog">Baixar log</button></details>
+<dialog id="confirmation"><form method="dialog"><h2 id="confirmTitle"></h2><p id="confirmDetails"></p><p>Não remova o cabo USB nem mude de aba durante a gravação.</p><div class="actions"><button value="cancel">Cancelar</button><button value="confirm" id="confirmWrite">Confirmar firmware</button></div></form></dialog>
+<footer>SMKSYNTH · Marcus Padrini · OberVave / zvenson · JIANT / Juan Ignacio Antonucci · Clipper / 3dSam · Snoop37 / genkigenki · Multicore: JIANT, Melodee, fm1-x0x · GPL-3.0-only. Projeto experimental. O autor não se responsabiliza por danos ao equipamento durante a atualização. <a href="https://github.com/4t59m4f784-creator/SMKSYNTH/tree/experimental/audio-cores">Fontes AC1</a>.</footer>
+<script type="module" src="controller.js?v=ac1"></script>
+</main></html>
