@@ -12,5 +12,6 @@
   "smk37": {
     "install": "https://4t59m4f784-creator.github.io/SMKSYNTH/install/",
     "guide": "https://github.com/4t59m4f784-creator/SMKSYNTH/releases/download/v1.3.1/SMKSYNTH-1.3.0-Manual-EN.pdf"
-  }
+  },
+  "verify": "hub-f5d25724"
 }
