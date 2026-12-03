@@ -1,6 +1,16 @@
 {
-  "what": "SMKSYNTH: four-part ANALOG + DRUM-X performance synthesizer for SMK-37 Pro. SUPER supersaw derived from Clipper, independent detune/mix per oscillator, 16 patterns, SPLIT/LAYER, USB audio and browser bank backup/restore.",
-  "kinds": [
-    "synth"
-  ]
+  "what": "A four-part performance synth with OberVave analog modeling and JIANT DRUM-X. Layer or split sounds, sequence 16 patterns, and transpose Endless phrases live. Play supersaw leads and use USB or TRS MIDI for external instruments.",
+  "author": "Marcus Padrini",
+  "kinds": ["synth"],
+  "devices": ["m-vave-smk-37-pro"],
+  "play": "https://4t59m4f784-creator.github.io/SMKSYNTH/simulator/",
+  "video": "https://www.youtube.com/watch?v=Ax-RqjtUFjc",
+  "cheat": "https://github.com/4t59m4f784-creator/SMKSYNTH/releases/download/v1.3.1/SMKSYNTH-1.3.0-Quick-Start-EN.pdf",
+  "image": "docs/fmhub/card.png",
+  "color": "#55BFFF",
+  "sounds": "licensed: OberVave factory synth programs and JIANT-derived drum kits, GPL-3.0-only. SMKSYNTH factory patterns and favorites by Marcus Padrini use these synthesized sounds.",
+  "smk37": {
+    "install": "https://4t59m4f784-creator.github.io/SMKSYNTH/install/",
+    "guide": "https://github.com/4t59m4f784-creator/SMKSYNTH/releases/download/v1.3.1/SMKSYNTH-1.3.0-Manual-EN.pdf"
+  }
 }

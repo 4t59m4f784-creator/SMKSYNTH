@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, 'release/**']
     paths-ignore:
+      - fmhub.json
+      - docs/fmhub/**
       - experimental/endless-midi-ps1/**
       - experimental/endless-midi-ps2/**
       - experimental/endless-midi-ps3/**
@@ -19,6 +21,11 @@ on:
       - .github/workflows/tuning-test.yml
 
   pull_request:
+    paths-ignore:
+      - fmhub.json
+      - docs/fmhub/**
+      - .github/workflows/release-review.yml
+      - .github/workflows/publish.yml
 permissions:
   contents: read
 jobs:

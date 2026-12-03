@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths-ignore:
+      - fmhub.json
+      - docs/fmhub/**
       - experimental/endless-midi-ps1/**
       - experimental/endless-midi-ps2/**
       - experimental/endless-midi-ps3/**
