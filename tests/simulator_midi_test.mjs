@@ -33,6 +33,27 @@ const unsupported=fixture({navigator:{}});await unsupported.m.connect();assert.e
 let denied=true;const retry=fixture({navigator:{async requestMIDIAccess(){if(denied)throw Object.assign(Error(),{name:'NotAllowedError'});return {inputs:new Map()};}}});await retry.m.connect();assert.equal(retry.status.at(-1)[0],'denied');denied=false;await retry.m.connect();assert.equal(retry.status.at(-1)[0],'empty');
 // A superseded asynchronous port open must not steal a later selection.
 const race=fixture();let finish;race.a.open=()=>new Promise(r=>finish=r);race.access.inputs.set('b',race.b);await race.m.connect();const pending=race.m.select('a');await Promise.resolve();await race.m.select('b');finish();await pending;assert.equal(race.m.input,race.b);assert.equal(race.a.onmidimessage,undefined);
+// SMK-37 profile: only for an SMK-37 input; its knobs, faders and pads drive the simulator's controls.
+{
+ const knobs=[],faders=[],pads=[];
+ const k=fixture({onKnob:(...x)=>knobs.push(x),onFader:(...x)=>faders.push(x),onPad:(...x)=>pads.push(x)});k.a.name='SMK-37 Pro Midi';await k.m.connect();assert.equal(k.m.smk,true);
+ let n=k.sent.length;k.m.message([0xb5,48,40]);assert.equal(k.sent.length,n,'first knob value is only a reference');
+ k.m.message([0xb5,48,43]);assert.deepEqual(k.sent.at(-1),{t:'enc',e:0,steps:3});assert.deepEqual(knobs.at(-1),[0,3]);
+ k.m.message([0xb5,49,10]);k.m.message([0xb5,49,8]);assert.deepEqual(k.sent.at(-1),{t:'enc',e:1,steps:-2});
+ k.m.message([0xb5,49,0]);k.m.message([0xb5,49,0]);assert.deepEqual(k.sent.at(-1),{t:'enc',e:1,steps:-1},'turning past the end keeps stepping');
+ k.m.message([0xb5,55,127]);assert.deepEqual(k.sent.at(-1),{t:'master',v:1023});
+ n=k.sent.length;k.m.message([0xb0,64,127]);assert.deepEqual(k.sent.slice(n),[{t:'fader',f:0,v:127},{t:'midi',st:0xb0,d1:64,d2:127}],'CC64 moves F1 and is still sustain');assert.deepEqual(faders.at(-1),[0,127]);
+ k.m.message([0xb0,64,0]);assert.deepEqual(k.sent.at(-1),{t:'midi',st:0xb0,d1:64,d2:0});
+ k.m.message([0xb0,66,90]);assert.deepEqual(k.sent.at(-1),{t:'fader',f:2,v:90});assert.deepEqual(faders.at(-1),[2,90]);
+ k.m.message([0x99,40,77]);assert.deepEqual(k.sent.at(-1),{t:'pad',p:0,v:77});k.m.message([0x99,36,50]);assert.deepEqual(k.sent.at(-1),{t:'pad',p:8,v:50});
+ k.m.message([0x89,40,0]);assert.deepEqual(k.sent.at(-1),{t:'pad',p:0,v:0});assert.deepEqual(pads.at(-1),[0,false]);
+ assert.equal(k.m.notes.size,0,'pads are not keyboard notes');
+ n=k.sent.length;k.m.release();assert(k.sent.slice(n).some(x=>x.t==='pad'&&x.p===8&&x.v===0),'release lets go of held pads');
+ k.m.message([0x99,60,90]);assert.deepEqual(k.sent.at(-1),{t:'midi',st:0x99,d1:60,d2:90},'other channel-10 notes still play');
+ const g=fixture();await g.m.connect();assert.equal(g.m.smk,false);
+ g.m.message([0xb0,64,127]);assert.deepEqual(g.sent.at(-1),{t:'midi',st:0xb0,d1:64,d2:127},'other keyboards keep CC64 as sustain');
+ n=g.sent.length;g.m.message([0xb5,48,40]);g.m.message([0xb5,48,43]);assert.equal(g.sent.length,n);
+}
 // Actual frozen WASM: MIDI notes drive audio and retain the original note value in step entry.
 const e=new Engine(wasm,seed.buffer.slice(seed.byteOffset,seed.byteOffset+seed.byteLength));e.advance(5000);
 const live=fixture({send:x=>e.input(x)});await live.m.connect();
@@ -46,4 +67,4 @@ e.input({t:'btn',b:15,down:true});e.advance(80);e.input({t:'btn',b:15,down:false
 for(let i=0;i<8&&e.ex.sim_seq_view()!==1;i++){e.input({t:'btn',b:15,down:true});e.advance(80);e.input({t:'btn',b:15,down:false});e.advance(100);}
 const m2=fixture({send:x=>e.input(x)});await m2.m.connect();m2.m.message([0x90,96,77]);e.advance(50);m2.m.message([0x80,96,0]);e.advance(150);
 assert(Array.from({length:256},(_,n)=>e.ex.sim_step_note(0,n,0)).includes(96),'MIDI step entry keeps octave and full note range');
-console.log('PASS: MIDI permissions/retry, selection/hotplug/races, channels/velocity/note-off, sustain, wheels, focus/panic, frozen WASM audio and full-range sequence entry');
+console.log('PASS: MIDI permissions/retry, SMK-37 knobs/faders/pads, selection/hotplug/races, channels/velocity/note-off, sustain, wheels, focus/panic, frozen WASM audio and full-range sequence entry');
