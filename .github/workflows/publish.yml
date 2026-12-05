@@ -14,6 +14,9 @@ on:
       - docs/images/smksynth-social-v3.png
       - docs/images/smksynth-social-v3.svg
       - web/site/**
+      - web/3ds/**
+      - tools/package_release.py
+      - .github/workflows/pages.yml
       - web/install/index.html
       - tools/check_public_web.py
       - tools/render_splash.c

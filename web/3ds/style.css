@@ -1,0 +1,45 @@
+.pocket-hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.pocket-hero h1 {
+  font-size: clamp(2.55rem, 6vw, 4.6rem);
+}
+
+.hero-copy > p:not(.platform) {
+  color: var(--muted);
+  max-width: 44ch;
+}
+
+.guide-links {
+  font-size: .92rem;
+  line-height: 1.8;
+}
+
+.pocket-details {
+  align-items: start;
+}
+
+.pocket-details p:last-child {
+  margin-bottom: 0;
+}
+
+.qr {
+  display: block;
+  width: min(100%, 12.5rem);
+  margin-block: 1rem;
+}
+
+.qr img {
+  background: white;
+  border-color: white;
+  image-rendering: pixelated;
+}
+
+@media (min-width: 850px) {
+  .pocket-hero {
+    grid-template-columns: .93fr 1.17fr;
+  }
+}
