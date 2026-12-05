@@ -130,6 +130,16 @@ def check(site, verify_pocket_downloads=False):
         parser.feed(page.read_text())
         for link in parser.links:
             dependency(page, link)
+        canonical = 'https://4t59m4f784-creator.github.io/SMKSYNTH/3ds/'
+        assert parser.meta['og:url'] == canonical + ('' if entry == 'index.html' else entry)
+        image_url = parser.meta['og:image']
+        assert image_url.startswith(canonical) and image_url.endswith('.jpg')
+        image_name = image_url.removeprefix(canonical)
+        assert '/' not in image_name
+        image = (page.parent / image_name).read_bytes()
+        assert image.startswith(b'\xff\xd8\xff'), 'Pocket Studio social image must be JPEG'
+        assert parser.meta.get('twitter:image') == image_url
+        assert parser.meta.get('og:image:width') == '1200' and parser.meta.get('og:image:height') == '630'
         assets = {link for link in parser.links if '/releases/download/' in link}
         assert {Path(urlparse(link).path).suffix for link in assets} == {'.cia', '.3dsx'}, f'Missing Pocket Studio downloads: {entry}'
         if pocket_assets:
