@@ -1,8 +1,8 @@
-# SMKSYNTH 1.4.0 - Wireless MIDI - Complete manual
+# SMKSYNTH 1.4.1 - Wireless MIDI - Complete manual
 
-[PDF](pdf/SMKSYNTH-1.4.0-Manual-EN.pdf) · [Português](MANUAL.md) · [English](MANUAL.en.md)
+[PDF](pdf/SMKSYNTH-1.4.1-Manual-EN.pdf) · [Português](MANUAL.md) · [English](MANUAL.en.md)
 
-Reference: firmware 1.4.0, SMK-37 Pro_19681.
+Reference: firmware 1.4.1, SMK-37 Pro_19682 / SMK-37 Elite_19682.
 
 ## Contents
 
@@ -43,7 +43,7 @@ Developed using AI: Marcus Padrini defined and directed the experience, created 
 
 ## Wireless MIDI and GLOBE
 
-On Pro, cycle GLOBE to MODE, select MIDI with K1, confirm with PLAY and press PATCH. Left toggles Bluetooth MIDI. Select SMKSYNTH in the Bluetooth MIDI panel or in the instrument app on your device.
+Cycle GLOBE to MODE, select MIDI with K1, confirm with PLAY and press PATCH. Left toggles Bluetooth MIDI. Select SMKSYNTH in the Bluetooth MIDI panel or in the instrument app on your device.
 
 Right toggles direct Wi-Fi. Join the displayed network with the keyboard-generated password and enter the displayed IP and port in your RTP-MIDI client. In Pocket Studio, open SYS and use DIRECT WIFI or the displayed IP. The local network offers no internet. Bluetooth and Wi-Fi can operate together.
 
@@ -65,7 +65,7 @@ Zoom: patch/part names on Split/Layer, colored Mixer parts, persistent pad ident
 
 ## 1. Overview and navigation
 
-Firmware 1.4.0 Wireless MIDI for M-VAVE SMK-37 Pro. Elite uses edition 1.3.1. Four parts A-D; ANALOG (OberVave) or DRUM-X per part. Eight shared ANALOG voices. 16 patterns; up to 256 steps per track and four notes per ANALOG step.
+Firmware 1.4.1 Wireless MIDI for M-VAVE SMK-37 Pro and Elite. Four parts A-D; ANALOG (OberVave) or DRUM-X per part. Eight shared ANALOG voices. 16 patterns; up to 256 steps per track and four notes per ANALOG step.
 
 ![knobs](diagrams/knobs-en.svg)
 
@@ -98,7 +98,7 @@ ENDLESS sends notes through USB and TRS/DIN using each part channel, like the re
 
 ## MIDI MODE: independent controller
 
-In MIDI MODE the synthesizer is silent and controls send MIDI through USB and TRS/DIN. On Pro, PATCH opens Wireless MIDI with Bluetooth and direct Wi-Fi. Entering and leaving release notes and clear temporary modulation to preserve the patch on return to the synth.
+In MIDI MODE the synthesizer is silent and controls send MIDI through USB and TRS/DIN. PATCH opens Wireless MIDI with Bluetooth and direct Wi-Fi. Entering and leaving release notes and clear temporary modulation to preserve the patch on return to the synth.
 
 1. In the synth, cycle GLOBE to MIDI MODE. Select MIDI with K1 and confirm with PLAY.
 2. In MIDI MODE, GLOBE opens settings: K1 opens MODE, select SYNTH and confirm with PLAY; K2 selects MAP 1-4; K3 sets main channel 1-16; K4 selects ABS or REL encoders. This channel is independent of the synth part base channel.
@@ -143,7 +143,7 @@ Performance values are the default view. A short PATCH opens the logo, overall-o
 
 ## Battery and release identification
 
-Wireless MIDI identifies edition 1.4.0 on the splash and in GLOBE → THEME / CORES.
+Wireless MIDI identifies edition 1.4.1 on the splash and in GLOBE → THEME / CORES.
 
 A discreet battery meter appears in Obervave and Zoom headers, the oscilloscope, ENDLESS view and MIDI MODE performance. It uses the existing instrument reading, filtered to avoid fluctuations. It does not change audio or write settings.
 

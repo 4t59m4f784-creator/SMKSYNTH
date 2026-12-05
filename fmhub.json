@@ -5,13 +5,13 @@
   "devices": ["m-vave-smk-37-pro"],
   "play": "https://4t59m4f784-creator.github.io/SMKSYNTH/simulator/",
   "video": "https://www.youtube.com/watch?v=Ax-RqjtUFjc",
-  "cheat": "https://github.com/4t59m4f784-creator/SMKSYNTH/releases/download/v1.4.0/SMKSYNTH-1.4.0-Quick-Start-EN.pdf",
+  "cheat": "https://github.com/4t59m4f784-creator/SMKSYNTH/releases/download/v1.4.1/SMKSYNTH-1.4.1-Quick-Start-EN.pdf",
   "image": "docs/fmhub/card.png",
   "color": "#55BFFF",
   "sounds": "licensed: OberVave factory synth programs and JIANT-derived drum kits, GPL-3.0-only. SMKSYNTH factory patterns and favorites by Marcus Padrini use these synthesized sounds.",
   "smk37": {
     "install": "https://4t59m4f784-creator.github.io/SMKSYNTH/install/",
-    "guide": "https://github.com/4t59m4f784-creator/SMKSYNTH/releases/download/v1.4.0/SMKSYNTH-1.4.0-Manual-EN.pdf"
+    "guide": "https://github.com/4t59m4f784-creator/SMKSYNTH/releases/download/v1.4.1/SMKSYNTH-1.4.1-Manual-EN.pdf"
   },
   "verify": "hub-f5d25724"
 }

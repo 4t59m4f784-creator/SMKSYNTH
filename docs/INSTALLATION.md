@@ -1,6 +1,6 @@
 # SMKSYNTH 1.2.1 - Instalação e recuperação
 
-**Wireless MIDI 1.4.0 é para SMK-37 Pro.** O instalador continua oferecendo a 1.3.1 para Elite. Veja as [notas da versão](RELEASE-1.4.0.md).
+**Wireless MIDI 1.4.1 é para SMK-37 Pro e Elite.** Veja as [notas da versão](RELEASE-1.4.1.md).
 
 O mesmo [instalador](../install/?lang=pt) atende SMK-37 Pro e SMK-37 Elite. Ele identifica o modelo e escolhe automaticamente um pacote específico. Use Chrome/Edge no computador em HTTPS, cabo USB de dados e alimentação estável; feche outros aplicativos MIDI.
 
