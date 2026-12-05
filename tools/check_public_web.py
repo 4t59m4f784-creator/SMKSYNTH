@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Check the assembled public release, without rebuilding firmware or changing banks."""
+import argparse
 import hashlib
 import json
 from html.parser import HTMLParser
 from pathlib import Path
 import re
-import sys
 from urllib.parse import unquote, urlparse
+from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -53,7 +54,31 @@ def check_installer_layout(html, release):
     assert release['version'] in highlights and release['edition'] in highlights, 'Release box must show current version and edition'
 
 
-def check(site):
+def check_pocket_downloads(assets):
+    release_directory = None
+    for link in assets:
+        url = urlparse(link)
+        folder, _ = url.path.rsplit('/', 1)
+        match = re.fullmatch(
+            r'/4t59m4f784-creator/SMKSYNTH-Pocket-Studio/releases/download/[^/]+',
+            folder,
+        )
+        assert url.scheme == 'https' and url.netloc == 'github.com' and match, f'Unpinned download: {link}'
+        directory = f'https://github.com{folder}'
+        assert release_directory in (None, directory), 'Pocket Studio downloads point to different releases'
+        release_directory = directory
+
+    with urlopen(f'{release_directory}/SHA256SUMS.txt', timeout=30) as response:
+        checksums = {name: sha for sha, name in (line.split() for line in response.read().decode().splitlines())}
+
+    for link in sorted(assets):
+        name = urlparse(link).path.rsplit('/', 1)[1]
+        with urlopen(link, timeout=30) as response:
+            payload_sha = hashlib.sha256(response.read()).hexdigest()
+        assert checksums.get(name) == payload_sha, f'Pocket Studio checksum mismatch: {name}'
+
+
+def check(site, verify_pocket_downloads=False):
     site = site.resolve()
     release = json.loads((ROOT / 'RELEASE.json').read_text())
     version = release['version']
@@ -110,6 +135,8 @@ def check(site):
         if pocket_assets:
             assert assets == pocket_assets, 'Pocket Studio downloads differ between PT and EN'
         pocket_assets = assets
+    if verify_pocket_downloads:
+        check_pocket_downloads(pocket_assets)
 
     # Archived 1.2.0 must keep working for interrupted installations.
     legacy = site / 'install/legacy-1-2-0/index.html'
@@ -151,4 +178,8 @@ def check(site):
 
 
 if __name__ == '__main__':
-    check(Path(sys.argv[1] if len(sys.argv) > 1 else 'build/public-site'))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('site', nargs='?', type=Path, default=Path('build/public-site'))
+    parser.add_argument('--verify-pocket-downloads', action='store_true')
+    args = parser.parse_args()
+    check(args.site, args.verify_pocket_downloads)
