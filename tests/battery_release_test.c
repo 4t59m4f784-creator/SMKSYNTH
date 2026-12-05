@@ -23,6 +23,14 @@ int main(void){
  }
  smk_battery_level=1;draw_page();assert(pixels(181,34,23,12,C_RED)>40);
  page=PG_THEME;draw_page();assert(pixels(8,31,160,16,C_DIMT)>80);write_ppm_as("build/ema/global-version.ppm");
+ mm_enter();mm_data.selected=3;mm_dirty=1;mm_status="RELEASE KEYS / PEDAL";
+ smk_battery_level=0;mui_live_draw(7);memcpy(before,fb,sizeof before);
+ smk_battery_level=4;mui_live_draw(7);
+ for(unsigned y=0;y<240;y++)for(unsigned x=0;x<240;x++)
+  if(x<213u||x>=236u||y<8u||y>=20u)assert(fb[y*240+x]==before[y*240+x]);
+ assert(pixels(213,8,23,12,C_CREAM)>100);
+ assert(pixels(150,4,50,19,C_AMBER)>20);
+ write_ppm_as("build/ema/battery-midi.ppm");
  /* Splash title is outside every animated logo frame. */
  lcd_fill(0,0,240,240,C_PANEL);cv_begin(240,38,C_PANEL);cv_text((240-text_w(&FONT_S,SMK_RELEASE_NAME))/2,0,&FONT_S,SMK_RELEASE_NAME,C_CREAM);cv_text((240-text_w(&FONT_S,APP_VER))/2,19,&FONT_S,APP_VER,C_DIMT);cv_blit(0,199);memcpy(before,fb,sizeof before);splash_frame(256,240,256);
  for(unsigned y=199;y<240;y++)for(unsigned x=0;x<240;x++)assert(fb[y*240+x]==before[y*240+x]);write_ppm_as("build/ema/splash-version.ppm");

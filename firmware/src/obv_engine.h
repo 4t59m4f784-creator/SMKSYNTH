@@ -1155,7 +1155,11 @@ static void engine_audio(int32_t *out, uint32_t n)
     dp_end(DP_MIX);dp_begin(DP_FX);
     fx_process(out, snd_c, snd_d, snd_r, n);
     drive_process(out, snd_v, n);
+#if BOARD_SMK37
+    output_limit_block(out, n);
+#else
     master_process(out, n);
+#endif
     dp_end(DP_FX);
     for (i = 0; i < n && click_amp; i++) {     /* the click: after the effects, never recorded */
         int32_t c;

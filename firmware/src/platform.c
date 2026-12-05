@@ -458,6 +458,9 @@ static int32_t abuf[2u * HALF_WORDS] __attribute__((aligned(4)));
 static volatile int32_t master_q12 = 2048;
 static void app_audio(int32_t *out, uint32_t n);
 static void app_main(void);
+#if BOARD_SMK37 && OBV_DUAL_CORE
+static unsigned app_load_audio_core_preference(void);
+#endif
 
 #if OBV_DUAL_CORE
 static volatile uint32_t dc_irq_peak_ticks,dc_irq_overruns,dc_clips;
@@ -514,6 +517,9 @@ extern void isr_alnk0(void);
 #if OBV_VOICE_HW
 #include "smk_backup.h"
 #endif
+#ifdef OBV_WIRELESS_MIDI
+#include "smk_radio_native.h"
+#endif
 static void platform_poll(void)
 {
     static int32_t knob_avg = 512 * 16;
@@ -525,10 +531,20 @@ static void platform_poll(void)
 #endif
     if(fm1_ms>=30000u&&bootguard.pending)bootguard_clear(&bootguard);
 #if OBV_VOICE_HW
+#ifdef OBV_WIRELESS_MIDI
+    if(!b1_route() && !native_radio_config())ota_service();
+#else
     if(!b1_route())ota_service();
+#endif
     if(b1_active){uint8_t s,a,b;while(midi_get(&s,&a,&b)){}usb.ota_req=usb.uboot_req=0;return;}
 #else
     ota_service();
+#endif
+#ifdef OBV_WIRELESS_MIDI
+    if (usb.ota_req || usb.uboot_req) {
+        native_stop();
+        native_radios=0;
+    } else native_poll();
 #endif
     if (usb.ota_req) {
         usb.ota_req = 0;
@@ -597,6 +613,9 @@ void fm1_cstart(void)
     for (s = _rt_load, d = _rt_start; d < _rt_end; s++, d++) *d = *s;
     for (s = _c1t_load, d = _c1t_start; d < _c1t_end; s++, d++) *d = *s;
     fm1_mailbox_clear();
+#ifdef OBV_WIRELESS_MIDI
+    if (!boot_mode && !recovery_key()) native_radio_power();
+#endif
     fm1_guard_enable(FM1_GUARD_STACK | FM1_GUARD_WRITE | FM1_GUARD_BUS | FM1_GUARD_PC);
     fm1_boot.p3_rst = (uint8_t)p3;
 #if !OBV_VOICE_HW
@@ -626,6 +645,17 @@ void fm1_cstart(void)
 #endif
     smk_owner_check();
 #endif
+#if OBV_DUAL_CORE
+#if BOARD_SMK37
+#if OBV_VOICE_HW
+    unsigned want_cpu1 = !boot_mode && !b2_pending && app_load_audio_core_preference();
+#else
+    unsigned want_cpu1 = !boot_mode && app_load_audio_core_preference();
+#endif
+#else
+    unsigned want_cpu1 = !boot_mode;
+#endif
+#endif
     fm1_audio_init(abuf, HALF_WORDS, isr_alnk0, 3);   /* (abuf is zero: .bss) */
     usb_start();
 #if BOARD_SMK37
@@ -641,7 +671,7 @@ void fm1_cstart(void)
     }
     if ((p3 & 4u) && (fm1_mc_bar.barred & 2u)) fm1_mc_bar_set();
     fm1_mc_bar.barred &= ~2u;
-    if (!boot_mode && !fm1_mc_barred()) fm1_mc_start();
+    if (want_cpu1 && !fm1_mc_barred()) fm1_mc_start();
 #endif
     fm1_guard_lock_top();
     fm1_irq_enable_all();

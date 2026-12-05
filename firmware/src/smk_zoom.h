@@ -11,27 +11,88 @@ static void zm_focus_capture(unsigned k,int p);
 static uint32_t zm_focus_t,zm_focus_on,zm_footer_t,zm_footer_hash,zm_scope_t,zm_display_owner;
 static char zm_focus_label[24],zm_focus_value[32];
 static void zm_copy(char*d,const char*s,unsigned cap){unsigned i=0;while(i+1<cap&&s[i]){d[i]=s[i];i++;}d[i]=0;}
-static void zm_boot(void){zm_zoom=mm_data.reserved[0]==0x5Au&&(mm_data.reserved[1]&1u)&&mm_data.reserved[1]<=3u;ctl_pattern_tempo=mm_data.reserved[0]==0x5Au&&mm_data.reserved[1]<=3u?(mm_data.reserved[1]>>1)&1u:0u;zm_scope=zm_theme_pending=zm_focus_on=0;}
-static void zm_theme_set(unsigned zoom){if(zm_zoom==!!zoom)return;zm_zoom=!!zoom;mm_data.reserved[0]=0x5A;mm_data.reserved[1]=(uint8_t)(zm_zoom|(ctl_pattern_tempo<<1));zm_theme_pending=1;zm_theme_t=fm1_ms;zm_focus_on=0;}
+/* A new marker records 2C while keeping the saved map envelope intact. */
+#define ZM_SYSTEM_1C 0x5Au
+#define ZM_SYSTEM_2C 0x5Bu
+#if OBV_DUAL_CORE
+static unsigned zm_multicore, zm_boot_multicore;
+#endif
+static void zm_system_write(mm_store_t *store)
+{
+    store->reserved[0] = ZM_SYSTEM_1C;
+#if OBV_DUAL_CORE
+    if (zm_multicore) store->reserved[0] = ZM_SYSTEM_2C;
+#endif
+    store->reserved[1] = (uint8_t)(zm_zoom | (ctl_pattern_tempo << 1));
+}
+static void zm_boot(void)
+{
+    unsigned marker = mm_data.reserved[0], flags = mm_data.reserved[1];
+    unsigned valid = (marker == ZM_SYSTEM_1C || marker == ZM_SYSTEM_2C) && flags <= 3u;
+    zm_zoom = valid ? flags & 1u : 1u;
+    ctl_pattern_tempo = valid ? (flags >> 1) & 1u : 0u;
+#if OBV_DUAL_CORE
+    zm_multicore = zm_boot_multicore = !valid || marker == ZM_SYSTEM_2C;
+#endif
+    zm_scope = zm_theme_pending = zm_focus_on = 0;
+}
+static void zm_system_changed(void)
+{
+    zm_system_write(&mm_data);
+    zm_theme_pending = 1;
+    zm_theme_t = fm1_ms;
+    zm_mark_dirty();
+}
+static void zm_theme_set(unsigned zoom)
+{
+    if (zm_zoom == !!zoom) return;
+    zm_zoom = !!zoom;
+    zm_focus_on = 0;
+    zm_system_changed();
+}
+#if OBV_DUAL_CORE
+static void zm_core_set(unsigned multi)
+{
+    if (zm_multicore == !!multi) return;
+    zm_multicore = !!multi;
+    zm_system_changed();
+}
+#endif
 static uint32_t zm_hash(const void*p,unsigned n){uint32_t h=2166136261u;const uint8_t*b=p;while(n--)h=(h^*b++)*16777619u;return h;}
-/* Save ONLY the theme over the last committed maps. Never commit unsaved edits. */
+/* Save system preferences over the last committed maps, excluding unsaved map edits. */
 static void zm_theme_poll(void){
  if(!zm_theme_pending||mm_on||ctl_seq_run||!engine_quiet()||fm1_ms-zm_theme_t<(zm_theme_pending==2u?5000u:1500u))return;
  if(mm_store_load(mm_slot,&mm_verify,sizeof mm_verify)||!mm_valid(&mm_verify)){
   memset(&mm_verify,0,sizeof mm_verify);mm_verify.tag=0x314D4D53u;mm_verify.version=1;
   for(unsigned i=0;i<4;i++)mm_default(&mm_verify.profile[i]);
  }
+#ifdef OBV_WIRELESS_MIDI
+ if(native_wifi_stored&&!native_wifi_save_record(mm_slot)){
+  zm_theme_pending=2;zm_theme_t=fm1_ms;zm_mark_dirty();return;
+ }
+#endif
  unsigned seq=mm_data.seq+1u;if(!seq)seq=1;
- mm_verify.seq=seq;mm_verify.reserved[0]=0x5A;mm_verify.reserved[1]=(uint8_t)(zm_zoom|(ctl_pattern_tempo<<1));
+ mm_verify.seq=seq;zm_system_write(&mm_verify);
  uint32_t h=zm_hash(&mm_verify,sizeof mm_verify);unsigned slot=mm_slot^1u;
  int bad=mm_store_save(slot,&mm_verify,sizeof mm_verify)||mm_store_load(slot,&mm_verify,sizeof mm_verify)||!mm_valid(&mm_verify)||zm_hash(&mm_verify,sizeof mm_verify)!=h;
- if(!bad){mm_data.seq=seq;mm_slot=slot;zm_theme_pending=0;}else {zm_theme_pending=2;zm_theme_t=fm1_ms;}
+ if(!bad){
+  mm_data.seq=seq;mm_slot=slot;zm_theme_pending=0;
+#ifdef OBV_WIRELESS_MIDI
+  native_wifi_map_slot=slot;
+  if(native_wifi_stored&&!native_wifi_save_record(slot))bad=1;
+#endif
+ }
+ if(bad){zm_theme_pending=2;zm_theme_t=fm1_ms;}
  zm_mark_dirty();
 }
 static int zm_scope_active(void){return zm_scope&&page==PG_PERFORM&&!layer&&!mm_on;}
 static int zm_transpose_active(void){return zm_zoom&&page==PG_SEQ&&seq_view==SV_TRANSPOSE&&!layer;}
 static int zm_grid_active(void){return zm_zoom&&!is_seq_page(page)&&layer!=L_SEQ&&page!=PG_MIDI&&page!=PG_CONTROLS&&!mm_on;}
-static int zm_full(void){return (page==PG_THEME&&!layer)||zm_scope_active()||zm_grid_active()||zm_transpose_active();}
+static int zm_globe_full(void){
+ return layer==L_GLO||(!layer&&(page==PG_GLOBAL||page==PG_VOICE||page==PG_OUTPUT||
+        page==PG_ENGINE||page==PG_TEMPO||page==PG_THEME||page==PG_INITIALIZE));
+}
+static int zm_full(void){return zm_globe_full()||zm_scope_active()||zm_grid_active()||zm_transpose_active();}
 static void zm_text(int x,int y,const char*s,unsigned size,uint16_t color){
  const felucca_font_t*f=size>=32?&FONT_L:&FONT_S;
  for(;*s;s++){
@@ -95,7 +156,7 @@ static void zm_activity_body(void){
   for(unsigned i=0;i<NCARD;i++){int32_t level=0;for(unsigned v=i;v<NV;v+=NCARD)if(ui_vlevel[v]>level)level=ui_vlevel[v];unsigned bright=clampi(level>>7,0,255);int x=22+(int)i*28;uint16_t c=blend565(blend565(C_PANEL,accent,45),accent,bright);if(bright>8)cv_disc(x,224,9,0,blend565(C_PANEL,c,64));cv_disc(x,224,6,0,c);cv_disc(x,224,6,1,blend565(C_PANEL,c,170));}
  }
 }
-static void zm_activity(void){if(page==PG_KEYBOARD||page==PG_INITIALIZE||page==PG_TEMPO||page==PG_THEME)return;cv_begin(240,40,C_PANEL);cv_oy=-200;zm_activity_body();cv_oy=0;cv_blit(0,200);}
+static void zm_activity(void){if(page==PG_KEYBOARD||zm_globe_full())return;cv_begin(240,40,C_PANEL);cv_oy=-200;zm_activity_body();cv_oy=0;cv_blit(0,200);}
 static void zm_scope_plot(void){
  for(unsigned y=60;y<198;y+=69){cv_begin(240,69,C_PANEL);cv_oy=-(int)y;cv_rect(8,60,224,138,C_SCOPE_BG);cv_line(8,129,231,129,C_SCOPE_MID);for(int x=64;x<232;x+=56)cv_line(x,60,x,197,C_SCOPE_MID);
   for(unsigned i=1;i<224;i++){int a=clampi(scope[(i-1u)*SCOPE_N/224u]>>8,-65,65),b=clampi(scope[i*SCOPE_N/224u]>>8,-65,65);cv_line((int)i+7,129-a,(int)i+8,129-b,C_AMBER);}
@@ -125,4 +186,63 @@ static void zm_grid(const char*title,const knob_view_t*k){
  }
  if(zm_scope_active()){zm_scope_plot();zm_activity();}
 }
-static void zm_theme_draw(void){for(unsigned y=0;y<240;y+=120){mui_begin(y);zm_head("THEME",SMK_RELEASE_LABEL,'G');zm_center(120,65,"K1 THEME",24,C_AMBER);mui_knob(120,126,23,zm_zoom,1,C_AMBER,0);zm_center(120,171,zm_zoom?"ZOOM":"OBERVAVE",32,C_CREAM);zm_text(8,222,zm_theme_pending==2?"SAVE FAILED / RETRY":zm_theme_pending?"WAIT: STOP / RELEASE":APP_VER,16,C_DIMT);mui_end(y);}}
+static void zm_globe_grid(const char *title,const knob_view_t *k){
+ for(unsigned y=0;y<240;y+=120){
+  mui_begin(y);zm_head(title,"GLOBE",page==PG_GLOBAL?'G':'A'+seq_trk%NTRK);
+  for(unsigned i=0;i<4;i++)zm_cell(i,&k[i]);
+  cv_rect(8,212,224,1,C_RULE);
+  zm_center(120,222,"GLOBE NEXT PAGE",16,C_DIMT);
+  mui_end(y);
+ }
+}
+static void zm_globe_held_draw(void){
+ for(unsigned y=0;y<240;y+=120){
+  mui_begin(y);zm_head("GLOBE HELD","",'G');
+  zm_text(8,57,"MUTE",16,C_AMBER);
+  zm_text(8,132,"SOLO",16,C_AMBER);
+  for(unsigned p=0;p<16u;p++){
+   int x=8+(int)(p%8u)*28,top=p<8u?80:155;
+   unsigned mute=p<4u,solo=p>=8u&&p<12u;
+   if(mute||solo){
+    unsigned part=p%8u,active=(mute?set.mix_mute:set.mix_solo)>>part&1u;
+    char name[2]={(char)('A'+part),0};
+    cv_rect(x,top,25,33,blend565(C_PANEL,C_TRKC[part],active?256u:70u));
+    zm_center(x+12,top+5,name,24,C_CREAM);
+   }else if(p==15u){
+    cv_rect(x,top,25,33,C_AMBER);
+    zm_center(x+12,top+5,"T",24,C_PANEL);
+   }else mui_border(x,top,25,33,C_RULE);
+  }
+  zm_center(120,218,"PAD 16  TAP TEMPO",16,C_AMBER);mui_end(y);
+ }
+}
+static void zm_theme_draw(void)
+{
+#if OBV_DUAL_CORE
+#ifdef OBV_HOST
+    unsigned active = dc_enabled;
+#else
+    unsigned active = fm1_mc_on;
+#endif
+    const char *status = zm_theme_pending == 2u ? "SAVE FAILED / RETRY"
+        : zm_theme_pending ? "WAIT: STOP / RELEASE"
+        : zm_multicore != zm_boot_multicore ? "POWER CYCLE TO APPLY"
+        : zm_boot_multicore && !active ? "CPU1 UNAVAILABLE" : APP_VER;
+    for (unsigned y = 0; y < 240; y += 120) {
+        mui_begin(y);
+        zm_head("THEME / CORES", SMK_RELEASE_LABEL, 'G');
+        zm_text(8, 60, "K1 THEME", 16, C_AMBER);
+        zm_center(172, 55, zm_zoom ? "ZOOM" : "OBERVAVE", 24, C_CREAM);
+        zm_text(8, 94, "K2 NEXT BOOT", 16, C_AMBER);
+        cv_rect(8, 115, 224, 43, C_AMBER);
+        zm_center(120, 121, zm_multicore ? "PERFORMANCE" : "STABLE", 24, C_PANEL);
+        zm_text(8, 175, "ACTIVE", 16, C_DIMT);
+        zm_center(157, 169, active ? "PERFORMANCE" : "STABLE", 24, C_CREAM);
+        cv_rect(8, 209, 224, 1, C_RULE);
+        zm_center(120, 220, status, 16, C_DIMT);
+        mui_end(y);
+    }
+#else
+    for(unsigned y=0;y<240;y+=120){mui_begin(y);zm_head("THEME",SMK_RELEASE_LABEL,'G');zm_center(120,65,"K1 THEME",24,C_AMBER);mui_knob(120,126,23,zm_zoom,1,C_AMBER,0);zm_center(120,171,zm_zoom?"ZOOM":"OBERVAVE",32,C_CREAM);zm_text(8,222,zm_theme_pending==2?"SAVE FAILED / RETRY":zm_theme_pending?"WAIT: STOP / RELEASE":APP_VER,16,C_DIMT);mui_end(y);}
+#endif
+}

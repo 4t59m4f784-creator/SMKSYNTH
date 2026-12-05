@@ -1,8 +1,9 @@
 # SMKSYNTH
 
-**1.3.1 oficial — Endless MIDI.** Correção de estabilidade e primeiros ataques nas trocas de patterns. Mantidos todos os recursos da 1.3.0.
+**SMKSYNTH 1.4.0 · Wireless MIDI** para SMK-37 Pro. Bluetooth MIDI, Wi-Fi direto e GLOBE redesenhado. O Elite segue na 1.3.1.
 
-[Novidades da Endless MIDI](docs/RELEASE-1.3.1.md)
+[Notas da versão](docs/RELEASE-1.4.0.md) · [English](docs/RELEASE-1.4.0.en.md)
+
 
 
 **SMK‑37 Pro e SMK‑37 Elite como instrumentos de performance.**

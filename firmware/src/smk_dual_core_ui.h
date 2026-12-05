@@ -27,9 +27,8 @@ static int dc_diag_poll(uint32_t b,uint32_t rel)
     else if(b&(1u<<BTN_HOME)){open=0;dirty_page=dirty_hdr=1;return 1;}
     for(unsigned e=0;e<8;e++){
         int d=fm1_enc_take(e);if(!ready||!d)continue;
-        if(e==0&&dp_state!=DP_ARMED&&dp_state!=DP_RUNNING){dc_enabled=d>0;shown=0;}
         if(e==1&& !ctl_seq_run){
-            fm1_irq_off();record_mode=dc_enabled;dp_arm();dc_jobs=dc_fallbacks=dc_worker_peak_ticks=dc_wait_peak_ticks=0;
+            fm1_irq_off();record_mode=fm1_mc_on;dp_arm();dc_jobs=dc_fallbacks=dc_worker_peak_ticks=dc_wait_peak_ticks=0;
             dc_irq_peak_ticks=dc_irq_overruns=dc_clips=ui_render_peak_us=ui_render_overruns=0;fm1_irq_on();shown=0;
         }
         if(e==2){view=(uint8_t)((view+(d>0?1:3))%4u);shown=0;}
@@ -41,7 +40,7 @@ static int dc_diag_poll(uint32_t b,uint32_t rel)
     scat(title,dp_state==DP_ARMED?record_mode?"ARMED 2C PATCH > PLAY":"ARMED 1C PATCH > PLAY":dp_state==DP_RUNNING?"RECORDING":dp_state==DP_DONE?"FROZEN":"STOP PLAY / K2 ARM");
     if(dp_state==DP_DONE)scat(title,record_mode?" 2C":" 1C");
     draw_text_box(0,3,240,&FONT_S,title,C_WHITE,1);
-    title[0]=0;scat(title,!fm1_mc_on?"CPU1 OFF":dc_enabled?"NEXT 2C":"NEXT 1C");
+    title[0]=0;scat(title,fm1_mc_on?"ACTIVE 2C":"ACTIVE 1C");
     scat(title,"  ");fmt_u(title+slen(title),dp_elapsed/DP_HZ);scat(title,"s  PAGE ");fmt_u(title+slen(title),view+1);
     draw_text_box(0,23,240,&FONT_S,title,C_WHITE,1);
     if(!view){
@@ -56,7 +55,7 @@ static int dc_diag_poll(uint32_t b,uint32_t rel)
         draw_text_box(0,45,240,&FONT_S,"us/HALF: AVG / PEAK",C_WHITE,1);
         if(view==1){
             dc_diag_metric(67,"ANALOG",DP_ANALOG);dc_diag_metric(87,"SUPER",DP_SUPER);
-            dc_diag_metric(107,"DRUM CPU0",DP_DRUM);dc_diag_metric(127,"FX+MASTER",DP_FX);
+            dc_diag_metric(107,"DRUM CPU0",DP_DRUM);dc_diag_metric(127,"FX+LIMITER",DP_FX);
             dc_diag_metric(147,"MIX",DP_MIX);dc_diag_metric(167,"CTRL+SEQ",DP_CTRL);
         }else{
             dc_diag_metric(67,"COPY",DP_COPY);dc_diag_metric(87,"WAIT",DP_WAIT);
@@ -79,7 +78,7 @@ static int dc_diag_poll(uint32_t b,uint32_t rel)
         dc_diag_line(147,"LIVE PEAK us ",ui_render_peak_us);
         dc_diag_line(167,"LIVE OVERRUNS ",ui_render_overruns);
     }
-    draw_text_box(0,194,240,&FONT_S,"K1:1C/2C  K2:ARM",C_WHITE,1);
+    draw_text_box(0,194,240,&FONT_S,"K2:ARM",C_WHITE,1);
     draw_text_box(0,215,240,&FONT_S,"K3:PAGE   PATCH:EXIT",C_WHITE,1);
     return 1;
 }

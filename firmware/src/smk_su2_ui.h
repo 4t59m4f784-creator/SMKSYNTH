@@ -86,7 +86,11 @@ static int su2_init_busy(void){return pat_queue||ctl_pat_swap||ctl_snd_swap||pb_
 static void su2_init_turn(int e){
  if(su2_init_stage>=2u)return;
  if(su2_init_stage){su2_init_choice=e>0;}
- else{su2_init_target=e>0;su2_init_part=seq_trk%NTRK;su2_init_pattern=set.pat;}
+ else{
+  static const unsigned order[]={SU2_INIT_PATCH,SU2_INIT_SEQUENCES,SU2_INIT_PATTERN};
+  unsigned pos=su2_init_target==SU2_INIT_PATCH?0u:su2_init_target==SU2_INIT_SEQUENCES?1u:2u;
+  su2_init_target=order[clampi((int)pos+(e>0?1:-1),0,2)];
+  su2_init_part=seq_trk%NTRK;su2_init_pattern=set.pat;}
  su2_redraw();
 }
 static void su2_init_execute(void){
@@ -96,6 +100,12 @@ static void su2_init_execute(void){
   fm1_irq_off();live_p[t]=p;ctl_part_reset|=1u<<t;fm1_irq_on();
   memset(kb_refs[t],0,sizeof kb_refs[t]);for(unsigned n=0;n<128;n++){kb_press_t*q=&kb_press[n];unsigned w=0;for(unsigned i=0;i<q->count;i++)if(q->route[i].part!=t)q->route[w++]=q->route[i];q->count=(uint8_t)w;}
   trk_edited[t]=1;obv_park_valid[t]=0;pf_active[t]=255;smk_controls_epoch++;
+ }else if(su2_init_target==SU2_INIT_SEQUENCES){
+  undo_save();
+  for(unsigned part=0;part<NTRK;part++)
+   for(unsigned step=0;step<SEQ_STEPS;step++)step_clear(&pat.st[part][step]);
+  auto_init(&pat);
+  memset(pat.drum_mask,0,sizeof pat.drum_mask);
  }else{
   /* Transport and voices were already stopped by the existing panic path.
    * Like stopped pattern recall, prepare the full pattern outside IRQ masks. */
@@ -111,7 +121,8 @@ static void su2_init_execute(void){
   seq_trk=0;kb_edit_row=kb_edit_oct=0;keyboard_pattern_epoch++;keyboard_pattern_gains(&pat);
   memset(seq_cur,0,sizeof seq_cur);memset(seq_pg,0,sizeof seq_pg);smk_controls_epoch++;
  }
- pat_edited=1;pat_edit_t=fm1_ms|1u;set_dirty=1;set_t=fm1_ms;snd_capture(set.pat);
+ pat_edited=1;pat_edit_t=fm1_ms|1u;
+ if(su2_init_target!=SU2_INIT_SEQUENCES){set_dirty=1;set_t=fm1_ms;snd_capture(set.pat);}
  /* No prog_put, pattern_slot_save, save request or favourite mutation. */
  su2_init_stage=3;su2_init_done_t=fm1_ms;su2_redraw();
 }
@@ -121,6 +132,7 @@ static uint32_t su2_init_buttons(uint32_t b,uint32_t*rel){
  uint32_t blocked=su2_init_swallow;su2_init_swallow&=~*rel;*rel&=~blocked;b&=~blocked;
  if(page!=PG_INITIALIZE||layer){su2_init_seen=0;su2_init_stage=0;return b;}
  if(!su2_init_seen){su2_init_seen=1;su2_init_stage=su2_init_choice=0;su2_init_part=seq_trk%NTRK;su2_init_pattern=set.pat;pf_home_down=0;}
+ if(su2_init_stage==2u){*rel=0;return 0;}
  if(su2_init_stage==1u&&!su2_init_target&&su2_init_fingerprint!=zm_hash(&live_p[su2_init_part],sizeof(patch_t))){su2_init_stage=su2_init_choice=0;su2_redraw();}
  if(su2_init_stage&&((su2_init_part!=seq_trk%NTRK&&!su2_init_target)||su2_init_pattern!=set.pat)){su2_init_stage=su2_init_choice=0;su2_init_part=seq_trk%NTRK;su2_init_pattern=set.pat;su2_redraw();}
  uint32_t used=b&mask;su2_init_swallow|=used;
@@ -136,21 +148,37 @@ static uint32_t su2_init_buttons(uint32_t b,uint32_t*rel){
   su2_redraw();
  }
  /* Other buttons cancel the confirmation before retaining their normal action. */
- if(b&~mask){su2_init_stage=su2_init_choice=0;su2_redraw();}
+ if((b&~mask)&&su2_init_stage!=2u){su2_init_stage=su2_init_choice=0;su2_redraw();}
  b&=~mask;*rel&=~mask;return b;
 }
 static void su2_init_draw(void){
- char num[8],name[PATCH_NAME+1],line[40];unsigned t=su2_init_stage?su2_init_part:seq_trk%NTRK;
- for(unsigned y=0;y<240;y+=120){mui_begin(y);zm_head(su2_init_stage==3?"INITIALIZED":"INITIALIZE","",'G');
-  if(su2_init_stage==2){zm_center(120,84,"STOPPING",24,C_CREAM);zm_center(120,132,"PLEASE WAIT",24,C_DIMT);}
-  else if(su2_init_stage==3){zm_center(120,79,su2_init_target?"PATTERN RESET":"PATCH RESET",24,C_CREAM);zm_center(120,119,"NOT SAVED",24,C_AMBER);zm_center(120,160,"SAVE TO KEEP",16,C_DIMT);}
-  else{
-   zm_center(120,60,su2_init_target?"PATTERN":"PART PATCH",24,C_CREAM);
-   if(su2_init_target){mui_u2(num,set.pat+1u);zm_center(120,91,num,40,C_AMBER);zm_center(120,139,"ALL 4 PARTS",24,C_CREAM);zm_center(120,170,"ALL SEQUENCES",16,C_RED);}
-   else{line[0]=0;scat(line,"PART ");unsigned n=slen(line);line[n]=(char)('A'+t);line[n+1]=0;zm_center(120,91,line,32,C_TRKC[t]);zm_name(name,&live_p[t]);zm_center(120,132,name,24,C_CREAM);mui_u3(num,trk_prog[t]+1u);zm_center(120,161,num,16,C_TRKC[t]);}
-   zm_center(120,188,su2_init_stage?(su2_init_choice?"K1 INITIALIZE":"K1 CANCEL"):"K1 TARGET",16,su2_init_stage&&su2_init_choice?C_RED:C_AMBER);
+ unsigned t=su2_init_stage?su2_init_part:seq_trk%NTRK;
+ unsigned seq=su2_init_target==SU2_INIT_SEQUENCES, whole=su2_init_target==SU2_INIT_PATTERN;
+ char scope[32]="PART ";char title[16]="RESET P";
+ if(seq||whole){scope[0]='P';mui_u2(scope+1,set.pat+1u);scat(scope," / ALL 4 PARTS");mui_u2(title+7,set.pat+1u);scat(title,"?");}
+ else {scope[5]=(char)('A'+t);scope[6]=0;}
+ for(unsigned y=0;y<240;y+=120){
+  mui_begin(y);
+  zm_head(su2_init_stage==1u?(seq?"CLEAR SEQ?":whole?title:"RESET PATCH?"):"INITIALIZE","",'G');
+  if(su2_init_stage==2u){zm_center(120,91,"STOPPING",32,C_CREAM);zm_center(120,142,"RELEASE KEYS",24,C_DIMT);}
+  else if(su2_init_stage==3u){
+   zm_center(120,82,seq?"SEQ CLEARED":whole?"PATTERN RESET":"PATCH RESET",24,C_CREAM);
+   zm_center(120,132,"NOT SAVED",24,C_AMBER);zm_center(120,170,"SAVE TO KEEP",16,C_DIMT);
+  }else if(su2_init_stage==1u){
+   zm_center(120,68,scope,24,C_CREAM);
+   zm_center(120,102,su2_init_busy()?"FINISH RECORD / SAVE":seq?"SOUNDS KEPT":whole?"SOUNDS + SEQ":"SELECTED SOUND",16,C_DIMT);
+   zm_center(120,133,"K1 CHOOSE",16,C_AMBER);
+   cv_rect(su2_init_choice?124:8,155,108,43,su2_init_choice?C_RED:C_AMBER);
+   mui_border(8,155,108,43,C_AMBER);mui_border(124,155,108,43,C_RED);
+   zm_center(62,163,"CANCEL",24,su2_init_choice?C_AMBER:C_PANEL);
+   zm_center(178,163,seq?"CLEAR":"RESET",24,su2_init_choice?C_PANEL:C_RED);
+  }else{
+   mui_knob(120,87,22,whole?2u:seq?1u:0u,2,C_AMBER,0);
+   zm_center(120,122,seq?"SEQUENCES":whole?"PATTERN":"PART PATCH",32,C_CREAM);
+   zm_center(120,169,scope,24,C_DIMT);zm_center(120,196,"TURN K1 TO SELECT",16,C_AMBER);
   }
-  zm_center(120,205,su2_init_stage==2?"PLEASE WAIT":su2_init_stage==3?"RETURNING TO PERFORM":su2_init_stage?"PLAY: CONFIRM":"PLAY: CONTINUE",16,C_CREAM);zm_center(120,223,su2_init_stage==2?"":su2_init_stage==3?"PATCH: PERFORM":su2_init_stage?"PATCH: CANCEL":"PATCH: EXIT",16,C_DIMT);mui_end(y);
+  zm_center(120,222,su2_init_stage==2u?"PLEASE WAIT":su2_init_stage==3u?"PATCH: PERFORM":su2_init_stage?"PLAY CONFIRM / PATCH BACK":"PLAY CONTINUE / PATCH EXIT",16,C_CREAM);
+  mui_end(y);
  }
 }
 static void su2_ui_poll(void){

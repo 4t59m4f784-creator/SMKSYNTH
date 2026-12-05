@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {webcrypto} from 'node:crypto';
+import {PINS, PENDING, chooseOperation, readPending, validate} from '../web/install/service.js';
+import {PENDING as OLD_PENDING, chooseOperation as oldOperation} from '../web/install/legacy-1-3-1/service.js';
+globalThis.crypto ??= webcrypto;
+
+assert.notEqual(PENDING, OLD_PENDING);
+for (const [model, config] of Object.entries(PINS)) {
+    const target = config.model + (model === 'pro' ? '_19681' : '_19668');
+    for (const kind of ['release', 'update']) {
+        const pin = config[kind];
+        const pkg = await validate(readFileSync(new URL('../web/install/' + pin.url, import.meta.url)), model, kind);
+        assert.equal(pkg.product, target);
+        const origin = config.model + (kind === 'release' ? '_016' : '_19668');
+        assert.equal(chooseOperation({model: config.model, text: origin}).kind, kind);
+        const pending = readPending({getItem: () => JSON.stringify({model, kind, source: origin, sha: pin.sha})});
+        const loader = 'ota-' + config.model;
+        assert.equal(chooseOperation({model: loader, text: loader + '_900'}, pending).mode, 'resume');
+    }
+}
+for (const origin of ['19669','19673','19674','19675','19676','19677','19678','19679','19680','19681']) {
+    const model = 'SMK-37 Pro';
+    assert.equal(chooseOperation({model, text: model + '_' + origin}).kind, 'update');
+}
+assert.throws(() => chooseOperation({model:'SMK-37 Elite',text:'SMK-37 Elite_19681'}));
+assert.equal(oldOperation({model:'SMK-37 Pro',text:'SMK-37 Pro_016'}).kind, 'release');
+console.log('PASS Wireless MIDI and legacy installer package identities, checksums, CRCs and resume routing.');

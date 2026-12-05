@@ -209,6 +209,22 @@ static void drive_process(int32_t *out, const int32_t *vs, uint32_t n)
     }
 }
 
+/* Post-FX output protection, independent of the mixer controls. */
+static inline int32_t output_limit(int32_t x)
+{
+    int32_t a = x < 0 ? -x : x;
+    if (a <= 26214) return x;
+    int32_t y = 26214 + softclip((a - 26214) * 5 / 2) / 5;
+    return x < 0 ? -y : y;
+}
+
+#if BOARD_SMK37
+static void output_limit_block(int32_t *out, uint32_t n)
+{
+    for (uint32_t i = 0; i < 2u * n; i++)
+        out[i] = output_limit(out[i]);
+}
+#else
 /* MASTER, the sum after the effects: DJ filter (one knob: below the middle low-pass, above high-pass), drive,
  * compressor, volume, and a soft limiter above -2 dB that never lets it clip. Fixed point: the compressor's gain in
  * log2 per control block (its level follower per sample), a line between blocks */
@@ -276,8 +292,8 @@ static void master_process(int32_t *out, uint32_t n)
             }
             l = (l * vol) >> 12; r = (r * vol) >> 12;
             al = (uint32_t)(l < 0 ? -l : l); ar = (uint32_t)(r < 0 ? -r : r);
-            if (al > 26214u) { int32_t y = 26214 + softclip(((int32_t)al - 26214) * 5 / 2) / 5; l = l < 0 ? -y : y; }
-            if (ar > 26214u) { int32_t y = 26214 + softclip(((int32_t)ar - 26214) * 5 / 2) / 5; r = r < 0 ? -y : y; }
+            l = output_limit(l);
+            r = output_limit(r);
             if (al > pk) pk = al;
             if (ar > pk) pk = ar;
             out[2u * i] = l; out[2u * i + 1u] = r;
@@ -285,6 +301,8 @@ static void master_process(int32_t *out, uint32_t n)
     }
     if (pk > ui_out_peak) ui_out_peak = pk;
 }
+
+#endif
 
 static void fx_process(int32_t *out, const int32_t *cs, const int32_t *ds, const int32_t *rs, uint32_t n)
 {

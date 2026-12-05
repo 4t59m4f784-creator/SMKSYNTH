@@ -12,11 +12,9 @@ int main(){
  const char*names[]={"WARM STR","SOFT PAD","DEEP BASS","DRUM"};
  for(unsigned t=0;t<NTRK;t++){patch_from_factory(&live_p[t],&FACT_INIT);memset(live_p[t].v+NPARAM,' ',PATCH_NAME);memcpy(live_p[t].v+NPARAM,names[t],strlen(names[t]));trk_prog[t]=22+t*10;set.mix_lvl[t]=100;}
  fx_sync();mix_apply();
- /* Real encoder -> immediate master controls, with neither pattern switch nor save. */
- page=PG_MIXER;mix_row=6;layer=0;memset(host_enc,0,sizeof host_enc);host_enc[0]=2;host_enc[1]=-2;host_enc[2]=2;host_enc[3]=2;panel_encoders();
- assert(set.m_vol==ctl_m_vol&&set.m_dj==ctl_m_dj&&set.m_drive==ctl_m_drive&&set.m_comp==ctl_m_comp);assert(ctl_m_comp&&ctl_m_drive&&ctl_m_dj!=64);
- /* All six actual mixer grids receive exactly their four part badges. */
- zm_zoom=1;for(unsigned row=0;row<7;row++){mix_row=row;draw_page();if(row<6)for(unsigned i=0;i<4;i++)assert(fb[(54+i/2*76)*240+4+i%2*120]==C_TRKC[i]);if(row==0)snap("mixer-levels");if(row==3)snap("send-delay");}
+ page=PG_MIXER;layer=0;
+ assert(sizeof MIX_ROWS / sizeof MIX_ROWS[0] == 6);
+ zm_zoom=1;for(unsigned row=0;row<6;row++){mix_row=row;draw_page();for(unsigned i=0;i<4;i++)assert(fb[(54+i/2*76)*240+4+i%2*120]==C_TRKC[i]);if(row==0)snap("mixer-levels");if(row==3)snap("send-delay");}
  /* Actual selected SINGLE part can differ from the remembered pair. */
  pf_nav(3);page=PG_KEYBOARD;seq_trk=2;zm_zoom=1;draw_page();snap("single-C");assert(fb[64*240+17]==C_TRKC[2]);
  pat.keyboard.mode=KB_LAYER;pat.keyboard.level[0]=90;pat.keyboard.level[1]=75;seq_trk=0;draw_page();snap("layer");
@@ -59,6 +57,9 @@ int main(){
  set.tempo=155;copy_arm=2;copy_arm_t=fm1_ms;pat_copy(1);assert(pattern_tempo(&pat)==155);copy_to=0;set.pat=oldslot;
  /* A missing legacy value never changes the current tempo. MASTER skips it. */
  pat_init(&pat);ctl_pattern_tempo=0;set.tempo=ctl_tempo=121;su3_source_set(1);assert(ctl_tempo==121);pattern_tempo_set(&pat,147);su3_source_set(0);assert(ctl_tempo==121);su3_source_set(1);assert(ctl_tempo==147&&set.tempo==147);
+ /* A fresh settings record uses Zoom. A previously saved Obervave stays selected. */
+ mm_data.reserved[0]=0;mm_data.reserved[1]=0;zm_boot();assert(zm_zoom&&!ctl_pattern_tempo);
+ mm_data.reserved[0]=ZM_SYSTEM_1C;zm_boot();assert(!zm_zoom&&!ctl_pattern_tempo);
  mm_data.reserved[0]=0x5A;mm_data.reserved[1]=3;zm_boot();assert(zm_zoom&&ctl_pattern_tempo);mm_data.reserved[1]=1;zm_boot();assert(zm_zoom&&!ctl_pattern_tempo);
  /* The audio-boundary swap changes tempo before destination events. */
  for(unsigned mode=0;mode<2;mode++){pat_init(&pat);pat_init(&pat_q);pattern_tempo_set(&pat_q,180);ctl_pattern_tempo=mode;ctl_tempo=120;ctl_ext_quarter=0;ctl_seq_run=1;seq_was=0;ctl_count=0;ctl_pat_swap=1;ctl_pat_keep=0;end_mode=0;seq_tick();assert(!ctl_pat_swap&&ui_pat_swapped&&ctl_tempo==(mode?180:120));ctl_pat_swap=0;ctl_seq_run=0;seq_tick();}
@@ -75,7 +76,40 @@ int main(){
  /* Actual pattern storage and stopped recall, including old prefix fallback. */
  pat_init(&pat);pattern_tempo_set(&pat,137);assert(!pattern_slot_save(0,&pat,&psnd[0]));ctl_pattern_tempo=0;set.tempo=ctl_tempo=119;load_pattern(0);assert(ctl_tempo==119);ctl_pattern_tempo=1;load_pattern(0);assert(ctl_tempo==137&&set.tempo==137);
  pat_init(&pat);assert(!pattern_slot_save(0,&pat,&psnd[0]));set.tempo=ctl_tempo=119;load_pattern(0);assert(ctl_tempo==119&&!pattern_tempo(&pat));
+ /* The held Globe mode owns all sixteen pads, regardless of the active bank. */
+ page=PG_TEMPO;layer=L_GLO;ctl_seq_run=rec=0;set.mix_mute=set.mix_solo=0;
+ unsigned pad_dirty=0;
+ for(unsigned p=0;p<16;p++)if(p!=15){host_qput(0,(p<<8)|100u);host_qput(0,p<<8);}
+ smk_pads(KEY0,&pad_dirty);assert(pad_dirty&&set.mix_mute==15u&&set.mix_solo==15u&&!ctl_seq_run&&!rec);
+ smk_leds();
+ for(unsigned p=0;p<16;p++)assert(!!padled_rgb[p]==(p<4u||(p>=8u&&p<12u)||p==15u));
+ fm1_ms+=3000;host_qput(0,(15u<<8)|100u);smk_pads(KEY0,&pad_dirty);
+ fm1_ms+=500;host_qput(0,(15u<<8)|100u);smk_pads(KEY0,&pad_dirty);
+ assert(ctl_tempo==120&&tap_beat_t==fm1_ms);
+ layer=L_NONE;host_qput(0,15u<<8);smk_pads(KEY0,&pad_dirty);assert(!pf_role[15]);
+ su3_clock_set(1);assert(set.sync_int&&!ctl_ext_quarter);su3_clock_set(0);
  /* MODO MIDI keeps the K5 CC mapping and never calls synth tempo handling. */
  mm_on=1;mm_settings=mm_edit=mm_reset_ask=mm_kbank=0;mm_values[4]=20;unsigned prevtempo=set.tempo;host_enc[4]=2;mm_input();assert(mm_values[4]>20&&set.tempo==prevtempo);mm_on=0;
- puts("PASS SU3: tempo metadata/save/copy; MASTER/PATTERN audio-boundary recall; legacy fallback; K5 on every synth page; init auto return; keyboard footer preservation; SUB/SUPER voices; Endless cache invalidation. PASS SU2: master real controls; six colored mixer pages; SINGLE actual-part identity; levels/octaves; Endless READY/play/REC; REC progress/abort/ack; init cancel/busy/target-change/execution; parts and manual flash preservation; INIT + basic DRUM-X, 16 empty steps per track.");
+#if OBV_DUAL_CORE
+ mm_data.reserved[0]=0;zm_boot();assert(zm_multicore&&zm_boot_multicore);
+ mm_data.reserved[0]=ZM_SYSTEM_1C;zm_boot();
+ /* K2 changes the next boot only. Failed saves preserve the committed selection. */
+ assert(!zm_multicore && !zm_boot_multicore);
+ page=PG_THEME;layer=0;host_enc[1]=1;panel_encoders();
+ assert(zm_multicore && !zm_boot_multicore && zm_theme_pending);
+ ctl_seq_run=0;fm1_ms+=1600;host_mm_fail=1;zm_theme_poll();
+ assert(zm_theme_pending==2u);
+ assert(!mm_store_load(mm_slot,&persisted,sizeof persisted));
+ assert(persisted.reserved[0]==ZM_SYSTEM_1C && persisted.profile[0].map[4].num==77);
+ fm1_ms+=5000;zm_theme_poll();assert(!zm_theme_pending);
+ mm_boot();zm_boot();assert(zm_multicore && zm_boot_multicore && ctl_pattern_tempo);
+ assert(mm_data.profile[0].map[4].num==77);
+ zm_theme_set(!zm_zoom);su3_source_set(0);
+ fm1_ms+=1600;zm_theme_poll();mm_boot();zm_boot();
+ assert(zm_multicore && !ctl_pattern_tempo);
+ host_enc[1]=-1;panel_encoders();fm1_ms+=1600;zm_theme_poll();
+ mm_boot();zm_boot();assert(!zm_multicore && !zm_boot_multicore);
+ assert(mm_data.reserved[0]==ZM_SYSTEM_1C);
+#endif
+ puts("PASS SU3: tempo metadata/save/copy; MASTER/PATTERN audio-boundary recall; legacy fallback; K5 on every synth page; init auto return; keyboard footer preservation; SUB/SUPER voices; Endless cache invalidation. PASS SU2: six colored mixer pages; SINGLE actual-part identity; levels/octaves; Endless READY/play/REC; REC progress/abort/ack; init cancel/busy/target-change/execution; parts and manual flash preservation; INIT + basic DRUM-X, 16 empty steps per track.");
 }

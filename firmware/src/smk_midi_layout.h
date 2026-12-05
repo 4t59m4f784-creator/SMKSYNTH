@@ -50,18 +50,23 @@ static const char *mui_footer(const char *normal){
  if(mui_eq(mm_status,"MIDI PANIC")||mui_eq(mm_status,"PANIC / TX OVERFLOW"))return "MIDI PANIC";
  return normal;
 }
+static unsigned mm_mode_target,mm_mode_select;
 static void mui_entry_draw(void){
  for(unsigned y=0;y<240;y+=120){
-  mui_begin(y);mui_header("MIDI MODE",0);mui_center(120,48,&FONT_L,"K1 MODE",C_AMBER);
-  mui_knob(120,121,30,0,1,C_AMBER,0);mui_big(120,170,"SYNTH",1,C_CREAM);
-  cv_text(8,224,&FONT_S,"GLOBE BACK",C_DIMT);mui_end(y);
+  mui_begin(y);mui_header("MODE",0);
+  mui_center(120,56,&FONT_S,mm_on?"ACTIVE MIDI":"ACTIVE SYNTH",C_DIMT);
+  mui_knob(120,106,23,mm_mode_target,1,C_AMBER,0);
+  mui_big(120,147,mm_mode_target?"MIDI":"SYNTH",1,C_CREAM);
+  mui_center(120,184,&FONT_S,"TURN K1 TO SELECT",C_AMBER);
+  const char *action=mm_mode_target==mm_on?(mm_on?"PATCH BACK":"GLOBE NEXT"):mm_mode_target?"PLAY ENTER MIDI":"PLAY ENTER SYNTH";
+  cv_rect(8,210,224,1,C_RULE);mui_center(120,222,&FONT_S,action,C_CREAM);mui_end(y);
  }
 }
 static void mui_config_draw(void){
  char map[8],ch[8];mui_u2(map,mm_data.selected+1u);mui_u2(ch,mm_main_ch());
  for(unsigned y=0;y<240;y+=120){
   mui_begin(y);mui_header("MIDI SETUP",1);
-  mui_cell(0,0,"MODE","MIDI",1,1,C_CREAM,0);mui_cell(1,0,"MAP",map,mm_data.selected,3,C_CREAM,0);
+  mui_cell(0,0,"SELECT","MODE",1,1,C_CREAM,0);mui_cell(1,0,"MAP",map,mm_data.selected,3,C_CREAM,0);
   mui_cell(2,0,"CHANNEL",ch,mm_main_ch()-1u,15,C_CREAM,0);mui_cell(3,0,"ENCODER",mm_relative()?"REL":"ABS",mm_relative(),1,C_CREAM,0);
   cv_text(8,224,&FONT_S,mui_footer("BT SAVE    GLOBE BACK"),C_DIMT);mui_end(y);
  }
@@ -82,7 +87,7 @@ static void mui_edit_header(const char *name){
 static void mui_controls_draw(unsigned jump){
  for(unsigned y=0;y<240;y+=120){
   mui_begin(y);mui_header("CONTROLS",0);cv_text(192,9,&FONT_S,"SYNTH",C_AMBER);
-  mui_center(120,47,&FONT_L,"K1 FADERS",C_AMBER);mui_knob(120,123,30,!jump,1,C_AMBER,0);
-  mui_big(120,174,jump?"JUMP":"CATCH",1,C_CREAM);cv_text(8,224,&FONT_S,"GLOBE BACK",C_DIMT);mui_end(y);
+  mui_knob(120,92,25,!jump,1,C_AMBER,0);
+  mui_big(120,134,jump?"JUMP":"CATCH",1,C_CREAM);mui_center(120,180,&FONT_S,jump?"MOVE TO CHANGE":"MATCH THE VALUE",C_DIMT);mui_center(120,222,&FONT_S,"K1 CATCH / JUMP",C_AMBER);mui_end(y);
  }
 }

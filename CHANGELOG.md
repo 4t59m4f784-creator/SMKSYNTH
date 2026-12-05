@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 · Wireless MIDI
+
+- SMK-37 Pro: Bluetooth MIDI and direct RTP-MIDI Wi-Fi in MIDI mode, with simultaneous output and persistent AP credentials.
+- Shared GLOBE layout, dedicated Mute/Solo/Tap pad layer, SCALE beat LED, confirmed MIDI mode switching and dedicated battery/map areas.
+- PERFORMANCE and STABLE boot choices, Zoom default for new installations, and sequence-only initialization.
+
+
 ## 1.3.1 — Endless MIDI — 2026-11-23
 
 Correção de estabilidade nas trocas de patterns com BPMs diferentes, sincronismo do Endless e primeiro ataque ao trocar de engine. Corrigidos também o corte da primeira nota pela ativação do ARP, estouro aritmético no reverb e sobreposição de valores no Mixer Zoom. Promovida da PS3 aprovada; dados salvos e funcionalidades preservados.

@@ -137,6 +137,14 @@ static void smk_pads(uint32_t base, uint32_t *dirty)
     uint32_t v;
     while ((e = smk_pad_take()) >= 0) {
         uint32_t p=((uint32_t)e>>8)&15u,vel=(uint32_t)e&255u;
+        if(vel && layer==L_GLO){
+            layer_used=1;
+            if(p<4u)mix_mute(p);
+            else if(p>=8u&&p<12u)mix_solo(p-8u);
+            else if(p==15u)tap_tempo();
+            *dirty=1;
+            continue;
+        }
         if(preset_ui)continue;
         if(vel)pf_role[p]=pf_bank()==4u?(obv_drums_selected()&&p<8u?4u:6u):pf_bank()==3u?7u:obv_drums_selected()&&pf_bank()==1u&&!rec&&!layer?5u:(pf_bank()==1u&&drum_grid_shown())?(rec?(p<8u?4u:6u):5u):pf_bank()==1u?1u:pf_bank()==2u?3u:2u;
         if(pf_role[p]==7u){keyboard_pad(p,vel);*dirty=1;}
@@ -153,7 +161,7 @@ static void smk_pads(uint32_t base, uint32_t *dirty)
         }
         if(!vel)pf_role[p]=0;
     }
-    pf_hold_poll();
+    if(layer!=L_GLO)pf_hold_poll();
     smk_outer(base, 0, dirty);
     v = SMK_PAD_HELD;                           /* the step view comes and goes with a held pad */
     if (v != smk_view_prev) { smk_view_prev = v; *dirty = 1; hints_key = 0xFFFFFFFFu; }
@@ -385,6 +393,12 @@ static void smk_leds(void)
         else if(smk_drums_hits()&&p<8u)c=drum_pad_led(p);
         else if(pf_bank()==2u)c=pb_led(p);
         else if(pf_bank()==3u)c=keyboard_pad_led(p);
+        if(layer==L_GLO){
+            if(p<4u)c=smk_dim(C_TRKC[p],set.mix_mute>>p&1u?255u:50u);
+            else if(p>=8u&&p<12u)c=smk_dim(C_TRKC[p-8u],set.mix_solo>>(p-8u)&1u?255u:50u);
+            else if(p==15u)c=fm1_ms-tap_beat_t<100u&&tap_t[0]?C_CREAM:C_AMBER;
+            else c=0;
+        }
         padled_set(p, (uint8_t)((c >> 11) * 255u / 31u), (uint8_t)(((c >> 5) & 63u) * 255u / 63u), (uint8_t)((c & 31u) * 255u / 31u));
     }
     fm1_led_key(BTN_FADER_BANK, smk_bank != 0u);
