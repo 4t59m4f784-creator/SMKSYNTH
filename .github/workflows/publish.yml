@@ -20,7 +20,7 @@ jobs:
         run: |
           python3 tests/release_factory_test.py
           python3 tests/release_package_test.py releases/1.4.0/SMKSYNTH-1.4.0-first-install-SMK37-Pro.fwsc
-          node --experimental-default-type=module tests/wireless_release_installer_test.mjs
+          node tests/wireless_release_installer_test.mjs
           mkdir -p build/su2 build/su3 build/ema
           for name in su3_workflow su2_workflow midi_mode_transition battery_release; do
             cc -O1 -DOBV_HOST -DBOARD_SMK37=1 -DOBV_DUAL_CORE=1 -Ifirmware/src -Ifirmware/gen tests/${name}_test.c -lm -o /tmp/${name}
@@ -36,9 +36,15 @@ jobs:
           path: build/fm1-base
       - name: Assemble and verify website
         env:
+          GH_TOKEN: ${{ github.token }}
           SMK_WIRELESS_BASE: ${{ github.workspace }}/build/fm1-base
         run: |
-          python3 tools/package_release.py build/public-site
+          if gh release view v1.4.0 >/dev/null 2>&1; then
+            gh release download v1.4.0 --dir releases/1.4.0 --clobber --pattern 'SMKSYNTH-1.4.0-source.zip' --pattern SHA256SUMS.txt
+            python3 tools/package_release.py build/public-site --reuse-release
+          else
+            python3 tools/package_release.py build/public-site
+          fi
           python3 tools/check_public_web.py build/public-site --verify-pocket-downloads
           cd releases/1.4.0 && sha256sum -c SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
