@@ -75,6 +75,8 @@ jobs:
         run: |
           if ! gh release view v1.4.1 >/dev/null 2>&1; then
             gh release create v1.4.1 release-assets/releases/1.4.1/* release-assets/docs/pdf/SMKSYNTH-1.4.1-*.pdf --target "$GITHUB_SHA" --title 'SMKSYNTH 1.4.1 — Wireless MIDI' --notes-file docs/RELEASE-1.4.1.md --latest
+          else
+            gh release upload v1.4.1 release-assets/docs/pdf/SMKSYNTH-1.4.1-Manual-{PT,EN}.pdf --clobber
           fi
   pages:
     needs: release
