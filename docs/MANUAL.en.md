@@ -1,11 +1,12 @@
-# SMKSYNTH 1.3.0 - Endless MIDI - Complete manual
+# SMKSYNTH 1.4.0 - Wireless MIDI - Complete manual
 
-[PDF](pdf/SMKSYNTH-1.3.0-Manual-EN.pdf) · [Português](MANUAL.md) · [English](MANUAL.en.md)
+[PDF](pdf/SMKSYNTH-1.4.0-Manual-EN.pdf) · [Português](MANUAL.md) · [English](MANUAL.en.md)
 
-Reference: firmware 1.3.0, SMK-37 Pro_19664 / SMK-37 Elite_19664.
+Reference: firmware 1.4.0, SMK-37 Pro_19681.
 
 ## Contents
 
+- Wireless MIDI and GLOBE
 - New in 1.3.0: SUB OSC and performance
 - 1. Overview and navigation
 - ENDLESS: record and perform
@@ -40,6 +41,16 @@ Reference: firmware 1.3.0, SMK-37 Pro_19664 / SMK-37 Elite_19664.
 
 Developed using AI: Marcus Padrini defined and directed the experience, created the patterns and tested on hardware. ChatGPT (OpenAI) contributed technical solutions and generated and revised code, tools, documentation and graphics. Original engines: authors in CREDITS.md. No OpenAI endorsement.
 
+## Wireless MIDI and GLOBE
+
+On Pro, cycle GLOBE to MODE, select MIDI with K1, confirm with PLAY and press PATCH. Left toggles Bluetooth MIDI. Select SMKSYNTH in the Bluetooth MIDI panel or in the instrument app on your device.
+
+Right toggles direct Wi-Fi. Join the displayed network with the keyboard-generated password and enter the displayed IP and port in your RTP-MIDI client. In Pocket Studio, open SYS and use DIRECT WIFI or the displayed IP. The local network offers no internet. Bluetooth and Wi-Fi can operate together.
+
+PATCH returns from details to the Wireless MIDI menu and then to the main MIDI screen. To return to the synth, open GLOBE in MIDI mode, turn K1, select SYNTH and confirm with PLAY.
+
+In the synth, hold GLOBE for Mute (1–4), Solo (9–12) and Tap Tempo (16, T). SCALE pulses with transport stopped. In THEME / CORES, K2 selects PERFORMANCE (default, multicore) or STABLE (single-core) for the next boot. Wait for the save before cycling power.
+
 ## New in 1.3.0: SUB OSC and performance
 
 Hardware-tested dual-core ANALOG engine. Each voice has a simple additive SUB OSC, without reducing OSC1/OSC2: PARA > OSC1 > OSC2 > SUB OSC. K1 WAVE (SQUARE/SAWTOOTH), K3 LEVEL (0-100%), K4 OCT (-1/-2). Follows OSC1 fundamental without component spread; shares filter and envelopes. Older patches start with SUB off. Supersaw remains OSC1-only.
@@ -48,13 +59,13 @@ K5 controls 40-240 BPM on every synth page. BPM is visible on Performance, scope
 
 Saving/copying a pattern stores internal BPM. GLOBE > TEMPO SOURCE, K1: MASTER (default) keeps current tempo; PATTERN recalls saved BPM, including during playback changes. Older patterns without BPM keep current tempo. External MIDI clock takes priority. Source is saved automatically when stopped and quiet; pattern saving remains manual.
 
-GLOBE > INITIALIZE: K1 chooses PART PATCH or PATTERN; PLAY opens review; K1 INITIALIZE and PLAY confirm. PATCH cancels. PLAY/PATCH have exclusive actions on this page. Initialized pattern: A/B/C INIT, D basic DRUM-X, equal levels, FX off, empty 16-step tracks and SINGLE. After execution: NOT SAVED for 2.2 s, then Performance. Nothing is saved until explicitly requested.
+GLOBE > INITIALIZE: K1 selects PART PATCH, SEQUENCES or PATTERN. PLAY opens review. Select CLEAR/RESET with K1 and confirm with PLAY. SEQUENCES clears all four parts while keeping sounds and mix. PATCH cancels. PLAY/PATCH have exclusive actions on this page. Initialized pattern: A/B/C INIT, D basic DRUM-X, equal levels, FX off, empty 16-step tracks and SINGLE. After execution: NOT SAVED for 2.2 s, then Performance. Nothing is saved until explicitly requested.
 
 Zoom: patch/part names on Split/Layer, colored Mixer parts, persistent pad identity, SUB/SUPER voice meters and hold-REC clear feedback. ENDLESS READY means waiting for a key; progress follows selected part. First-record redraw and Master controls (volume, filter, drive and compressor) are fixed.
 
 ## 1. Overview and navigation
 
-Firmware 1.3.0 for M-VAVE SMK-37 Pro / Elite. Four parts A-D; ANALOG (OberVave) or DRUM-X per part. Eight shared ANALOG voices. 16 patterns; up to 256 steps per track and four notes per ANALOG step.
+Firmware 1.4.0 Wireless MIDI for M-VAVE SMK-37 Pro. Elite uses edition 1.3.1. Four parts A-D; ANALOG (OberVave) or DRUM-X per part. Eight shared ANALOG voices. 16 patterns; up to 256 steps per track and four notes per ANALOG step.
 
 ![knobs](diagrams/knobs-en.svg)
 
@@ -87,10 +98,10 @@ ENDLESS sends notes through USB and TRS/DIN using each part channel, like the re
 
 ## MIDI MODE: independent controller
 
-In MIDI MODE the synthesizer is silent and controls send MIDI through USB and TRS/DIN. Bluetooth is not included. Entering and leaving release notes and clear temporary modulation to preserve the patch on return to the synth.
+In MIDI MODE the synthesizer is silent and controls send MIDI through USB and TRS/DIN. On Pro, PATCH opens Wireless MIDI with Bluetooth and direct Wi-Fi. Entering and leaving release notes and clear temporary modulation to preserve the patch on return to the synth.
 
-1. In the synth, cycle GLOBE to MIDI MODE. Before activation the page shows only the entry control; turn K1 right.
-2. In MIDI MODE, GLOBE opens settings: K1 left returns to the synth; K2 selects MAP 1-4; K3 sets main channel 1-16; K4 selects ABS or REL encoders. This channel is independent of the synth part base channel.
+1. In the synth, cycle GLOBE to MIDI MODE. Select MIDI with K1 and confirm with PLAY.
+2. In MIDI MODE, GLOBE opens settings: K1 opens MODE, select SYNTH and confirm with PLAY; K2 selects MAP 1-4; K3 sets main channel 1-16; K4 selects ABS or REL encoders. This channel is independent of the synth part base channel.
 3. KNOB BANK and FADER BANK switch banks A/B. Press both together to switch pad bank. OCT-/+ transpose the keyboard.
 4. Tap PARA to edit. Move the desired control or use K5/OCT to select it. K1 selects an allowed type (OFF, CC, CC TOGGLE, NOTE or PITCH BEND), K2 the CC/note number, K3 channel (MAIN or 1-16), and K4 bank A pad colour. Bank B is reserved for keyboard channels and cannot be edited. Wheels follow keyboard channels (KEYS). Available types depend on the control.
 5. BT saves all four maps, including configured channels, colours and behaviour. The temporary bank B selection is not saved. Release keys, pads and pedal before saving. PARA returns to the performance overview. ABS encoders accelerate with turning speed; REL uses relative messages.
@@ -117,7 +128,7 @@ Sustain release also reaches previously used channels. Entering MIDI MODE, switc
 
 ## Theme, oscilloscope and saving
 
-GLOBE > THEME: K1 selects OBERVAVE (default) or ZOOM. The preference saves automatically after 1.5 s with transport stopped and audio quiet. No preset save is needed. Theme saving does not commit pending MIDI map edits.
+GLOBE > THEME / CORES: K1 selects OBERVAVE or ZOOM (default on fresh installs). The preference saves automatically after 1.5 s with transport stopped and audio quiet. No preset save is needed. Theme saving does not commit pending MIDI map edits.
 
 Zoom uses larger labels and values. Part colour identifies the header line, part badge (white letter), and preset number. Text, values and grid retain the instrument palette. The pattern number stays visible in performance.
 
@@ -132,7 +143,7 @@ Performance values are the default view. A short PATCH opens the logo, overall-o
 
 ## Battery and release identification
 
-Endless MIDI is this public edition name. The bottom of the splash shows its name and technical version 1.3.0. To check later, cycle GLOBE to THEME: that page also shows ENDLESS MIDI and the technical version in either theme. The technical number is updated for every release build.
+Wireless MIDI identifies edition 1.4.0 on the splash and in GLOBE → THEME / CORES.
 
 A discreet battery meter appears in Obervave and Zoom headers, the oscilloscope, ENDLESS view and MIDI MODE performance. It uses the existing instrument reading, filtered to avoid fluctuations. It does not change audio or write settings.
 
@@ -155,8 +166,8 @@ The meter does not detect charging or guarantee remaining runtime. Allow a few s
 | CHORD | ANALOG: FILTER ENV / AMP ENV. DRUM-X: DRUM SOUND. |
 | NOTE REPEAT | ANALOG: LFO / LFO DEST / LFO +. DRUM-X redirects to DRUM SOUND. |
 | ARP | Open ARP. Another tap on that page toggles the part’s HOLD. |
-| SCALE | Hold in ANALOG STEPS: STEP+. On GLOBAL, tap toggles SYNC AUTO / INTERNAL. |
-| GLOBE | Tap: GLOBAL > TEMPO SOURCE > POLYPHONY > OUTPUT > PART SETUP > CONTROLS > THEME > MIDI MODE > INITIALIZE. Hold: keys for start/stop, mute, solo and tap tempo. |
+| SCALE | Hold in ANALOG STEPS: STEP+. Shows the beat when transport is stopped. |
+| GLOBE | Tap: GLOBAL > TEMPO SOURCE > POLYPHONY > OUTPUT > PART SETUP > CONTROLS > THEME / CORES > MODE > INITIALIZE. Hold: pads for mute, solo and tap tempo. |
 | BT / SAVE | Tap: save the part preset to its current program. Hold 0.7 s: SAVE PRESET AS; K1 moves the cursor, K2 changes the character and K7 chooses destination. BT reviews; a second BT confirms. |
 | FX | Tap: CHORUS > DELAY > REVERB > DRIVE. Hold: K1/K2/K3 chorus/delay/reverb returns; K4 delay time. |
 | SEQ | Tap: sequencer views and explicit step-pad ownership. Hold: white keys become steps. |
@@ -181,7 +192,7 @@ Pads 1-4 select A-D. Pads 5/6 disable or restore the part’s delay/reverb sends
 
 ![faders](diagrams/faders-en.svg)
 
-Fader Bank A controls the selected part on every page. Bank B: F1-F3 are per-part sends. GLOBAL > FADER MODE selects JUMP (immediate) or CATCH (engages when crossing the stored value). F4 and K8 control the same physical master. This differs from VOL on the Mixer MASTER row.
+Fader Bank A controls the selected part on every page. Bank B: F1-F3 are per-part sends. GLOBE > CONTROLS selects JUMP (immediate) or CATCH (engages when crossing the stored value). F4 and K8 control the same physical master. This differs from VOL on the Mixer MASTER row.
 
 Physical Pitch and Mod follow the selected part. Pitch uses the sound’s BEND range; Mod adds vibrato. Held notes retain their correct note-offs when changing parts.
 
@@ -337,11 +348,9 @@ Hold SEQ with REC off: 16 white keys F3-G5 control steps; black keys F#3-A#4 sel
 
 Hold PARA: keys erase that note from track steps. K1 rotates the sequence; K2 doubles/halves length; K3 transposes ANALOG notes. In DRUM-X, K3 reports DRUM MAP FIXED. OCT- undoes and OCT+ redoes.
 
-Hold SEQ/PARA/GLOBE/FX and tap PATCH to latch the command without continuing to hold. Tap the same button to unlatch. This temporary command layer is different from the two-part LAYER mode.
+Hold SEQ/PARA/FX and tap PATCH to latch the command without continuing to hold. Tap the same button to unlatch. This temporary command layer is different from the two-part LAYER mode.
 
-![globalkeys](diagrams/globalkeys-en.svg)
-
-Hold GLOBE: F3/G3/A3/B3 start/stop tracks A-D on the bar (with REC active, select recording); C4/D4/E4/F4 toggle mute; G4/A4/B4/C5 toggle solo; G5 is tap tempo. Pads retain their chosen bank.
+Hold GLOBE for Mute (pads 1–4), Solo (9–12) and Tap Tempo (16, labelled T). Release GLOBE to return to the previous pad bank. Mute and Solo are recalled with the saved pattern.
 
 ## 11. ANALOG: oscillators, filter and envelopes
 
@@ -404,9 +413,9 @@ FX cycles four effect pages. Effects are shared: MIX sets the global return; sen
 
 DELAY TIME uses synced divisions: 1/16, 1/8T, 1/8, dotted 1/8, 1/4, dotted 1/4 and 1/2. FEEDBK sets repeats; TONE darkens/brightens them. REVERB: SIZE room size, DAMP damping, PRE-DLY initial delay. CHORUS: RATE speed, DEPTH intensity.
 
-From Performance, tap PATCH for the oscilloscope; tap again to open Mixer. Further taps cycle LEVEL > PAN > SEND CHORUS > SEND DELAY > SEND REVERB > SEND DRIVE > MASTER. K1-K4 adjust A-D on the first six rows. On MASTER, VOL/DJ FLT/DRIVE/COMP are global mixer controls. K5 controls tempo; hold PATCH to leave.
+From Performance, tap PATCH for the oscilloscope; tap again to open Mixer. Further taps cycle LEVEL > PAN > SEND CHORUS > SEND DELAY > SEND REVERB > SEND DRIVE > MASTER. K1-K4 adjust A-D on the first six rows. On MASTER, VOL/DJ FLT/DRIVE/COMP are global mixer controls. K5 selects pattern; hold PATCH to leave.
 
-Per-part mute and solo: hold GLOBE and use the corresponding keys. The Mixer displays their states. Bank B F4 and K8 are physical output volume, not four individual part volumes.
+Per-part mute and solo: hold GLOBE and use pads 1-4 (mute) and 9-12 (solo). The Mixer displays their states. Bank B F4 and K8 are physical output volume, not four individual part volumes.
 
 ## 14. GLOBAL and MIDI
 
@@ -414,7 +423,7 @@ Per-part mute and solo: hold GLOBE and use the corresponding keys. The Mixer dis
 | --- | --- | --- | --- | --- |
 | GLOBAL | TEMPO | CLICK | MIDI CH | TUNE |
 
-TEMPO: 40-240 BPM. CLICK: OFF, REC, ON or COUNT-IN. With COUNT-IN, arm REC while stopped and use PLAY for the count. MIDI CH: OMNI or base channel 1-13. TUNE: -50 to +50 cents. On GLOBAL, SCALE toggles SYNC AUTO / INTERNAL.
+TEMPO: 40-240 BPM. CLICK: OFF, REC, ON or COUNT-IN. With COUNT-IN, arm REC while stopped and use PLAY for the count. MIDI CH: OMNI or base channel 1-13. TUNE: -50 to +50 cents. In TEMPO SOURCE, K4 switches AUTO / INT. SCALE pulses on the beat when transport is stopped.
 
 | Message | Behaviour |
 | --- | --- |

@@ -12,11 +12,9 @@ int main(){
  const char*names[]={"WARM STR","SOFT PAD","DEEP BASS","DRUM"};
  for(unsigned t=0;t<NTRK;t++){patch_from_factory(&live_p[t],&FACT_INIT);memset(live_p[t].v+NPARAM,' ',PATCH_NAME);memcpy(live_p[t].v+NPARAM,names[t],strlen(names[t]));trk_prog[t]=22+t*10;set.mix_lvl[t]=100;}
  fx_sync();mix_apply();
- /* Real encoder -> immediate master controls, with neither pattern switch nor save. */
- page=PG_MIXER;mix_row=6;layer=0;memset(host_enc,0,sizeof host_enc);host_enc[0]=2;host_enc[1]=-2;host_enc[2]=2;host_enc[3]=2;panel_encoders();
- assert(set.m_vol==ctl_m_vol&&set.m_dj==ctl_m_dj&&set.m_drive==ctl_m_drive&&set.m_comp==ctl_m_comp);assert(ctl_m_comp&&ctl_m_drive&&ctl_m_dj!=64);
- /* All six actual mixer grids receive exactly their four part badges. */
- zm_zoom=1;for(unsigned row=0;row<7;row++){mix_row=row;draw_page();if(row<6)for(unsigned i=0;i<4;i++)assert(fb[(54+i/2*76)*240+4+i%2*120]==C_TRKC[i]);if(row==0)snap("mixer-levels");if(row==3)snap("send-delay");}
+ page=PG_MIXER;layer=0;
+ assert(sizeof MIX_ROWS / sizeof MIX_ROWS[0] == 6);
+ zm_zoom=1;for(unsigned row=0;row<6;row++){mix_row=row;draw_page();for(unsigned i=0;i<4;i++)assert(fb[(54+i/2*76)*240+4+i%2*120]==C_TRKC[i]);if(row==0)snap("mixer-levels");if(row==3)snap("send-delay");}
  /* Actual selected SINGLE part can differ from the remembered pair. */
  pf_nav(3);page=PG_KEYBOARD;seq_trk=2;zm_zoom=1;draw_page();snap("single-C");assert(fb[64*240+17]==C_TRKC[2]);
  pat.keyboard.mode=KB_LAYER;pat.keyboard.level[0]=90;pat.keyboard.level[1]=75;seq_trk=0;draw_page();snap("layer");
@@ -36,16 +34,33 @@ int main(){
  unsigned writes[4];memcpy(writes,host_write_count,sizeof writes);press(BTN_PLAY);assert(su2_init_stage==1&&!su2_init_choice);press(BTN_PLAY);assert(!su2_init_stage&&!memcmp(&before,&live_p[1],80));
  press(BTN_PLAY);su2_init_turn(1);press(BTN_PLAY);assert(su2_init_stage==3&&trk_edited[1]);assert(!memcmp(&other,&live_p[2],80)&&!memcmp(&saved,&pat,sizeof pat));mixset_t now;mx_from_set(&now);assert(!memcmp(&now,&mx,sizeof mx));assert(!memcmp(writes,host_write_count,sizeof writes));assert(!memcmp(live_p[1].v+NPARAM,"INIT",4));
  assert(ctl_part_reset==2u);engine_events();assert(!ctl_part_reset);
- snap("init-patch-done");press(BTN_HOME);assert(su2_init_stage==0&&page==PG_INITIALIZE);press(BTN_HOME);assert(page==PG_GLOBAL);
+ snap("init-patch-done");press(BTN_HOME);assert(su2_init_stage==0&&page==PG_PERFORM);init_page();press(BTN_HOME);assert(page==PG_GLOBAL);
  /* Pending pattern work refuses destructive confirmation. */
  init_page();su2_init_target=1;press(BTN_PLAY);su2_init_turn(1);pat_queue=2;press(BTN_PLAY);assert(su2_init_stage==1);pat_queue=0;press(BTN_HOME);
  /* Target changes invalidate review before an execution click. */
  su2_init_target=0;press(BTN_PLAY);su2_init_turn(1);seq_trk=2;press(BTN_PLAY);assert(su2_init_stage==1&&!su2_init_choice);press(BTN_HOME);
+ /* The middle target clears notes (including hidden steps), drum hits and automation only. */
+ su2_init_target=SU2_INIT_PATCH;su2_init_turn(1);assert(su2_init_target==SU2_INIT_SEQUENCES);
+ pattern_t arrangement=pat;pattern_t *snapshot=&arrangement;
+ pattern_tempo_set(&pat,137);pat.trk[0].len=23;pat.trk[2].swing=63;
+ for(unsigned t=0;t<NTRK;t++){pat.st[t][SEQ_STEPS-1].note[0]=64;drum_pattern_set(&pat,t,0,1);pat.lane[t][0].param=P_GLIDE;pat.lane[t][0].v[0]=32;}
+ *snapshot=pat;patch_t sounds[NTRK];memcpy(sounds,live_p,sizeof sounds);mx_from_set(&mx);
+ press(BTN_PLAY);su2_init_turn(1);press(BTN_PLAY);assert(su2_init_stage==2);
+ engine_events();su2_ui_poll();assert(su2_init_stage==3);
+ for(unsigned t=0;t<NTRK;t++){
+  for(unsigned n=0;n<SEQ_STEPS;n++)assert(!pat.st[t][n].note[0]&&!pat.drum_mask[t][n]);
+  for(unsigned l=0;l<NLANE;l++)assert(pat.lane[t][l].param==AUTO_NONE);
+ }
+ mx_from_set(&now);
+ assert(!memcmp(sounds,live_p,sizeof sounds)&&!memcmp(&mx,&now,sizeof mx));
+ assert(!memcmp(pat.trk,snapshot->trk,sizeof pat.trk)&&!memcmp(&pat.keyboard,&snapshot->keyboard,sizeof pat.keyboard));
+ assert(pattern_tempo(&pat)==137&&!memcmp(writes,host_write_count,sizeof writes));
+ init_page();
  /* Complete pattern init uses existing panic/ack, no flash write and 16 empty steps. */
  su2_init_target=1;press(BTN_PLAY);su2_init_turn(1);press(BTN_PLAY);assert(su2_init_stage==2);engine_events();fm1_ms+=60;su2_ui_poll();assert(su2_init_stage==3);
  assert(!end_mode&&!ctl_seq_run&&!rec&&pat_edited&&seq_trk==0);assert(!pat.keyboard.mode&&!pat.keyboard_alt.mode);
  for(unsigned t=0;t<NTRK;t++){assert(pat.trk[t].len==16);for(unsigned n=0;n<SEQ_STEPS;n++)assert(!pat.st[t][n].note[0]&&!pat.drum_mask[t][n]);for(unsigned n=0;n<NLANE;n++)assert(pat.lane[t][n].param==AUTO_NONE);assert(set.mix_lvl[t]==100&&!set.mix_pan[t]&&!set.mix_cho[t]&&!set.mix_dly[t]&&!set.mix_rev[t]&&!set.mix_drv[t]);assert(obv_patch_engine(&live_p[t])==(t==3?OBV_DRUMS:OBV_ANALOG));}
  assert(!live_p[0].v[P_CHO_MIX]&&!live_p[0].v[P_DLY_MIX]&&!live_p[0].v[P_REV_MIX]);assert(!memcmp(writes,host_write_count,sizeof writes));
  for(unsigned th=0;th<2;th++){zm_zoom=th;su2_init_stage=1;su2_init_choice=0;su2_init_draw();snap(th?"init-confirm-zoom":"init-confirm-obervave");}
- puts("PASS SU2: master real controls; six colored mixer pages; SINGLE actual-part identity; levels/octaves; Endless READY/play/REC; REC progress/abort/ack; init cancel/busy/target-change/execution; parts and manual flash preservation; INIT + basic DRUM-X, 16 empty steps per track.");
+ puts("PASS SU2: six colored mixer pages; SINGLE actual-part identity; levels/octaves; Endless READY/play/REC; REC progress/abort/ack; init cancel/busy/target-change/execution; parts and manual flash preservation; INIT + basic DRUM-X, 16 empty steps per track.");
 }

@@ -1,5 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Included after the synth's input/panic handlers. */
+#ifdef OBV_WIRELESS_MIDI
+enum { MM_RADIO_CLOSED, MM_RADIO_MENU, MM_RADIO_BLE, MM_RADIO_WIFI };
+static unsigned mm_radio_view;
+static bool mm_radio_refresh;
+static const unsigned mm_radio_buttons=(1u<<BTN_LEFT)|(1u<<BTN_RIGHT);
+#endif
 static void mm_pedal_event(unsigned down){
  if(mm_edit||mm_settings||mm_panic_left)return;
  mm_pedal_down=!!down;
@@ -9,8 +15,12 @@ static void mm_pedal_event(unsigned down){
 static void mm_discard_midi(void){uint8_t s,a,b;while(midi_get(&s,&a,&b)){}midi_back[3]=0;}
 static void mm_enter(void){
  if(mm_on)return;
+ mm_mode_select=mm_mode_target=0;
+#ifdef OBV_WIRELESS_MIDI
+ mm_radio_view=MM_RADIO_CLOSED;
+#endif
  smk_panel_panic();
- fm1_irq_off();mm_on=1;engine_events();smk_synth_controller_reset();fx_used=0;memset(fx_mem,0,sizeof fx_mem);fx_init();dly_lpl=dly_lpr=rv_lp_in=rv_lpl=rv_lpr=rv_yl=rv_yr=0;memset(&m_fl,0,sizeof m_fl);memset(&m_fr,0,sizeof m_fr);m_env=0;m_g=1<<14;fm1_irq_on();
+ fm1_irq_off();mm_on=1;engine_events();smk_synth_controller_reset();fx_used=0;memset(fx_mem,0,sizeof fx_mem);fx_init();dly_lpl=dly_lpr=rv_lp_in=rv_lpl=rv_lpr=rv_yl=rv_yr=0;fm1_irq_on();
  for(unsigned e=0;e<8;e++)fm1_enc_take(e);
  smk_panic_tx=0; /* controller owns the complete safety flush */
  mm_edit=mm_settings=mm_pick=mm_reset_ask=0;mm_oct=0;mm_kbank=mm_fbank=mm_pbank=0;
@@ -18,6 +28,7 @@ static void mm_enter(void){
 }
 static void mm_leave(void){
  mm_safety();mm_discard_midi();
+ mm_mode_select=mm_mode_target=0;
  mm_edit=mm_settings=mm_pick=mm_reset_ask=0;page=PG_MIDI;layer=layer_lock=0;
  keys_prev=fm1_in.notes;smk_ext_back=-1;
  while(smk_extkey_take()>=0){}while(smk_pad_take()>=0){}
@@ -39,7 +50,11 @@ static int mm_return_poll(void){
 }
 static void mm_setting_turn(unsigned k,int e){
  if(!e)return;
- if(!k){if(e>0&&!mm_on)mm_enter();else if(e<0&&mm_on)mm_leave();return;}
+ if(!k){
+  mm_mode_target=e>0;
+  if(mm_on){mm_mode_select=1;mm_full_dirty();}
+  return;
+ }
  if(!mm_on)return;
  mm_safety();
  if(k==1)mm_data.selected=(uint8_t)clampi((int)mm_data.selected+(e>0?1:-1),0,3);
@@ -48,15 +63,39 @@ static void mm_setting_turn(unsigned k,int e){
  if(k==1||k==2)mm_key_channels=(uint16_t)(1u<<(mm_main_ch()-1u));
  memset(mm_values,0,sizeof mm_values);mm_dirty=1;mm_full_dirty();
 }
+static uint32_t mm_entry_buttons(uint32_t b,uint32_t *rel){
+ static unsigned swallowed;
+ const unsigned play=1u<<BTN_PLAY;
+ if(swallowed){*rel&=~play;if(!(fm1_in.buttons&play))swallowed=0;}
+ if(page!=PG_MIDI||layer){mm_mode_target=0;return b;}
+ if(b&play){
+  swallowed=1;
+  if(mm_mode_target){mm_enter();}
+ }
+ return b&~play;
+}
 static void mm_save(void){
  if(fm1_in.keys||mm_pad_down||smk_pedal.down){mm_status="RELEASE KEYS / PEDAL";mm_full_dirty();return;}
  /* Saving an edited map never writes the synth's settings. Alternate CRC
   * sectors; verify before selecting the new generation. Last good survives. */
+#ifdef OBV_WIRELESS_MIDI
+ /* If the current profile was loaded after an interrupted save, its
+  * alternate may have the only valid key. Copy it before erasing there. */
+ if(native_wifi_stored&&!native_wifi_save_record(mm_slot)){
+  mm_status="WIFI SAVE FAILED";mm_full_dirty();return;
+ }
+#endif
  mm_safety();unsigned old=mm_data.seq;mm_data.seq++;if(!mm_data.seq)mm_data.seq=1;
  unsigned slot=mm_slot^1u;
  if(mm_store_save(slot,&mm_data,sizeof mm_data)||mm_store_load(slot,&mm_verify,sizeof mm_verify)||memcmp(&mm_verify,&mm_data,sizeof mm_data)){
   mm_data.seq=old;mm_status="SAVE FAILED / RETRY";
- }else{mm_slot=slot;mm_dirty=0;mm_status="SAVED";}
+ }else{
+  mm_slot=slot;mm_dirty=0;mm_status="SAVED";
+#ifdef OBV_WIRELESS_MIDI
+  native_wifi_map_slot=slot;
+  if(native_wifi_stored&&!native_wifi_save_record(slot))mm_status="WIFI SAVE FAILED";
+#endif
+ }
  mm_full_dirty();
 }
 static void mm_name(unsigned i,char *b){
@@ -74,6 +113,13 @@ static void mm_leds(void){
  fm1_led_key(BTN_GLO,mm_settings);fm1_led_key(BTN_EDIT,mm_edit);fm1_led_key(BTN_SAVE,mm_dirty&&((fm1_ms/350u)&1u));
  fm1_led_key(BTN_OCT_DOWN,mm_oct<0);fm1_led_key(BTN_OCT_UP,mm_oct>0);
  for(unsigned b=0;b<13;b++)if(!mm_reserved(MM_BTN+b))fm1_led_key(MM_BUTTON[b],mm_toggle[MM_BTN+b]||((mm_buttons_prev>>MM_BUTTON[b])&1u));
+#ifdef OBV_WIRELESS_MIDI
+ if(mm_radio_view){
+  fm1_led_key(BTN_HOME,1);
+  fm1_led_key(BTN_LEFT,!!(native_radios&NATIVE_BLE));
+  fm1_led_key(BTN_RIGHT,!!(native_radios&NATIVE_WIFI));
+ }
+#endif
  for(unsigned p=0;p<16;p++){
   unsigned i=MM_PAD+16*mm_pbank+p,c=mm_pbank?(mm_key_channels>>p&1u?5u:6u):mm_pad_colour(i),active=mm_pbank?(mm_key_channels>>p&1u):(mm_toggle[i]||(mm_pad_down>>p&1u)),level=active?255:(mm_pbank?24:80);
   if(!mm_pbank&&mm_profile()->map[i].type==MM_OFF)level=12;
@@ -114,7 +160,7 @@ static void mm_ui_bars(void){
  for(unsigned i=0;i<4;i++){unsigned n=16u+4u*mm_fbank+i;int x=156+(int)i*19,h=(int)(mm_ui_bar[n]*17u/127u);cv_rect(x,98,12,19,C_RULE);if(mm_ui_known>>n&1u)cv_rect(x+3,116-h,6,h,C_AMBER);if(mm_ui_control==n)mui_border(x-1,97,14,21,C_CREAM);}
 }
 static void mui_live_draw(unsigned parts){
- char name[24],desc[32],value[16],meta[40],n[8],pad[32],notes[24];
+ char name[24],desc[32],value[16],meta[40],map[8],n[8],pad[32],notes[24];
  unsigned i=mm_ui_control,v=mm_ui_control_v,relative=i<16u&&mm_relative(),ch=mm_main_ch();
  mm_entry_t e={MM_OFF,0,0};if(i<MM_N){e=mm_profile()->map[i];ch=mm_channel(&e)+1u;mm_name(i,name);}else mui_copy(name,i==108u?"PEDAL":"CONTROLS");
  if(i==108u){e=(mm_entry_t){MM_CC,64,0};v=smk_pedal.down?127u:0u;}
@@ -123,7 +169,8 @@ static void mui_live_draw(unsigned parts){
  if(i==MM_KEYS)mui_copy(desc,"MOVE A CONTROL");
  else{scat(desc,e.type==MM_OFF?"OFF":e.type==MM_BEND?"BEND":e.type==MM_NOTE?"N":"CC");if(e.type!=MM_OFF&&e.type!=MM_BEND){mui_u3(n,e.num);scat(desc,n);}if(i>=MM_PITCH&&i<MM_N)scat(desc," KEYS");else{scat(desc," CH");mui_u2(n,ch);scat(desc,n);}if(i<16u)scat(desc,relative?" REL":" ABS");}
  if(i==MM_KEYS||e.type==MM_OFF)mui_copy(value,"--");else if(relative)fmt_s(value,(int)v-64);else fmt_u(value,v);
- meta[0]=0;scat(meta,"MAP");fmt_u(meta+slen(meta),mm_data.selected+1u);scat(meta,mm_channel_count()>1u?" LAYER":" KEY");fmt_u(n,mm_channel_count()>1u?mm_channel_count():mm_first_channel(mm_key_channels)+1u);scat(meta,n);scat(meta," K:");scat(meta,mm_kbank?"B":"A");scat(meta," F:");scat(meta,mm_fbank?"B":"A");scat(meta," OCT");fmt_s(meta+slen(meta),mm_oct);
+ mui_copy(map,"MAP");fmt_u(map+3,mm_data.selected+1u);if(mm_dirty)scat(map,"*");
+ meta[0]=0;scat(meta,mm_channel_count()>1u?"LAYER":"KEY");fmt_u(n,mm_channel_count()>1u?mm_channel_count():mm_first_channel(mm_key_channels)+1u);scat(meta,n);scat(meta," K:");scat(meta,mm_kbank?"B":"A");scat(meta," F:");scat(meta,mm_fbank?"B":"A");scat(meta," OCT");fmt_s(meta+slen(meta),mm_oct);
  unsigned last=mm_ui_pad,selected=99u;pad[0]=0;
  if(mm_pbank){scat(pad,mm_channel_count()>1u?"LAYER ":"CHANNEL ");fmt_u(pad+slen(pad),mm_channel_count()>1u?mm_channel_count():mm_first_channel(mm_key_channels)+1u);}
  else if(last>=MM_PAD&&last<MM_BTN&&(last-MM_PAD)/16u==mm_pbank){
@@ -140,7 +187,18 @@ static void mui_live_draw(unsigned parts){
  for(unsigned band=0;band<3;band++){if(!(parts>>band&1u))continue;
   unsigned y=band==0?0:band==1?120:183,h=band==0?120:band==1?63:57;
   cv_begin(240,h,C_PANEL);cv_oy=-(int)y;
-  zm_text(8,2,"MIDI MODE",24,C_CREAM);zm_text(146,8,"USB/TRS",16,C_AMBER);smk_battery_icon(209,9);zm_text(8,27,status,16,status==meta?C_AMBER:mui_eq(mm_status,"SAVED")?C_CREAM:C_RED);cv_rect(8,45,224,2,C_RED);
+  zm_text(8,2,"MIDI MODE",24,C_CREAM);
+  zm_text(199-(int)zm_width(map,16),8,map,16,C_AMBER);smk_battery_icon(213,8);
+  const char *hint=
+#ifdef OBV_WIRELESS_MIDI
+   "PATCH: RF";
+#else
+   "USB/TRS";
+#endif
+  unsigned hint_width=zm_width(hint,16);
+  zm_text(232-(int)hint_width,27,hint,16,C_DIMT);
+  unsigned status_size=16;while(status_size>10u&&zm_width(status,status_size)>214u-hint_width)status_size--;
+  zm_text(8,27,status,status_size,status==meta?C_AMBER:mui_eq(mm_status,"SAVED")?C_CREAM:C_RED);cv_rect(8,45,224,2,C_RED);
   unsigned size=24;while(size>16&&zm_width(name,size)>120)size-=2;zm_text(8,51,name,size,C_CREAM);zm_text(8,78,desc,16,C_AMBER);
   size=slen(value)>3u?32:40;zm_text(232-(int)zm_width(value,size),49,value,size,C_RED);mm_ui_bars();
   cv_rect(8,123,224,1,C_RULE);zm_text(8,127,mm_pbank?"CHANNELS":"PADS A",16,C_AMBER);zm_text(232-(int)zm_width(pad,16),127,pad,16,C_CREAM);
@@ -171,10 +229,17 @@ static void mui_edit_draw(void){
   mui_end(y);
  }
 }
+#ifdef OBV_WIRELESS_MIDI
+#include "smk_midi_radio_ui.h"
+#endif
+
 static void mm_draw(void){
+#ifdef OBV_WIRELESS_MIDI
+ if(mm_radio_view){mui_draw_radio();return;}
+#endif
  if(!mm_screen_dirty||fm1_ms-mm_draw_t<40u)return;
  unsigned parts=mm_ui_parts?mm_ui_parts:7u;mm_ui_parts=0;mm_screen_dirty=0;mm_draw_t=fm1_ms;
- if(mm_reset_ask)mui_reset_draw();else if(mm_edit)mui_edit_draw();else if(mm_settings)mui_config_draw();else mui_live_draw(parts);
+ if(mm_reset_ask)mui_reset_draw();else if(mm_edit)mui_edit_draw();else if(mm_mode_select)mui_entry_draw();else if(mm_settings)mui_config_draw();else mui_live_draw(parts);
 }
 static void mm_input(void){
  uint32_t rel,b=fm1_input_edges(&rel),cur=fm1_in.buttons;
@@ -183,11 +248,52 @@ static void mm_input(void){
  if((cur&pair)==pair&&!panic_pair){mm_safety();smk_pedal.blocked=1;smk_pedal.down=0;mm_status="MIDI PANIC";panic_pair=1;}
  if(panic_pair){b&=~pair;rel&=~pair;if(!(cur&pair))panic_pair=0;}
  mm_buttons_blocked&=cur;b&=~mm_buttons_blocked;rel&=~mm_buttons_blocked;
+#ifdef OBV_WIRELESS_MIDI
+ if((b>>BTN_HOME&1u)&&!mm_settings&&!mm_edit&&!mm_reset_ask) {
+  mm_radio_view=mm_radio_view==MM_RADIO_MENU ? MM_RADIO_CLOSED : MM_RADIO_MENU;
+  mm_radio_refresh=true;
+  mm_buttons_blocked|=cur&mm_radio_buttons;
+  for(unsigned j=0;j<13;j++)if(mm_radio_buttons&(1u<<MM_BUTTON[j]))mm_release(MM_BTN+j);
+  b&=~((1u<<BTN_HOME)|mm_radio_buttons);
+  mm_full_dirty();
+ }
+ if(mm_radio_view) {
+  if((rel>>BTN_GLO&1u)||(b>>BTN_EDIT&1u)){
+   mm_radio_view=MM_RADIO_CLOSED;
+   mm_buttons_blocked|=cur&mm_radio_buttons;
+   mm_full_dirty();
+  }
+  else {
+   if(b>>BTN_LEFT&1u){
+    native_radios^=NATIVE_BLE;
+    if(native_radios&NATIVE_BLE)mm_radio_view=MM_RADIO_BLE;
+   }
+   if(b>>BTN_RIGHT&1u){
+    native_radios^=NATIVE_WIFI;
+    if(native_radios&NATIVE_WIFI)mm_radio_view=MM_RADIO_WIFI;
+   }
+  }
+  b&=~mm_radio_buttons;rel&=~mm_radio_buttons;
+ }
+#endif
+ if(mm_mode_select){
+  if((b>>BTN_HOME&1u)||(rel>>BTN_GLO&1u)){
+   mm_mode_select=0;mm_full_dirty();
+   return;
+  }
+  if((b>>BTN_PLAY&1u)&&!mm_mode_target){mm_leave();return;}
+  int step=fm1_enc_take(0);
+  if(step)mm_setting_turn(0,step);
+  while(smk_extkey_take()>=0){}
+  for(unsigned k=1;k<8;k++)fm1_enc_take(k);
+  while(smk_pad_take()>=0){}
+  return;
+ }
  if(mm_reset_ask){
   if(b>>BTN_HOME&1u){mm_reset_ask=0;mm_full_dirty();}
   if(b>>BTN_SAVE&1u){mm_default(mm_profile());mm_dirty=1;mm_reset_ask=0;mm_save();}
  }else{
-  if(rel>>BTN_GLO&1u){mm_safety();mm_settings=!mm_settings;mm_edit=mm_pick=0;mm_status=mm_settings?"K1 LEFT: SYNTH":"READY";}
+  if(rel>>BTN_GLO&1u){mm_safety();mm_settings=!mm_settings;mm_edit=mm_pick=0;mm_status=mm_settings?"K1 SELECT MODE":"READY";}
   if(b>>BTN_EDIT&1u){mm_safety();mm_edit=!mm_edit;mm_settings=0;mm_pick=mm_edit;mm_status=mm_edit?"PARA EXIT / BT SAVE":"READY";}
   if(b>>BTN_SAVE&1u)mm_save();
   if(b>>BTN_HOME&1u){if(mm_edit){mm_pick=1;mm_full_dirty();}else if(mm_settings){mm_settings=0;mm_full_dirty();}}
@@ -215,7 +321,7 @@ static void mm_input(void){
  while(smk_extkey_take()>=0){} /* keys are read once as the complete 37-bit mask */
  for(unsigned k=0;k<8;k++){int e=fm1_enc_take(k);if(!e)continue;unsigned i=8*mm_kbank+k;
   if(mm_reset_ask)continue;
-  if(mm_settings){if(k<4)mm_setting_turn(k,e);if(!mm_on)return;}
+  if(mm_settings){if(k<4)mm_setting_turn(k,e);if(mm_mode_select)return;}
   else if(mm_edit){if(mm_pick){mm_select(i);}else if(k<4)mm_edit_turn(k,e);else if(k==4){int n=(int)mm_sel;unsigned steps=(unsigned)(e<0?-e:e);if(steps>MM_N)steps=MM_N;while(steps--){do{n=(n+(e>0?1:MM_N-1))%MM_N;}while(mm_edit_reserved((unsigned)n));}mm_select((unsigned)n);}}
   else {if(mm_relative())mm_cv(i,e,1);else{mm_values[i]=(uint8_t)clampi((int)mm_values[i]+mm_abs_delta(i,e),0,127);mm_cv(i,mm_values[i],0);}}
  }

@@ -6,6 +6,13 @@
  */
 #pragma once
 #include "smk_wheel.h"
+#ifdef OBV_WIRELESS_MIDI
+#define mm_output_ready native_output_ready
+#define mm_output_send native_controller_send
+#else
+#define mm_output_ready midi_send_ready
+#define mm_output_send midi_send
+#endif
 #define MM_N 71u
 #define MM_PAD 24u
 #define MM_BTN 56u
@@ -23,6 +30,9 @@ static const uint8_t MM_BUTTON_CC[13]={110,111,115,117,112,113,114,118,119,85,86
 typedef struct {uint8_t type,num,ch;} mm_entry_t;
 typedef struct {mm_entry_t map[MM_N];uint8_t color[32],ch,relative;} mm_profile_t;
 typedef struct {uint32_t tag,seq;uint8_t selected,version,reserved[2];mm_profile_t profile[4];} mm_store_t;
+#ifdef OBV_WIRELESS_MIDI
+_Static_assert(12+sizeof(mm_store_t)<=NATIVE_WIFI_STORE_OFFSET,"MIDI profiles overlap Wi-Fi extension");
+#endif
 static mm_store_t mm_data __attribute__((section(".pool")));
 static mm_store_t mm_verify __attribute__((section(".pool")));
 #define mm_on smk_controller_active
@@ -105,6 +115,9 @@ static void mm_boot(void){
  memset(&mm_data,0,sizeof mm_data);mm_data.tag=0x314D4D53u;mm_data.version=1;
  for(unsigned i=0;i<4;i++)mm_default(&mm_data.profile[i]);mm_slot=1;
  for(unsigned i=0;i<2;i++)if(!mm_store_load(i,&mm_verify,sizeof mm_verify)&&mm_valid(&mm_verify)&&(!mm_data.seq||(int32_t)(mm_verify.seq-mm_data.seq)>0)){mm_data=mm_verify;mm_slot=i;}
+#ifdef OBV_WIRELESS_MIDI
+ native_wifi_restore(mm_slot);
+#endif
  memset(mm_key_target,0,sizeof mm_key_target);memset(mm_key_sent,0,sizeof mm_key_sent);
  mm_prime_bend=mm_prime_mod=mm_pedal_down=mm_key_retrigger=mm_pedal_target=mm_pedal_sent=mm_bend_channels=mm_channel_held=0;
  mm_wheel_channels[0]=mm_wheel_channels[1]=0;mm_key_channels=(uint16_t)(1u<<(mm_main_ch()-1u));
@@ -160,7 +173,7 @@ static int mm_keyboard_release_service(void){
   unsigned off=sent&~want;if(!off){if(!sent)mm_key_retrigger&=~((uint64_t)1u<<k);continue;}
   unsigned ch=mm_first_channel(off),w=0x8000u|(ch<<7)|mm_key_pitch[k];mm_key_sent[k]&=(uint16_t)~(1u<<ch);
   if(!mm_key_sent[k])mm_key_retrigger&=~((uint64_t)1u<<k);
-  if(!mm_shared(71+k,w))midi_send(0x80u|ch,w&127u,0);return 1;
+  if(!mm_shared(71+k,w))mm_output_send(0x80u|ch,w&127u,0);return 1;
  }return 0;
 }
 static int mm_keyboard_on_service(void){
@@ -170,18 +183,18 @@ static int mm_keyboard_on_service(void){
   if(!mm_key_sent[k]){mm_key_retrigger&=~((uint64_t)1u<<k);mm_key_pitch[k]=(uint8_t)note;}
   if((mm_key_retrigger>>k&1u)||mm_key_pitch[k]!=note)continue;
   unsigned on=mm_key_target[k]&~mm_key_sent[k];if(!(on>>ch&1u))continue;
-  unsigned w=0x8000u|(ch<<7)|note;if(!mm_shared(71+k,w))midi_send(0x90u|ch,note,mm_key_velocity[k]);mm_key_sent[k]|=(uint16_t)(1u<<ch);return 1;
+  unsigned w=0x8000u|(ch<<7)|note;if(!mm_shared(71+k,w))mm_output_send(0x90u|ch,note,mm_key_velocity[k]);mm_key_sent[k]|=(uint16_t)(1u<<ch);return 1;
  }return 0;
 }
 static int mm_pedal_service(void){
  unsigned change=mm_pedal_sent^mm_pedal_target;if(!change)return 0;
  unsigned off=mm_pedal_sent&~mm_pedal_target,ch=mm_first_channel(off?off:change),down=mm_pedal_target>>ch&1u;
- midi_send(0xB0u|ch,64,down?127:0);mm_pedal_sent^=(uint16_t)(1u<<ch);return 1;
+ mm_output_send(0xB0u|ch,64,down?127:0);mm_pedal_sent^=(uint16_t)(1u<<ch);return 1;
 }
 static int mm_prime_service(void){
  unsigned m=mm_prime_bend|mm_prime_mod;if(!m)return 0;unsigned ch=mm_first_channel(m);
- if(mm_prime_bend>>ch&1u){mm_prime_bend&=(uint16_t)~(1u<<ch);const mm_entry_t *e=&mm_profile()->map[MM_PITCH];unsigned v=mm_wheel_prev[0]<0?8192u:(unsigned)mm_wheel_prev[0];if(e->type==MM_BEND)midi_send(0xE0u|ch,v&127u,v>>7);else if(e->type==MM_CC)midi_send(0xB0u|ch,e->num,v>>7);}
- else{mm_prime_mod&=(uint16_t)~(1u<<ch);const mm_entry_t *e=&mm_profile()->map[MM_MOD];if(e->type==MM_CC)midi_send(0xB0u|ch,e->num,mm_wheel_prev[1]<0?0u:(unsigned)mm_wheel_prev[1]);}return 1;
+ if(mm_prime_bend>>ch&1u){mm_prime_bend&=(uint16_t)~(1u<<ch);const mm_entry_t *e=&mm_profile()->map[MM_PITCH];unsigned v=mm_wheel_prev[0]<0?8192u:(unsigned)mm_wheel_prev[0];if(e->type==MM_BEND)mm_output_send(0xE0u|ch,v&127u,v>>7);else if(e->type==MM_CC)mm_output_send(0xB0u|ch,e->num,v>>7);}
+ else{mm_prime_mod&=(uint16_t)~(1u<<ch);const mm_entry_t *e=&mm_profile()->map[MM_MOD];if(e->type==MM_CC)mm_output_send(0xB0u|ch,e->num,mm_wheel_prev[1]<0?0u:(unsigned)mm_wheel_prev[1]);}return 1;
 }
 static void mm_release(unsigned source){
  if(source>=71u&&source<108u){unsigned k=source-71u;mm_key_target[k]=0;mm_key_retrigger|=(uint64_t)1u<<k;mm_owned[source]=mm_release_type[source]=0;return;}
@@ -217,22 +230,22 @@ static void mm_cv(unsigned i,int v,int relative){
 static void mm_safety_complete(void);
 static void mm_service(void){
  unsigned safety=mm_panic_left;
- for(unsigned n=0;n<12&&midi_send_ready();n++){
+ for(unsigned n=0;n<12&&mm_output_ready();n++){
   if(mm_pedal_service())continue;
   if(mm_keyboard_release_service())continue;
-  if(mm_panic_left&&mm_r!=mm_w){unsigned i=mm_r++%128;midi_send(mm_queue[i][0],mm_queue[i][1],0);continue;}
-  if(mm_panic_left){unsigned i=80-mm_panic_left,ch=i/5,t=i%5;static const uint8_t cc[]={64,123,120,1};if(t==3)midi_send(0xE0u|ch,0,64);else midi_send(0xB0u|ch,cc[t==4?3:t],0);mm_panic_left--;continue;}
-  if(mm_r!=mm_w){unsigned i=mm_r++%128;midi_send(mm_queue[i][0],mm_queue[i][1],mm_queue[i][2]);continue;}
+  if(mm_panic_left&&mm_r!=mm_w){unsigned i=mm_r++%128;mm_output_send(mm_queue[i][0],mm_queue[i][1],0);continue;}
+  if(mm_panic_left){unsigned i=80-mm_panic_left,ch=i/5,t=i%5;static const uint8_t cc[]={64,123,120,1};if(t==3)mm_output_send(0xE0u|ch,0,64);else mm_output_send(0xB0u|ch,cc[t==4?3:t],0);mm_panic_left--;continue;}
+  if(mm_r!=mm_w){unsigned i=mm_r++%128;mm_output_send(mm_queue[i][0],mm_queue[i][1],mm_queue[i][2]);continue;}
   if(!mm_on||mm_edit||mm_settings)break;
   if(mm_prime_service())continue;
   if(mm_keyboard_on_service())continue;
-  if(mm_bend_pending){if(!mm_bend_channels)mm_bend_channels=mm_key_channels;unsigned ch=mm_first_channel(mm_bend_channels);midi_send(0xE0u|ch,mm_bend_value&127u,mm_bend_value>>7);mm_bend_channels&=(uint16_t)~(1u<<ch);if(!mm_bend_channels)mm_bend_pending=0;continue;}
+  if(mm_bend_pending){if(!mm_bend_channels)mm_bend_channels=mm_key_channels;unsigned ch=mm_first_channel(mm_bend_channels);mm_output_send(0xE0u|ch,mm_bend_value&127u,mm_bend_value>>7);mm_bend_channels&=(uint16_t)~(1u<<ch);if(!mm_bend_channels)mm_bend_pending=0;continue;}
   unsigned i;for(i=0;i<MM_N;i++)if((mm_cv_pending[i>>5]>>(i&31)&1u)&&fm1_ms-mm_cv_t[i]>=8)break;
   if(i==MM_N)break;
   mm_entry_t e=mm_profile()->map[i];unsigned v=mm_cv_value[i];int rel=i<16&&mm_relative();
   if(rel){int d=clampi(mm_cv_delta[i],-63,63);v=(unsigned)(64+d);mm_cv_delta[i]-=(int16_t)d;}
-  if(i>=MM_PITCH){unsigned w=i-MM_PITCH;if(!mm_wheel_channels[w])mm_wheel_channels[w]=mm_key_channels;unsigned ch=mm_first_channel(mm_wheel_channels[w]);midi_send(0xB0u|ch,e.num,v);mm_wheel_channels[w]&=(uint16_t)~(1u<<ch);if(mm_wheel_channels[w])continue;}
-  else midi_send(0xB0u|mm_channel(&e),e.num,v);mm_cv_t[i]=fm1_ms;
+  if(i>=MM_PITCH){unsigned w=i-MM_PITCH;if(!mm_wheel_channels[w])mm_wheel_channels[w]=mm_key_channels;unsigned ch=mm_first_channel(mm_wheel_channels[w]);mm_output_send(0xB0u|ch,e.num,v);mm_wheel_channels[w]&=(uint16_t)~(1u<<ch);if(mm_wheel_channels[w])continue;}
+  else mm_output_send(0xB0u|mm_channel(&e),e.num,v);mm_cv_t[i]=fm1_ms;
   if(!rel||!mm_cv_delta[i])mm_cv_pending[i>>5]&=~(1u<<(i&31));
  }
  if(safety&&!mm_panic_left)mm_safety_complete();

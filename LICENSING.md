@@ -74,3 +74,7 @@ firmware bundle.
 ## SUPER / Supersaw (public since 1.0.3)
 
 `firmware/src/obv_supersaw.h` adapts the detune offsets and simplified detune curve from Clipper's `firmware/src/eng_hybrid.c`: Copyright (C) 2026 3dSam (Clipper), after Leo Kuroshita (@kurogedelic), Hügelton Instruments (Felucca), GPL-3.0-only. Clipper cites Adam Szabo's JP-8000 analysis. Source: https://github.com/isod89/clipper-fm1 . SMKSYNTH uses its own event-corrected oscillator and adds independent MIX and normalized gains. No Clipper samples, artwork, fonts, or factory patches are imported.
+
+## SMKSYNTH 1.4.0 Wireless MIDI
+
+The SMK-37 Pro radio integration uses the native fm1-base and felucca-bsp sources at the pins specified in [the build guide](docs/BUILD-WIRELESS-MIDI.md). The release source includes their licence texts, notices and original source headers, including the applicable MPL-2.0, Apache-2.0 and BSD notices. See their LICENSING and NOTICE files for radio code attribution and provenance.

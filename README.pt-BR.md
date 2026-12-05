@@ -1,5 +1,9 @@
 # SMKSYNTH
 
+**SMKSYNTH 1.4.0 · Wireless MIDI** para SMK-37 Pro. Bluetooth MIDI, Wi-Fi direto e GLOBE redesenhado. O Elite segue na 1.3.1.
+
+[Notas da versão](docs/RELEASE-1.4.0.md) · [English](docs/RELEASE-1.4.0.en.md)
+
 **SMK‑37 Pro e SMK‑37 Elite como instrumentos de performance.**
 
 [Site e instalação](https://4t59m4f784-creator.github.io/SMKSYNTH/) · [Simulador](https://4t59m4f784-creator.github.io/SMKSYNTH/simulator/) · [Backup e restauração](https://4t59m4f784-creator.github.io/SMKSYNTH/backup/) · [Instalação](docs/INSTALLATION.md) · [English](docs/README.en.md)

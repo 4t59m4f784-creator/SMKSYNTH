@@ -169,6 +169,27 @@ def build_loader():
 
 # ---- app
 
+WIRELESS_BASE = None
+
+def wireless_flags(base: Path):
+    import shutil
+    pin = "1842e0b8ba8210474712ef7a00f8c50e0c84411a"
+    bsp_pin = "bf64799aec26bf617eefb67b8515357ba3b5d503"
+    for directory, expected in ((base, pin), (base / "bsp", bsp_pin)):
+        actual = subprocess.check_output(["git", "-C", str(directory), "rev-parse", "HEAD"], text=True).strip()
+        if actual != expected:
+            raise SystemExit(f"Wireless MIDI needs {directory.name} at {expected}")
+    hal = OUT / "radio-hal"
+    hal.mkdir(exist_ok=True)
+    chip = base / "bsp/chip"
+    for name in ("fm1_ble.h", "fm1_ble_rf.h", "fm1_rf_cal.h", "fm1_rf_regs.h", "fm1_wifi.h", "fm1_clock.h"):
+        shutil.copyfile(chip / name, hal / name)
+    shutil.copyfile(chip / "ble_rf_tables_v15.h", hal / "ble_rf_tables.h")
+    includes = (hal, *(base / name for name in ("include", "device", "lib", "wifi", "bt/ble")))
+    return ["-DOBV_WIRELESS_MIDI=1", "-Werror=implicit-function-declaration",
+            *(f"-I{path.resolve()}" for path in includes)]
+
+
 def build_app():
     flags = [*APP_CFLAGS, *BOARD_DEFS[BOARD], "-Ifirmware/hal", "-Ifirmware/src", "-Ifirmware/gen", f'-DFELUCCA_ID="{PRODUCT}"', f'-DAPP_VER="{VERSION or "0.0"}"']
     if BOARD == "smk37":
@@ -176,6 +197,8 @@ def build_app():
         if not re.fullmatch(r"[A-Z0-9]{1,7}", fam):
             raise SystemExit("OBV_DATA_FAMILY: 1..7 of A-Z 0-9")
         flags.append(f'-DOBV_DATA_FAMILY="{fam}"')
+    if WIRELESS_BASE:
+        flags += wireless_flags(WIRELESS_BASE)
     flags += os.environ.get("OBV_DEFS", "").split()   # (a test build: OBV_DEFS=-DFELUCCA_UAC=0 ./build.sh)
     cmds = [("cc", "-c", FW / "crt0.S", "-o", OUT / "crt0.o"),
             ("cc", "-c", FW / "hal" / "fm1_vec.S", "-o", OUT / "fm1_vec.o"),
@@ -192,6 +215,12 @@ def build_app():
             raise SystemExit("app.ld: the XIP LENGTH line was not found")
         ld = OUT / "app.ld"
         ld.write_text(txt.replace("LENGTH = 0x8DFBC", f"LENGTH = {APP_SLOT:#X}".replace("0X", "0x")))
+    if WIRELESS_BASE:
+        layout = ld.read_text()
+        layout = layout.replace("LENGTH = 0x6000", "LENGTH = 0x5000")
+        layout = layout.replace("ORIGIN = 0x01C08000, LENGTH = 96K", "ORIGIN = 0x01C05000, LENGTH = 0x1B000")
+        (OUT / "radio.ld").write_text(layout)
+        ld = OUT / "radio.ld"
     tc("pi32v2/bin/ld", "--gc-sections", "-e", "_start", "-T", ld, OUT / "crt0.o", OUT / "fm1_vec.o",
        OUT / "fm1_isr.o", OUT / "obervave.o", OUT / "obv_supersaw.o", "-o", elf)
     for sect in ("text.bin", "data.bin", "ramtext.bin", "c1text.bin"):
@@ -250,15 +279,24 @@ def check(img, syms, dis, rt):
     def sym(name):
         mm = re.search(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M)
         return int(mm.group(1), 16) if mm else 0
-    ram = sym("_bss_end") - 0x01C08000
+    ram_start = 0x01C05000 if WIRELESS_BASE else 0x01C08000
+    ram = sym("_bss_end") - ram_start
+    ram_limit = 0x01C20000 - ram_start
+    if WIRELESS_BASE:
+        for name, size in (("wifi_txb", 600), ("wifi_rxb", 1036)):
+            address = sym(name)
+            if address < ram_start or address + size > 0x01C20000:
+                errors.append(f"{name} is outside the radio DMA range")
+        if not sym("fm1_rf_burst_run") or sym("fm1_rf_burst_run") >= ram_start:
+            errors.append("radio calibration is outside RAMTEXT")
     pool = sym("_pool_end") - 0x01C20000
-    notes.append(f"image {len(img)} B of {APP_SLOT}; RAM .data+.bss {ram} B of 98304; pool {pool} B of 344064")
+    notes.append(f"image {len(img)} B of {APP_SLOT}; RAM .data+.bss {ram} B of {ram_limit}; pool {pool} B of 344064")
     pool_top = sym("_c1_stack_hi") - 0x01C20000
     notes.append(f"CPU1 stack top {pool_top} B of 344064 pool region")
     if pool_top > 344064: errors.append("CPU1 stacks exceed reserved RAM")
     if pool > 344064: errors.append("pool exceeds reserved RAM")
-    if ram > 96 * 1024:
-        errors.append(f"RAM .data+.bss {ram} B > 96 KiB")
+    if ram > ram_limit:
+        errors.append(f"RAM .data+.bss {ram} B exceeds {ram_limit} B")
     return errors, notes
 
 
@@ -307,7 +345,7 @@ def mmio_check():
 
 
 def main():
-    global PRODUCT, VERSION, BOARD, APP_SLOT, VOICE_HARDWARE, FIRST_INSTALL
+    global PRODUCT, VERSION, BOARD, APP_SLOT, VOICE_HARDWARE, FIRST_INSTALL, WIRELESS_BASE
     ap = argparse.ArgumentParser()
     ap.add_argument("--voice-hardware",action="store_true",help="VD1 SMK37 Pro prototype: isolated private store and bounded app file")
     ap.add_argument("--release", metavar="X.Y", help="release build: identity FM-1_95XY, version string X.Y")
@@ -321,11 +359,15 @@ def main():
     ap.add_argument("--identity", help="Stable SMK-37 Pro identity, mutually exclusive with --experimental-id")
     ap.add_argument("--factory-bank", type=Path, help="Validated curated SMK16P1 seed, for first installation only")
     ap.add_argument("--first-install", action="store_true", help="Stock V016 first install; standard resumable full-area loader")
+    ap.add_argument("--wireless-base", type=Path, help="native SMK-37 Pro experimental radio build, using pinned fm1-base")
     a = ap.parse_args()
+    if a.wireless_base and (a.model != "pro" or not (a.experimental_id and not a.first_install or a.identity == "19681")):
+        raise SystemExit("--wireless-base requires --model pro and an experimental update or Wireless MIDI release identity")
+    WIRELESS_BASE = a.wireless_base.resolve() if a.wireless_base else None
     if a.identity and a.experimental_id: raise SystemExit("Choose one identity option")
     if a.first_install != bool(a.factory_bank): raise SystemExit("--first-install requires --factory-bank and vice versa")
     FIRST_INSTALL=a.first_install
-    if a.identity and not ((a.identity=="19618" and a.release in ("1.0.0","1.0.1","1.0.2","1.0.3") and (a.release!="1.0.0" or FIRST_INSTALL)) or (a.identity=="19634" and a.release=="1.1.0") or (a.identity=="19649" and a.release=="1.2.0") or (a.identity=="19653" and a.release=="1.2.1") or (a.identity=="19655" and a.release=="1.2.2") or (a.identity=="19664" and a.release=="1.3.0") or (a.identity=="19668" and a.release=="1.3.1")): raise SystemExit("Stable profile: 19618 for 1.0.0-1.0.3; 19634 for 1.1.0; 19649 for 1.2.0; 19653 for 1.2.1; 19655 for 1.2.2; 19664 for 1.3.0; 19668 for 1.3.1")
+    if a.identity and not ((a.identity=="19618" and a.release in ("1.0.0","1.0.1","1.0.2","1.0.3") and (a.release!="1.0.0" or FIRST_INSTALL)) or (a.identity=="19634" and a.release=="1.1.0") or (a.identity=="19649" and a.release=="1.2.0") or (a.identity=="19653" and a.release=="1.2.1") or (a.identity=="19655" and a.release=="1.2.2") or (a.identity=="19664" and a.release=="1.3.0") or (a.identity=="19668" and a.release=="1.3.1") or (a.identity=="19681" and a.release=="1.4.0" and a.wireless_base)): raise SystemExit("Stable profile: 19618 for 1.0.0-1.0.3; 19634 for 1.1.0; 19649 for 1.2.0; 19653 for 1.2.1; 19655 for 1.2.2; 19664 for 1.3.0; 19668 for 1.3.1; 19681 for Wireless MIDI 1.4.0")
     if not a.voice_hardware:
         raise SystemExit("OBERVAVE VOICE: installable builds require the explicit --voice-hardware profile")
     if (a.board or os.environ.get("BOARD"))!="smk37" or (a.model or os.environ.get("MODEL") or "pro").lower() not in ("pro","elite") or not (a.experimental_id or a.identity) or not a.release or (not a.identity and "-" not in a.release):

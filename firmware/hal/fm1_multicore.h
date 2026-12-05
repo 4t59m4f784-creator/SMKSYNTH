@@ -47,7 +47,7 @@ typedef struct {
 } fm1_mc_box_t;
 static fm1_mc_box_t fm1_mc_box __attribute__((aligned(64)));
 static inline uint32_t fm1_mc_ticks(void) { return FM1_C1_T4(); }   /* (0.6.73) TIMER4 from either core: fx.c times the parts */
-static uint8_t fm1_mc_on;                       /* answering: core 0 may hand it work */
+static volatile uint8_t fm1_mc_on;                       /* answering: core 0 may hand it work */
 static uint8_t fm1_mc_lost;                     /* why it stopped: 1 a wrong job, 2 a job not back, 3 a fault */
 static uint32_t fm1_mc_max_ticks;               /* the longest wait for a job (TIMER4 ticks): MENU > ABOUT */
 
@@ -121,6 +121,7 @@ static int fm1_mc_start(void)
     saved = *(volatile uint32_t *)0x10008u;
     *(volatile uint32_t *)0x10008u = saved | 8u;
     FM1_C1_SYNC();
+    fm1_mc_bar.barred |= 2u;                    /* Also cover a watchdog during the startup handshake. */
     FM1_C1_CON |= 8u;
     FM1_C1_CON &= ~2u;
     t0 = FM1_C1_T4();
@@ -130,10 +131,10 @@ static int fm1_mc_start(void)
     fm1_guard_enable(FM1_GUARD_PC);
     if (!fm1_mc_box.alive) {
         fm1_mc_hold();
+        fm1_mc_bar.barred &= ~2u;
         return 0;
     }
     fm1_mc_on = 1;
-    fm1_mc_bar.barred |= 2u;                    /* (0.9.12) a watchdog reset from here on: beside core 1 (main.c) */
     return 1;
 }
 

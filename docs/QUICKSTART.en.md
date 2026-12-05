@@ -1,12 +1,13 @@
-# SMKSYNTH 1.3.0 - Endless MIDI - Quick start guide
+# SMKSYNTH 1.4.0 - Wireless MIDI - Quick start guide
 
-[PDF](pdf/SMKSYNTH-1.3.0-Quick-Start-EN.pdf) · [Português](QUICKSTART.md) · [English](QUICKSTART.en.md)
+[PDF](pdf/SMKSYNTH-1.4.0-Quick-Start-EN.pdf) · [Português](QUICKSTART.md) · [English](QUICKSTART.en.md)
 
-Reference: firmware 1.3.0, SMK-37 Pro_19664 / SMK-37 Elite_19664.
+Reference: firmware 1.4.0, SMK-37 Pro_19681.
 
 ## Contents
 
 - New in 1.3.0: SUB OSC and performance
+- Wireless MIDI and GLOBE
 - Quick start / 1. First steps
 - ENDLESS: record and perform
 - MIDI MODE: independent controller
@@ -31,13 +32,23 @@ K5 controls 40-240 BPM on every synth page. BPM is visible on Performance, scope
 
 Saving/copying a pattern stores internal BPM. GLOBE > TEMPO SOURCE, K1: MASTER (default) keeps current tempo; PATTERN recalls saved BPM, including during playback changes. Older patterns without BPM keep current tempo. External MIDI clock takes priority. Source is saved automatically when stopped and quiet; pattern saving remains manual.
 
-GLOBE > INITIALIZE: K1 chooses PART PATCH or PATTERN; PLAY opens review; K1 INITIALIZE and PLAY confirm. PATCH cancels. PLAY/PATCH have exclusive actions on this page. Initialized pattern: A/B/C INIT, D basic DRUM-X, equal levels, FX off, empty 16-step tracks and SINGLE. After execution: NOT SAVED for 2.2 s, then Performance. Nothing is saved until explicitly requested.
+GLOBE > INITIALIZE: K1 selects PART PATCH, SEQUENCES or PATTERN. PLAY opens review. Select CLEAR/RESET with K1 and confirm with PLAY. SEQUENCES clears all four parts while keeping sounds and mix. PATCH cancels. PLAY/PATCH have exclusive actions on this page. Initialized pattern: A/B/C INIT, D basic DRUM-X, equal levels, FX off, empty 16-step tracks and SINGLE. After execution: NOT SAVED for 2.2 s, then Performance. Nothing is saved until explicitly requested.
 
 Zoom: patch/part names on Split/Layer, colored Mixer parts, persistent pad identity, SUB/SUPER voice meters and hold-REC clear feedback. ENDLESS READY means waiting for a key; progress follows selected part. First-record redraw and Master controls (volume, filter, drive and compressor) are fixed.
 
+## Wireless MIDI and GLOBE
+
+On Pro, cycle GLOBE to MODE, select MIDI with K1, confirm with PLAY and press PATCH. Left toggles Bluetooth MIDI. Select SMKSYNTH in the Bluetooth MIDI panel or in the instrument app on your device.
+
+Right toggles direct Wi-Fi. Join the displayed network with the keyboard-generated password and enter the displayed IP and port in your RTP-MIDI client. In Pocket Studio, open SYS and use DIRECT WIFI or the displayed IP. The local network offers no internet. Bluetooth and Wi-Fi can operate together.
+
+PATCH returns from details to the Wireless MIDI menu and then to the main MIDI screen. To return to the synth, open GLOBE in MIDI mode, turn K1, select SYNTH and confirm with PLAY.
+
+In the synth, hold GLOBE for Mute (1–4), Solo (9–12) and Tap Tempo (16, T). SCALE pulses with transport stopped. In THEME / CORES, K2 selects PERFORMANCE (default, multicore) or STABLE (single-core) for the next boot. Wait for the save before cycling power.
+
 ## Quick start / 1. First steps
 
-SMKSYNTH 1.3.0 - M-VAVE SMK-37 Pro / Elite. Use this guide after installation. First installation requires official V016 and replaces the bank. Save and export your work before returning to official firmware.
+SMKSYNTH 1.4.0 Wireless MIDI - M-VAVE SMK-37 Pro. Use this guide after installation. First installation requires official V016 and replaces the bank. Save and export your work before returning to official firmware.
 
 1. Set K8/master to a suitable level and press PLAY.
 2. K6 selects A-D; K7 changes the part preset.
@@ -49,7 +60,7 @@ SMKSYNTH 1.3.0 - M-VAVE SMK-37 Pro / Elite. Use this guide after installation. F
 
 ![faders](diagrams/faders-en.svg)
 
-K1-K4 follow the screen. K5: tempo (40-240 BPM) on every synth page; remains configurable in MIDI MODE. Split/Layer: < LEVEL, > OCT. FADER BANK only changes faders. GLOBAL > FADER MODE: JUMP engages immediately; CATCH waits to cross the stored value. Bank B F4 = K8/master.
+K1-K4 follow the screen. K5: tempo (40-240 BPM) on every synth page; remains configurable in MIDI MODE. Split/Layer: < LEVEL, > OCT. FADER BANK only changes faders. GLOBE > CONTROLS: JUMP engages immediately; CATCH waits to cross the stored value. Bank B F4 = K8/master.
 
 Five examples start at 90 BPM. Eight favourites, no extra personal presets. PLAY/REC and engine choice preserve the pad bank; SEQ explicitly requests steps.
 
@@ -68,10 +79,10 @@ ENDLESS sends notes through USB and TRS/DIN using each part channel, like the re
 
 ## MIDI MODE: independent controller
 
-In MIDI MODE the synthesizer is silent and controls send MIDI through USB and TRS/DIN. Bluetooth is not included. Entering and leaving release notes and clear temporary modulation to preserve the patch on return to the synth.
+In MIDI MODE the synthesizer is silent and controls send MIDI through USB and TRS/DIN. On Pro, PATCH opens Wireless MIDI with Bluetooth and direct Wi-Fi. Entering and leaving release notes and clear temporary modulation to preserve the patch on return to the synth.
 
-1. In the synth, cycle GLOBE to MIDI MODE. Before activation the page shows only the entry control; turn K1 right.
-2. In MIDI MODE, GLOBE opens settings: K1 left returns to the synth; K2 selects MAP 1-4; K3 sets main channel 1-16; K4 selects ABS or REL encoders. This channel is independent of the synth part base channel.
+1. In the synth, cycle GLOBE to MIDI MODE. Select MIDI with K1 and confirm with PLAY.
+2. In MIDI MODE, GLOBE opens settings: K1 opens MODE, select SYNTH and confirm with PLAY; K2 selects MAP 1-4; K3 sets main channel 1-16; K4 selects ABS or REL encoders. This channel is independent of the synth part base channel.
 3. KNOB BANK and FADER BANK switch banks A/B. Press both together to switch pad bank. OCT-/+ transpose the keyboard.
 4. Tap PARA to edit. Move the desired control or use K5/OCT to select it. K1 selects an allowed type (OFF, CC, CC TOGGLE, NOTE or PITCH BEND), K2 the CC/note number, K3 channel (MAIN or 1-16), and K4 bank A pad colour. Bank B is reserved for keyboard channels and cannot be edited. Wheels follow keyboard channels (KEYS). Available types depend on the control.
 5. BT saves all four maps, including configured channels, colours and behaviour. The temporary bank B selection is not saved. Release keys, pads and pedal before saving. PARA returns to the performance overview. ABS encoders accelerate with turning speed; REL uses relative messages.
@@ -98,7 +109,7 @@ Sustain release also reaches previously used channels. Entering MIDI MODE, switc
 
 ## Theme, oscilloscope and saving
 
-GLOBE > THEME: K1 selects OBERVAVE (default) or ZOOM. The preference saves automatically after 1.5 s with transport stopped and audio quiet. No preset save is needed. Theme saving does not commit pending MIDI map edits.
+GLOBE > THEME / CORES: K1 selects OBERVAVE or ZOOM (default on fresh installs). The preference saves automatically after 1.5 s with transport stopped and audio quiet. No preset save is needed. Theme saving does not commit pending MIDI map edits.
 
 Zoom uses larger labels and values. Part colour identifies the header line, part badge (white letter), and preset number. Text, values and grid retain the instrument palette. The pattern number stays visible in performance.
 
@@ -113,7 +124,7 @@ Performance values are the default view. A short PATCH opens the logo, overall-o
 
 ## Battery and release identification
 
-Endless MIDI is this public edition name. The bottom of the splash shows its name and technical version 1.3.0. To check later, cycle GLOBE to THEME: that page also shows ENDLESS MIDI and the technical version in either theme. The technical number is updated for every release build.
+Wireless MIDI identifies edition 1.4.0 on the splash and in GLOBE → THEME / CORES.
 
 A discreet battery meter appears in Obervave and Zoom headers, the oscilloscope, ENDLESS view and MIDI MODE performance. It uses the existing instrument reading, filtered to avoid fluctuations. It does not change audio or write settings.
 
@@ -175,8 +186,8 @@ With ANALOG selected, an already selected Drum Pads bank becomes inactive. Retur
 | CHORD | ANALOG: FILTER ENV / AMP ENV. DRUM-X: DRUM SOUND. |
 | NOTE REPEAT | ANALOG: LFO / LFO DEST / LFO +. DRUM-X redirects to DRUM SOUND. |
 | ARP | Open ARP. Another tap on that page toggles the part’s HOLD. |
-| SCALE | Hold in ANALOG STEPS: STEP+. On GLOBAL, tap toggles SYNC AUTO / INTERNAL. |
-| GLOBE | Tap: GLOBAL > TEMPO SOURCE > POLYPHONY > OUTPUT > PART SETUP > CONTROLS > THEME > MIDI MODE > INITIALIZE. Hold: keys for start/stop, mute, solo and tap tempo. |
+| SCALE | Hold in ANALOG STEPS: STEP+. Shows the beat when transport is stopped. |
+| GLOBE | Tap: GLOBAL > TEMPO SOURCE > POLYPHONY > OUTPUT > PART SETUP > CONTROLS > THEME / CORES > MODE > INITIALIZE. Hold: pads for mute, solo and tap tempo. |
 | FX | Tap: CHORUS > DELAY > REVERB > DRIVE. Hold: K1/K2/K3 chorus/delay/reverb returns; K4 delay time. |
 | SEQ | Tap: sequencer views and explicit step-pad ownership. Hold: white keys become steps. |
 | REC | Tap: arm while stopped; toggle recording while running. Hold over 1.2 s: clear selected track. |

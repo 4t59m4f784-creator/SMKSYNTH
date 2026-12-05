@@ -12,15 +12,28 @@ static void su3_tempo_turn(int e){
 static void su3_source_set(unsigned source){
  source=!!source;if(source==ctl_pattern_tempo)return;ctl_pattern_tempo=source;
  if(source&&pattern_tempo(&pat)){set.tempo=(uint8_t)pattern_tempo(&pat);ctl_tempo=set.tempo;set_dirty=1;set_t=fm1_ms;}
- mm_data.reserved[0]=0x5A;mm_data.reserved[1]=(uint8_t)(zm_zoom|(source<<1));
- zm_theme_pending=1;zm_theme_t=fm1_ms;su2_redraw();
+ zm_system_changed();su2_redraw();
+}
+static void su3_clock_set(unsigned internal){
+ if(set.sync_int==internal)return;
+ set.sync_int=internal;set_dirty=1;set_t=fm1_ms;
+ if(internal){ctl_ext_quarter=0;clk_n=0;}
+ su2_redraw();
 }
 static void su3_tempo_draw(void){
- for(unsigned y=0;y<240;y+=120){mui_begin(y);zm_head("TEMPO SOURCE","GLOBE",'G');
-  zm_center(120,62,"K1 SOURCE",16,C_AMBER);zm_center(120,85,ctl_pattern_tempo?"PATTERN":"MASTER",32,C_CREAM);
-  char s[24];s[0]=0;scat(s,"K5 ");su3_bpm_text(s+slen(s));zm_center(120,135,s,32,C_CREAM);
-  s[0]=0;scat(s,"PATTERN: ");unsigned bpm=pattern_tempo(&pat);if(bpm){fmt_u(s+slen(s),bpm);scat(s," BPM");}else scat(s,"NO TEMPO");zm_center(120,182,s,16,C_DIMT);
-  zm_center(120,222,zm_theme_pending?"WAIT: STOP / RELEASE":"SAVE PATTERN TO STORE BPM",16,C_DIMT);mui_end(y);
+ char live[12],saved[12];
+ fmt_u(live,su3_bpm());
+ unsigned bpm=pattern_tempo(&pat);if(bpm)fmt_u(saved,bpm);else mui_copy(saved,"--");
+ const char *values[]={ctl_pattern_tempo?"PATTERN":"MASTER",live,saved,set.sync_int?"INT":"AUTO"};
+ const char *labels[]={"K1 SRC","K5 LIVE","PATTERN BPM","K4 CLOCK"};
+ for(unsigned y=0;y<240;y+=120){
+  mui_begin(y);zm_head("TEMPO SOURCE","GLOBE",'G');
+  for(unsigned i=0;i<4;i++){
+   int x=4+(int)(i%2)*120,top=54+(int)(i/2)*76;
+   mui_border(x,top,112,74,C_RULE);zm_text(x+7,top+7,labels[i],16,C_AMBER);
+   zm_value(x+4,top+30,values[i],104,C_CREAM);
+  }
+  zm_center(120,222,zm_theme_pending?"WAIT: STOP / RELEASE":ctl_ext_quarter?"EXT CLOCK ACTIVE":"SAVE PATTERN TO STORE BPM",16,C_DIMT);mui_end(y);
  }
 }
 static void su3_ui_poll(void){
