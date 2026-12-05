@@ -1,23 +1,23 @@
 {
-  "version": "1.4.0",
-  "identity": "SMK-37 Pro_19681",
+  "version": "1.4.1",
+  "identity": "SMK-37 Pro_19682",
   "required_origin": "SMK-37 Pro_016",
   "installation": "first-install-or-preserving-update",
-  "runtime_base": "WM8",
+  "runtime_base": "Wireless MIDI 1.4.0",
   "factory_patterns": 5,
   "favorites": 8,
   "extra_user_presets": 0,
   "tempo": 90,
   "dp2_runtime_hardware_approved": true,
   "first_install_hardware_approved": false,
-  "firmware_sha256": "d3b28cae7592405227ad16fdec776dfcf3d823ba3e15ebdaf17cf0400fb6c901",
+  "firmware_sha256": "b9b0639082103a0900fc041c0e0cc0c35a6aab923be5fc95d91b34dc28c2ec0f",
   "wasm_sha256": "ba982584130587ed6b4afe9ce0930da0a3256085338747ca1776dda746005471",
   "factory_bank_sha256": "3a5a19cf385ebb73929bce4457d57b4a99b77560835cedad1413297b2aaf2e77",
   "app_bytes": 314248,
   "static_ram_bytes": 108164,
   "pool_bytes": 333972,
   "loader_bytes": 7223,
-  "update_firmware_sha256": "b55a74d7c3e60ad8682020d5fa773d38b1d7e1d479e651c0e73fada2580e96ee",
+  "update_firmware_sha256": "851bed3f0721623c7fa9b3298af5d3ee138153ee0b7ab652157abac5b7bc1ee1",
   "usb_audio": true,
   "fader_modes": [
     "JUMP",
@@ -34,47 +34,48 @@
   "supersaw_hardware_approved": true,
   "supersaw_origin": "https://github.com/isod89/clipper-fm1",
   "identities": {
-    "pro": "SMK-37 Pro_19681",
-    "elite": "SMK-37 Elite_19668"
+    "pro": "SMK-37 Pro_19682",
+    "elite": "SMK-37 Elite_19682"
   },
   "supported_models": [
-    "SMK-37 Pro"
+    "SMK-37 Pro",
+    "SMK-37 Elite"
   ],
   "hardware_approved": false,
-  "elite_installer_hardware_approved": true,
+  "elite_installer_hardware_approved": false,
   "firmware": {
     "pro": {
       "model": "SMK-37 Pro",
       "release": {
-        "name": "SMKSYNTH 1.4.0 · Wireless MIDI · first-install",
-        "product": "SMK-37 Pro_19681",
-        "url": "./firmware/SMKSYNTH-1.4.0-first-install-SMK37-Pro.fwsc",
+        "name": "SMKSYNTH 1.4.1 · Wireless MIDI · first-install",
+        "product": "SMK-37 Pro_19682",
+        "url": "./firmware/SMKSYNTH-1.4.1-first-install-SMK37-Pro.fwsc",
         "size": 651339,
-        "sha": "d3b28cae7592405227ad16fdec776dfcf3d823ba3e15ebdaf17cf0400fb6c901"
+        "sha": "b9b0639082103a0900fc041c0e0cc0c35a6aab923be5fc95d91b34dc28c2ec0f"
       },
       "update": {
-        "name": "SMKSYNTH 1.4.0 · Wireless MIDI · update",
-        "product": "SMK-37 Pro_19681",
-        "url": "./firmware/SMKSYNTH-1.4.0-update-SMK37-Pro.fwsc",
+        "name": "SMKSYNTH 1.4.1 · Wireless MIDI · update",
+        "product": "SMK-37 Pro_19682",
+        "url": "./firmware/SMKSYNTH-1.4.1-update-SMK37-Pro.fwsc",
         "size": 651876,
-        "sha": "b55a74d7c3e60ad8682020d5fa773d38b1d7e1d479e651c0e73fada2580e96ee"
+        "sha": "851bed3f0721623c7fa9b3298af5d3ee138153ee0b7ab652157abac5b7bc1ee1"
       }
     },
     "elite": {
       "model": "SMK-37 Elite",
       "release": {
-        "name": "SMKSYNTH 1.3.1 · Endless MIDI · first-install",
-        "product": "SMK-37 Elite_19668",
-        "url": "./firmware/SMKSYNTH-1.3.1-first-install-SMK37-Elite.fwsc",
+        "name": "SMKSYNTH 1.4.1 · Wireless MIDI · first-install",
+        "product": "SMK-37 Elite_19682",
+        "url": "./firmware/SMKSYNTH-1.4.1-first-install-SMK37-Elite.fwsc",
         "size": 651339,
-        "sha": "8ca3f472f12a9cd1994b7bcd435db63fde151c2b9b194cda35250cbfef31af6f"
+        "sha": "82ed992d99b3ffdc32c7dd5b1e5231d191fdf54bcdf37c63415d6c84d45bcd2e"
       },
       "update": {
-        "name": "SMKSYNTH 1.3.1 · Endless MIDI · update",
-        "product": "SMK-37 Elite_19668",
-        "url": "./firmware/SMKSYNTH-1.3.1-update-SMK37-Elite.fwsc",
+        "name": "SMKSYNTH 1.4.1 · Wireless MIDI · update",
+        "product": "SMK-37 Elite_19682",
+        "url": "./firmware/SMKSYNTH-1.4.1-update-SMK37-Elite.fwsc",
         "size": 651880,
-        "sha": "c14164281879e8c0d89d85b7301ad20c626bef69c519590fde9627366f3f2bc4"
+        "sha": "9d99fce67137f301698389f37b0ceffde1892a9c9f31f673afa9849d14e2d92b"
       }
     }
   },
@@ -85,8 +86,8 @@
   "physical_sustain": true,
   "endless_included": true,
   "hardware_validation": {
-    "pro": "WM8 lineage tested on SMK-37 Pro. Exact 1.4.0 builds verified in software; first installation awaits a physical test.",
-    "elite": "Stays on version 1.3.1."
+    "pro": "WM8 and 1.4.0 lineage. Exact 1.4.1 builds validated in software.",
+    "elite": "Compilation, memory limits, firmware CRC and model-specific installer checks passed. Wireless MIDI and first installation still await on-device validation."
   },
   "required_origins": {
     "pro": "SMK-37 Pro_016",
@@ -105,7 +106,7 @@
     1
   ],
   "supersaw_voice_limit": 5,
-  "source_identity": "WM8 /19680 + Zoom boot default",
+  "source_identity": "Wireless MIDI 1.4.0, extended to SMK-37 Elite",
   "edition": "Wireless MIDI",
   "battery_meter": true,
   "battery_bands": 4,
@@ -124,17 +125,17 @@
   "k5_synth_tempo": true,
   "app_bytes_by_model": {
     "pro": 314248,
-    "elite": 248236
+    "elite": 314248
   },
   "loader_bytes_update": {
     "pro": 7760,
     "elite": 7764
   },
-  "documentation_version": "1.4.0",
+  "documentation_version": "1.4.1",
   "midi_mode_wifi": "direct RTP-MIDI",
   "multicore_default": "PERFORMANCE",
   "model_versions": {
-    "pro": "1.4.0",
-    "elite": "1.3.1"
+    "pro": "1.4.1",
+    "elite": "1.4.1"
   }
 }

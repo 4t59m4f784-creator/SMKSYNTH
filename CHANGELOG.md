@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 · Wireless MIDI
+
+- Wireless MIDI packages for SMK-37 Pro and Elite, with model-specific first install and bank-preserving update.
+- Updated site navigation, installation labels and documentation.
+
 ## 1.4.0 · Wireless MIDI
 
 - SMK-37 Pro: Bluetooth MIDI and direct RTP-MIDI Wi-Fi in MIDI mode, with simultaneous output and persistent AP credentials.

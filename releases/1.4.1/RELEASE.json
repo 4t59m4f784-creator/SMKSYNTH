@@ -1,0 +1,141 @@
+{
+  "version": "1.4.1",
+  "identity": "SMK-37 Pro_19682",
+  "required_origin": "SMK-37 Pro_016",
+  "installation": "first-install-or-preserving-update",
+  "runtime_base": "Wireless MIDI 1.4.0",
+  "factory_patterns": 5,
+  "favorites": 8,
+  "extra_user_presets": 0,
+  "tempo": 90,
+  "dp2_runtime_hardware_approved": true,
+  "first_install_hardware_approved": false,
+  "firmware_sha256": "b9b0639082103a0900fc041c0e0cc0c35a6aab923be5fc95d91b34dc28c2ec0f",
+  "wasm_sha256": "ba982584130587ed6b4afe9ce0930da0a3256085338747ca1776dda746005471",
+  "factory_bank_sha256": "3a5a19cf385ebb73929bce4457d57b4a99b77560835cedad1413297b2aaf2e77",
+  "app_bytes": 314248,
+  "static_ram_bytes": 108164,
+  "pool_bytes": 333972,
+  "loader_bytes": 7223,
+  "update_firmware_sha256": "851bed3f0721623c7fa9b3298af5d3ee138153ee0b7ab652157abac5b7bc1ee1",
+  "usb_audio": true,
+  "fader_modes": [
+    "JUMP",
+    "CATCH"
+  ],
+  "usb_audio_validation": [
+    "Mac 44.1/48 kHz",
+    "iPhone AudioShare"
+  ],
+  "known_issues": [
+    "iPhone USB video recording clicks/dropouts"
+  ],
+  "usb_audio_base": "UA1",
+  "supersaw_hardware_approved": true,
+  "supersaw_origin": "https://github.com/isod89/clipper-fm1",
+  "identities": {
+    "pro": "SMK-37 Pro_19682",
+    "elite": "SMK-37 Elite_19682"
+  },
+  "supported_models": [
+    "SMK-37 Pro",
+    "SMK-37 Elite"
+  ],
+  "hardware_approved": false,
+  "elite_installer_hardware_approved": false,
+  "firmware": {
+    "pro": {
+      "model": "SMK-37 Pro",
+      "release": {
+        "name": "SMKSYNTH 1.4.1 · Wireless MIDI · first-install",
+        "product": "SMK-37 Pro_19682",
+        "url": "./firmware/SMKSYNTH-1.4.1-first-install-SMK37-Pro.fwsc",
+        "size": 651339,
+        "sha": "b9b0639082103a0900fc041c0e0cc0c35a6aab923be5fc95d91b34dc28c2ec0f"
+      },
+      "update": {
+        "name": "SMKSYNTH 1.4.1 · Wireless MIDI · update",
+        "product": "SMK-37 Pro_19682",
+        "url": "./firmware/SMKSYNTH-1.4.1-update-SMK37-Pro.fwsc",
+        "size": 651876,
+        "sha": "851bed3f0721623c7fa9b3298af5d3ee138153ee0b7ab652157abac5b7bc1ee1"
+      }
+    },
+    "elite": {
+      "model": "SMK-37 Elite",
+      "release": {
+        "name": "SMKSYNTH 1.4.1 · Wireless MIDI · first-install",
+        "product": "SMK-37 Elite_19682",
+        "url": "./firmware/SMKSYNTH-1.4.1-first-install-SMK37-Elite.fwsc",
+        "size": 651339,
+        "sha": "82ed992d99b3ffdc32c7dd5b1e5231d191fdf54bcdf37c63415d6c84d45bcd2e"
+      },
+      "update": {
+        "name": "SMKSYNTH 1.4.1 · Wireless MIDI · update",
+        "product": "SMK-37 Elite_19682",
+        "url": "./firmware/SMKSYNTH-1.4.1-update-SMK37-Elite.fwsc",
+        "size": 651880,
+        "sha": "9d99fce67137f301698389f37b0ceffde1892a9c9f31f673afa9849d14e2d92b"
+      }
+    }
+  },
+  "midi_trs": true,
+  "midi_usb": true,
+  "midi_output_channels": "base + part index; OMNI output 1-4",
+  "midi_panic": "GLOBE + PLAY",
+  "physical_sustain": true,
+  "endless_included": true,
+  "hardware_validation": {
+    "pro": "WM8 and 1.4.0 lineage. Exact 1.4.1 builds validated in software.",
+    "elite": "Compilation, memory limits, firmware CRC and model-specific installer checks passed. Wireless MIDI and first installation still await on-device validation."
+  },
+  "required_origins": {
+    "pro": "SMK-37 Pro_016",
+    "elite": "SMK-37 Elite_016"
+  },
+  "midi_mode": true,
+  "midi_mode_bluetooth": true,
+  "midi_mode_profiles": 4,
+  "display_themes": [
+    "Obervave",
+    "Zoom"
+  ],
+  "default_theme": "Zoom",
+  "preset_rename": true,
+  "supersaw_oscillators": [
+    1
+  ],
+  "supersaw_voice_limit": 5,
+  "source_identity": "Wireless MIDI 1.4.0, extended to SMK-37 Elite",
+  "edition": "Wireless MIDI",
+  "battery_meter": true,
+  "battery_bands": 4,
+  "midi_keyboard_channel_layers": true,
+  "midi_keyboard_channel_count": 16,
+  "release_name_display": [
+    "splash",
+    "Global > Theme"
+  ],
+  "minor_fix": "Wireless MIDI, GLOBE, processing modes and Zoom default",
+  "vintage_tuning_fix": true,
+  "dual_core": true,
+  "sub_osc": true,
+  "pattern_tempo": true,
+  "tempo_source_default": "MASTER",
+  "k5_synth_tempo": true,
+  "app_bytes_by_model": {
+    "pro": 314248,
+    "elite": 314248
+  },
+  "loader_bytes_update": {
+    "pro": 7760,
+    "elite": 7764
+  },
+  "documentation_version": "1.4.1",
+  "midi_mode_wifi": "direct RTP-MIDI",
+  "multicore_default": "PERFORMANCE",
+  "model_versions": {
+    "pro": "1.4.1",
+    "elite": "1.4.1"
+  }
+}

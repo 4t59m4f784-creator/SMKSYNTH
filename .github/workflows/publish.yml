@@ -19,7 +19,8 @@ jobs:
       - name: Verify firmware and installer
         run: |
           python3 tests/release_factory_test.py
-          python3 tests/release_package_test.py releases/1.4.0/SMKSYNTH-1.4.0-first-install-SMK37-Pro.fwsc
+          python3 tests/release_package_test.py releases/1.4.1/SMKSYNTH-1.4.1-first-install-SMK37-Pro.fwsc
+          python3 tests/release_package_test.py releases/1.4.1/SMKSYNTH-1.4.1-first-install-SMK37-Elite.fwsc
           node tests/wireless_release_installer_test.mjs
           mkdir -p build/su2 build/su3 build/ema
           for name in su3_workflow su2_workflow midi_mode_transition battery_release; do
@@ -39,20 +40,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SMK_WIRELESS_BASE: ${{ github.workspace }}/build/fm1-base
         run: |
-          if gh release view v1.4.0 >/dev/null 2>&1; then
-            gh release download v1.4.0 --dir releases/1.4.0 --clobber --pattern 'SMKSYNTH-1.4.0-source.zip' --pattern SHA256SUMS.txt
+          if gh release view v1.4.1 >/dev/null 2>&1; then
+            gh release download v1.4.1 --dir releases/1.4.1 --clobber --pattern 'SMKSYNTH-1.4.1-source.zip' --pattern SHA256SUMS.txt
             python3 tools/package_release.py build/public-site --reuse-release
           else
             python3 tools/package_release.py build/public-site
           fi
           python3 tools/check_public_web.py build/public-site --verify-pocket-downloads
-          cd releases/1.4.0 && sha256sum -c SHA256SUMS.txt
+          cd releases/1.4.1 && sha256sum -c SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: wireless-midi-release
           path: |
-            releases/1.4.0/*
-            docs/pdf/SMKSYNTH-1.4.0-*.pdf
+            releases/1.4.1/*
+            docs/pdf/SMKSYNTH-1.4.1-*.pdf
           if-no-files-found: error
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -72,8 +73,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view v1.4.0 >/dev/null 2>&1; then
-            gh release create v1.4.0 release-assets/releases/1.4.0/* release-assets/docs/pdf/SMKSYNTH-1.4.0-*.pdf --target "$GITHUB_SHA" --title 'SMKSYNTH 1.4.0 — Wireless MIDI' --notes-file docs/RELEASE-1.4.0.md --latest
+          if ! gh release view v1.4.1 >/dev/null 2>&1; then
+            gh release create v1.4.1 release-assets/releases/1.4.1/* release-assets/docs/pdf/SMKSYNTH-1.4.1-*.pdf --target "$GITHUB_SHA" --title 'SMKSYNTH 1.4.1 — Wireless MIDI' --notes-file docs/RELEASE-1.4.1.md --latest
           fi
   pages:
     needs: release

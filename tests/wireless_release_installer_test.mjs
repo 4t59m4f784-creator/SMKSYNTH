@@ -4,11 +4,17 @@ import {readFileSync} from 'node:fs';
 import {webcrypto} from 'node:crypto';
 import {PINS, PENDING, chooseOperation, readPending, validate} from '../web/install/service.js';
 import {PENDING as OLD_PENDING, chooseOperation as oldOperation} from '../web/install/legacy-1-3-1/service.js';
+import {PENDING as V140_PENDING, chooseOperation as version140Operation, PINS as V140_PINS} from '../web/install/legacy-1-4-0/service.js';
 globalThis.crypto ??= webcrypto;
 
 assert.notEqual(PENDING, OLD_PENDING);
+assert.notEqual(PENDING, V140_PENDING);
+const oldLoader = {model:'ota-SMK-37 Pro', text:'ota-SMK-37 Pro_900'};
+const oldResume = {model:'pro', kind:'update', source:'SMK-37 Pro_19668', sha:V140_PINS.pro.update.sha};
+assert.equal(version140Operation(oldLoader,oldResume).mode,'resume');
+assert.throws(() => chooseOperation(oldLoader,oldResume));
 for (const [model, config] of Object.entries(PINS)) {
-    const target = config.model + (model === 'pro' ? '_19681' : '_19668');
+    const target = config.model + '_19682';
     for (const kind of ['release', 'update']) {
         const pin = config[kind];
         const pkg = await validate(readFileSync(new URL('../web/install/' + pin.url, import.meta.url)), model, kind);
