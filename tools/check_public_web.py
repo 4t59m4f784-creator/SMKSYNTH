@@ -97,6 +97,20 @@ def check(site):
             if 'docs/' in link and link.endswith('.md') and not link.endswith('.en.md'):
                 dependency(page, link[:-3] + '.en.md')
 
+    pocket_assets = set()
+    for entry in ('index.html', 'en.html'):
+        page = site / '3ds' / entry
+        assert page.read_bytes() == (ROOT / 'web/3ds' / entry).read_bytes(), f'Stale Pocket Studio page: {entry}'
+        parser = Links()
+        parser.feed(page.read_text())
+        for link in parser.links:
+            dependency(page, link)
+        assets = {link for link in parser.links if '/releases/download/' in link}
+        assert {Path(urlparse(link).path).suffix for link in assets} == {'.cia', '.3dsx'}, f'Missing Pocket Studio downloads: {entry}'
+        if pocket_assets:
+            assert assets == pocket_assets, 'Pocket Studio downloads differ between PT and EN'
+        pocket_assets = assets
+
     # Archived 1.2.0 must keep working for interrupted installations.
     legacy = site / 'install/legacy-1-2-0/index.html'
     parser = Links()

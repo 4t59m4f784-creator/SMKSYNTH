@@ -18,7 +18,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
-      - run: python3 tools/package_release.py build/public-site
+      - name: Assemble the site with the published firmware assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(python3 -c 'import json; print(json.load(open("RELEASE.json"))["version"])')"
+          release_dir="releases/$version"
+          gh release download "v$version" --dir "$release_dir" --clobber \
+            --pattern "SMKSYNTH-$version-source.zip" --pattern SHA256SUMS.txt
+          (cd "$release_dir" && sha256sum -c SHA256SUMS.txt)
+          python3 tools/package_release.py build/public-site --reuse-release
       - run: python3 tools/check_public_web.py build/public-site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
