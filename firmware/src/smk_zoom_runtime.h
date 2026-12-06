@@ -29,7 +29,7 @@ static int zm_display_poll(void){
   if(scope_state==3u){zm_scope_t=fm1_ms;zm_scope_plot();zm_scope_rearm();}
   else if(fm1_ms-zm_scope_t>=400u){memset(scope,0,sizeof scope);zm_scope_t=fm1_ms;zm_scope_plot();scope_state=1;}
  }
- if(fm1_ms-zm_footer_t>=50u&&page!=PG_THEME){zm_footer_t=fm1_ms;uint32_t h=0;
+ if(zm_activity_visible()&&fm1_ms-zm_footer_t>=50u){zm_footer_t=fm1_ms;uint32_t h=0;
   if(obv_drums_selected()){for(unsigned i=0;i<8;i++)h=h*7u+(drum_stamp[seq_trk%NTRK][i]&&eng_t+1u-drum_stamp[seq_trk%NTRK][i]<FS/8u);}
   else for(unsigned v=0;v<NV;v++)h=h*9u+((unsigned)ui_vlevel[v]>>11);
   if(h!=zm_footer_hash){zm_footer_hash=h;zm_activity();}

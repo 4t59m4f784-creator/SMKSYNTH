@@ -29,8 +29,9 @@ uint32_t plat_midi_ago(int port,int out) { (void)port; (void)out; return 0; }
 int app_ble_load(struct plat_ble_rec *record) { (void)record; return 0; }
 int app_ble_save(const struct plat_ble_rec *record) { (void)record; return 0; }
 
-static uint32_t native_wifi_store[PLAT_WIFI_STORE_SIZE/4];
-void *app_wifi_store(void) { return native_wifi_store; }
+#include "wifi_nets.h"
+static struct wn_store native_wifi_store;
+void *app_wifi_store(void) { return &native_wifi_store; }
 void app_wifi_store_dirty(void) {}
 
 #include "plat_lock.c"

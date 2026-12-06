@@ -14,7 +14,7 @@ const oldResume = {model:'pro', kind:'update', source:'SMK-37 Pro_19668', sha:V1
 assert.equal(version140Operation(oldLoader,oldResume).mode,'resume');
 assert.throws(() => chooseOperation(oldLoader,oldResume));
 for (const [model, config] of Object.entries(PINS)) {
-    const target = config.model + '_19682';
+    const target = config.model + '_19684';
     for (const kind of ['release', 'update']) {
         const pin = config[kind];
         const pkg = await validate(readFileSync(new URL('../web/install/' + pin.url, import.meta.url)), model, kind);
@@ -26,7 +26,7 @@ for (const [model, config] of Object.entries(PINS)) {
         assert.equal(chooseOperation({model: loader, text: loader + '_900'}, pending).mode, 'resume');
     }
 }
-for (const origin of ['19669','19673','19674','19675','19676','19677','19678','19679','19680','19681']) {
+for (const origin of ['19669','19673','19674','19675','19676','19677','19678','19679','19680','19681','19682','19683','19684']) {
     const model = 'SMK-37 Pro';
     assert.equal(chooseOperation({model, text: model + '_' + origin}).kind, 'update');
 }

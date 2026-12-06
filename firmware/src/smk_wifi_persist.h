@@ -38,7 +38,7 @@ static bool native_wifi_load_slot(unsigned slot)
             continue;
         }
         if (native_wifi_record_valid(header,bytes,&stored)) {
-            memcpy(native_wifi_store,&stored,sizeof stored);
+            native_wifi_store=stored;
             return true;
         }
     }
@@ -54,18 +54,21 @@ static void native_wifi_restore(unsigned slot)
 
 static bool native_wifi_save_record(unsigned slot)
 {
+    /* The boot-restored store is valid before the radio binds its wn_st pointer.
+     * Settings and MIDI-map saves also run with both radios switched off. */
+    const struct wn_store *config=&native_wifi_store;
     uint32_t free_at=0;
     uint8_t payload[PLAT_WIFI_STORE_SIZE], bytes[PLAT_WIFI_STORE_SIZE];
     struct wn_store stored;
-    if (!flash_ok || wn_st.ap.set!=2u || !wn_st.ap.ssid_len || !wn_gen_ok(wn_st.ap.pmk)) return false;
+    if (!flash_ok || config->ap.set!=2u || !config->ap.ssid_len || !wn_gen_ok(config->ap.pmk)) return false;
     for (unsigned i=0;i<NATIVE_WIFI_RECORDS;i++) {
         const uint32_t at=MIDI_MAP_AT+slot*4096u+NATIVE_WIFI_STORE_OFFSET+i*NATIVE_WIFI_RECORD_SIZE;
         uint32_t header[2];
         if (st_read(at,header,sizeof header) || st_read(at+sizeof header,bytes,sizeof bytes)) return false;
         if (native_wifi_record_valid(header,bytes,&stored)) {
-            return stored.ap.ssid_len==wn_st.ap.ssid_len &&
-                   !memcmp(stored.ap.ssid,wn_st.ap.ssid,wn_st.ap.ssid_len) &&
-                   !memcmp(stored.ap.pmk,wn_st.ap.pmk,WN_AP_GEN_LEN);
+            return stored.ap.ssid_len==config->ap.ssid_len &&
+                   !memcmp(stored.ap.ssid,config->ap.ssid,config->ap.ssid_len) &&
+                   !memcmp(stored.ap.pmk,config->ap.pmk,WN_AP_GEN_LEN);
         }
         if (!free_at && header[0]==0xffffffffu && header[1]==0xffffffffu) {
             unsigned n=0;
@@ -74,7 +77,7 @@ static bool native_wifi_save_record(unsigned slot)
         }
     }
     if (!free_at) return false;
-    wn_save(&wn_st,payload);
+    wn_save(config,payload);
     const uint32_t header[2]={NATIVE_WIFI_STORE_TAG,crc32(payload,sizeof payload)};
     uint32_t verify[2];
     return !fl_write(free_at+sizeof header,payload,sizeof payload) &&

@@ -88,6 +88,12 @@ int main(){
  assert(ctl_tempo==120&&tap_beat_t==fm1_ms);
  layer=L_NONE;host_qput(0,15u<<8);smk_pads(KEY0,&pad_dirty);assert(!pf_role[15]);
  su3_clock_set(1);assert(set.sync_int&&!ctl_ext_quarter);su3_clock_set(0);
+ /* Full-screen GLOBE pages have no activity meter, including with a DRUM-X part playing. */
+ patch_t prior=live_p[3];obv_drums_preset(&live_p[3],0);seq_trk=3;
+ page=PG_TEMPO;layer=L_NONE;ctl_seq_run=1;
+ fm1_ms+=100;uint32_t footer_time=zm_footer_t;
+ assert(zm_display_poll()&&zm_footer_t==footer_time);
+ ctl_seq_run=0;live_p[3]=prior;
  /* MODO MIDI keeps the K5 CC mapping and never calls synth tempo handling. */
  mm_on=1;mm_settings=mm_edit=mm_reset_ask=mm_kbank=0;mm_values[4]=20;unsigned prevtempo=set.tempo;host_enc[4]=2;mm_input();assert(mm_values[4]>20&&set.tempo==prevtempo);mm_on=0;
 #if OBV_DUAL_CORE

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.3 · Wireless MIDI
+
+- Fixed saving the Stable / Performance selection after reboot and a crash when opening TEMPO SOURCE (GLOBE) with DRUM-X selected.
+
 ## 1.4.1 · Wireless MIDI
 
 - Wireless MIDI packages for SMK-37 Pro and Elite, with model-specific first install and bank-preserving update.
