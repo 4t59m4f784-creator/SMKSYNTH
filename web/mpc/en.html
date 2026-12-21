@@ -3,29 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="SMKSYNTH for standalone Akai MPC. Download Beta 1 and learn how to install it.">
-<title>SMKSYNTH for MPC · Beta 1</title>
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="SMKSYNTH for standalone Akai MPC. Download Beta 2 and learn how to install it.">
+<title>SMKSYNTH for MPC · Beta 2</title>
+<link rel="stylesheet" href="style.css?v=072">
+<link rel="icon" type="image/png" href="trackedit.png">
 </head>
 <body>
 <header><a href="https://4t59m4f784-creator.github.io/SMKSYNTH/">SMKSYNTH for SMK-37</a><nav aria-label="Language"><a href="index.html" hreflang="pt-BR" lang="pt-BR">Português</a></nav></header>
 <main>
 <section class="hero">
-<div class="platform">AKAI MPC STANDALONE <span>Beta 1 · 0.6.2</span></div>
-<h1>SMKSYNTH for MPC</h1>
-<p>Build splits, layers and scenes with four Analog parts, OberVave synthesis and your MPC track sequencer.</p>
-<div class="actions"><a class="primary" href="https://github.com/4t59m4f784-creator/SMKSYNTH-MPC/releases/download/v0.6.2-beta.1/SMKSYNTH-0.6.2-MPC-Beta-1.zip" download>Download the beta</a><a href="https://github.com/4t59m4f784-creator/SMKSYNTH-MPC/releases/download/v0.6.2-beta.1/SMKSYNTH-0.6.2-MPC-Beta-1-Fonte.zip" download>Source code</a></div>
-<p class="compat">MPC OS 3.10.1 or later · Key 61 reference model</p>
+<div class="platform">AKAI MPC STANDALONE <span>Beta 2 · 0.7.2</span></div>
+<h1><img class="mark" src="trackedit.png" alt="" width="64" height="64">SMKSYNTH for MPC</h1>
+<p>Combine four Analog parts in splits and layers with up to 24 voices. Save your sounds in eight scenes and sequence notes on your MPC track.</p>
+<div class="actions"><a class="primary" href="https://github.com/4t59m4f784-creator/SMKSYNTH-MPC/releases/download/v0.7.2-beta.2/SMKSYNTH-0.7.2-MPC-Beta-2.zip" download>Download Beta 2</a><a href="https://github.com/4t59m4f784-creator/SMKSYNTH-MPC/releases/download/v0.7.2-beta.2/SMKSYNTH-0.7.2-MPC-Beta-2-Fonte.zip" download>Source code</a><a href="https://github.com/4t59m4f784-creator/SMKSYNTH-MPC/releases/download/v0.7.2-beta.2/SHA256SUMS.txt">SHA-256</a></div>
+<p class="compat">MPC OS 3.10.1 or later · Reference device MPC Key 61</p>
 </section>
 <figure>
-<img src="smksynth-play.png" width="1280" height="628" alt="SMKSYNTH Play page in Split mode with four parts, Q-Links, and illuminated notes on the keyboard">
-<figcaption>PLAY interface preview rendered from the plugin files.</figcaption>
+<img src="smksynth-play.png?v=072" width="1280" height="628" alt="PLAY in Split mode with bass on A, pad and piano on B and C, and D off.">
+<figcaption>PLAY preview rendered from the plugin assets. The bass plays up to B3. ANALOG PAD and SOFT EP play together from C4 up.</figcaption>
 </figure>
 <section class="details">
-<div><h2>Installation</h2><ol><li>Under <strong>Preferences → Enhancements (Beta)</strong>, turn on <strong>Enable Enhancements</strong> and <strong>External Plugin Support</strong>.</li><li>Extract the ZIP and copy <code>Padrini - VST - SMKSYNTH</code> into <code>VST2 Plugins</code> at the root of your drive.</li><li>Open a <strong>Plugin</strong> track and select <strong>SMKSYNTH</strong>.</li></ol></div>
-<div><h2>Getting started</h2><p>On PLAY, select part A–D and choose Single, Split or Layer. Use SCENES to store the setup in one of eight slots. Save the MPC project to keep your scenes and edited patches.</p><p>The engine runs at 44.1 kHz. The ZIP includes ARM32 and ARM64 builds. Other models still need hardware testing.</p></div>
+<div><h2>Install or update</h2>
+<ol>
+<li>In <strong>Preferences → Enhancements (Beta)</strong>, turn on <strong>Enable Enhancements</strong> and <strong>External Plugin Support</strong>.</li>
+<li>Save your project and move the old version outside <code>VST2 Plugins</code>.</li>
+<li>Extract the ZIP and copy the entire <code>Padrini - VST - SMKSYNTH</code> folder to <code>VST2 Plugins</code> at the root of your drive.</li>
+<li>Restart your MPC, open a Plugin track and select SMKSYNTH. Look for the glowing S on <strong>Main → Track Edit</strong>.</li>
+</ol></div>
+<div><h2>Playing the parts</h2>
+<p>In <strong>Single</strong>, tap any coloured card to play that part across the keyboard.</p>
+<p>In <strong>Split</strong> or <strong>Layer</strong>, tap a part and turn the data wheel right to enable it or left to mute it. You can also tap <strong>OFF</strong> or <strong>ON</strong>. Muted cards are grey.</p>
+<p>Use <strong>Scenes</strong> to store the combination and save the MPC project to keep your edits.</p></div>
 </section>
-<p><a href="https://github.com/4t59m4f784-creator/SMKSYNTH-MPC/issues">Report a bug or compatibility result</a></p>
+<h2>What changed in Beta 2</h2>
+<p>Polyphony increased from 16 to 24 shared voices, with up to ten Supersaw voices. The reverb and effects mix now have more headroom. You can switch parts on and off from PLAY without opening the Mixer.</p>
+<p>The engine runs at 44.1 kHz. The package includes ARM32 and ARM64. Other MPC models still need hardware validation.</p>
+<p class="more"><a href="https://github.com/4t59m4f784-creator/SMKSYNTH-MPC/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/4t59m4f784-creator/SMKSYNTH-MPC">GitHub</a> · <a href="https://github.com/4t59m4f784-creator/SMKSYNTH-MPC/issues">Report an issue or compatibility result</a></p>
 </main>
-<footer>Marcus Padrini · OberVave Analog engine by zvenson · GPL-3.0-only</footer>
+<footer>Marcus Padrini · Analog based on OberVave by zvenson · GPL-3.0-only</footer>
 </body></html>
