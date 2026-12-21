@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SMKSYNTH Companion 1.0</title><link rel="stylesheet" href="./style.css?v=1.0"></head>
+<body><header><div class="brand"><div><div class="brand-logo"><img src="./assets/smksynth-splash.png" alt="SMKSYNTH"></div><small>COMPANION · 1.0</small></div></div><select id="language" aria-label="Language / Idioma"><option value="en">English</option><option value="pt-BR">Português (BR)</option></select></header>
+<main><div class="toolbar"><div><small>YOUR INSTRUMENT, EXPANDED</small><h1>Studio Companion</h1><p id="source">Loading factory bank…</p></div><div class="actions"><label class="button primary">Open file<input id="open" type="file" accept=".smksynth,.smkproject,.smkpreset,.smkbank,.json" hidden></label><button id="usb">Read SMK via USB</button><button id="factory">Factory demos</button></div></div>
+<nav aria-label="Workspace"><button data-tab="patterns" class="active">01 / PATTERNS</button><button data-tab="presets">02 / PRESETS</button><button data-tab="library">03 / LIBRARY</button><button data-tab="simulator">04 / SIMULATOR</button></nav>
+<section id="patterns">
+<div class="bank-switch" role="group" aria-label="Active bank for patterns and presets">
+ <button id="patternsSynth" aria-pressed="false" class="bank-synth"><b>My Synth</b><span>Read SMK via USB</span></button>
+ <button id="patternsProject" aria-pressed="true"><b>Project</b><span>Factory demos</span></button>
+</div><div class="sectionhead"><div><small id="patternBankLabel">PROJECT</small><h2 id="projectTitle">Factory demos</h2><p id="counts"></p></div><div class="actions"><button id="saveProject">Save to library</button><button id="expProject">Export pattern bank</button><button class="primary" id="sendBank">Save pattern bank to SMK</button><button id="safetyBackup">Create safety backup</button></div></div><div id="pads" class="pads"></div><div class="panel"><div class="sectionhead"><div><small>SELECTED PATTERN</small><h2 id="selectedPattern">01</h2><button id="tagPattern" class="tag-edit"></button><p id="tempoInfo"></p><p id="transportInfo" class="transport-info">Stopped</p></div><div class="actions"><select id="tempoMode" aria-label="Tempo preference"><option value="master">Saved master BPM</option><option value="pattern" selected>Pattern BPM if saved</option><option value="manual">Manual BPM</option></select><label class="bpm-label" for="bpm">BPM <input id="bpm" type="number" min="40" max="240" step="1" value="120" inputmode="numeric"></label><button id="play" class="primary">▶ Play</button><button class="stop">■ Stop</button><button id="sendPattern" disabled>Send to Synth</button></div></div><div class="monitor-bar"><span>MONITOR · Mute / Solo is temporary and resets at each pattern change.</span><button id="clearMonitor">Clear M/S</button></div><div id="parts" class="parts"></div><p class="transfer-hint"><strong>Mandatory backup for full bank transfers.</strong> Send to Synth loads one pattern temporarily. Save pattern bank to SMK updates all 16 positions. Empty pads erase stored patterns. Tags stay in Companion.</p><div class="scope-label"><span>OSCILLOSCOPE · AUTO SCALE</span><span class="scope-meter">—</span></div><canvas class="scope" width="800" height="160" aria-label="Real waveform"></canvas></div></section>
+<section id="presets" hidden>
+<div class="bank-switch" role="group" aria-label="Active bank for patterns and presets">
+ <button id="presetsSynth" aria-pressed="false" class="bank-synth"><b>My Synth</b><span>Read SMK via USB</span></button>
+ <button id="presetsProject" aria-pressed="true"><b>Project</b><span>Factory demos</span></button>
+</div><div class="sectionhead"><div><small>PATCH LIBRARIAN</small><h2>Explore sounds</h2><p>All slots, User and Pattern sounds follow the selected bank.</p></div><div class="actions"><button id="expPreset">Export preset</button><button id="expCollection">Export selected</button><button id="createCollection" class="primary">Create collection</button><button id="addCollection" hidden>Add to open collection</button><button id="removeCollection" hidden>Remove selected</button></div></div><div class="presetgrid"><div class="panel preset-browser"><div id="presetViews" class="preset-views"><button data-view="instrument">All slots</button><button data-view="factory">Factory</button><button data-view="user">User</button><button data-view="patterns">Pattern sounds</button><button data-view="collection">Collection</button><button data-view="saved">Saved presets</button></div><div id="collectionTools" hidden><div class="collection-fields"><label>Name<input id="collectionName" maxlength="120"></label><label>Author<input id="collectionAuthor" maxlength="120"></label><label>Description<input id="collectionDesc" maxlength="500"></label></div><div class="actions"><button id="saveCollection" class="primary">Save collection</button><button id="exportCurrentCollection">Export collection</button></div></div><div class="filters"><input id="search" placeholder="Search sounds, notes or source" aria-label="Search"><select id="engineFilter"><option value="">All engines</option><option>ANALOG</option><option>DRUM-X</option></select><select id="categoryFilter"><option value="">All categories</option></select></div><div class="selectionbar"><span id="presetCount"></span><label><input id="selectVisible" type="checkbox"> Select visible</label><select id="batchCategory" aria-label="Category for selected"><option value="">Batch category…</option></select><button id="applyBatch">Apply</button></div><div id="presetList"></div></div><div class="panel preview"><small>ISOLATED AUDITION</small><h2 id="presetTitle">Select a preset</h2><p id="presetMeta"></p><button id="editDetails" class="edit-details">Edit Synth Name &amp; Notes</button><p id="presetNotes" hidden></p><label>Library category <select id="category"></select></label><div class="actions"><label>Preview style <select id="previewStyle"><option value="category">Follow category</option></select></label><button id="audition" class="primary">▶ Audition phrase</button><button class="stop">■ Stop</button><button class="fxToggle" aria-pressed="false" title="Preview only · bypass chorus, delay and reverb">FX Bypass · Off</button><button id="savePreset">Save to library</button><button id="editPreset" class="primary">Edit in simulator</button></div><div class="scope-label"><span>OSCILLOSCOPE · AUTO SCALE</span><span class="scope-meter">—</span></div><canvas class="scope" width="600" height="150" aria-label="Real waveform"></canvas><div id="keys" aria-label="Preview keyboard"></div><div class="transfer-box"><small>SMK-37 PRO · C1–C4</small><div class="actions"><button id="sendPreset" class="primary">Send to Synth</button><button id="comparePreset">A/B &amp; Save to Synth</button></div><p>Send to Synth is temporary. Use A/B &amp; Save to Synth for permanent storage.</p></div><small id="slotLabel">PROJECT · 99 SLOTS</small><div id="slots"></div></div></div></section>
+<section id="library" hidden><div class="sectionhead"><div><small>SMKSYNTH / LIBRARY</small><h2>Library</h2></div><input id="librarySearch" type="search" placeholder="Search names, tags or notes" aria-label="Search library"></div><div id="included"><h3>Included with SMKSYNTH · Marcus Padrini</h3>
+<div id="includedCards" aria-live="polite"></div>
+<p>Open a working copy in the Companion. The originals stay here. Nothing is sent to your keyboard.</p></div>
+<h3>Saved in this browser</h3><p>Export your files before clearing website data. Recovery keeps replaced user presets. Safety backups contain the saved bank. Open previews a copy. Restore replaces the entire saved bank on a compatible C2–C4 keyboard.</p>
+<div id="libraryList" class="library-grid"></div></section>
+<section id="simulator" hidden><div class="panel"><small>INTEGRATED EDITOR · VIRTUAL MEMORY ONLY</small><h2 id="simTitle">Current session</h2><p id="editorSummary">Open the patterns and presets loaded in the Companion. Imported presets are placed in unused virtual slots; the physical keyboard is unchanged.</p><p class="sim-options">Initial settings: <strong>Zoom</strong> theme · <strong>Pattern BPM</strong> priority (master when not saved). Change either using GLOBE in the simulator.</p><div class="actions"><button id="openSim" class="primary">Open current session</button><button id="expSim">Export simulator session</button><button id="closeSim" hidden>Close editor</button></div><button id="viewCapture" hidden>View saved preset</button><p role="status" id="editorStatus">Save your edits using the simulator controls, then apply the saved session to the Companion. The original backup is not changed.</p></div><div id="editorHost"></div></section>
+<dialog id="detailsDialog" class="sheet" aria-labelledby="detailsTitle">
+ <form id="detailsForm">
+  <small id="detailsKind"></small><h2 id="detailsTitle"></h2>
+  <label><span id="detailsLabel"></span><input id="detailsName" autocomplete="off" spellcheck="false"></label>
+  <label id="notesField">Notes<textarea id="detailsNotes" rows="4" maxlength="400" placeholder="Keywords, playing tips, inspiration…"></textarea></label>
+  <p id="detailsHelp"></p><p id="detailsError" role="alert"></p>
+  <div class="actions"><button type="submit" class="primary" id="detailsApply">Save</button><button type="button" id="detailsCancel">Cancel</button></div>
+ </form>
+</dialog>
+
+<dialog id="compareDialog" aria-labelledby="compareTitle">
+ <div class="sectionhead"><div><small>PRESET · A/B</small><h2 id="compareTitle">Compare &amp; choose a slot</h2></div><button id="closeCompare">Close</button></div>
+ <div class="bankline"><div><small>DESTINATION BANK</small><p id="bankLabel"></p></div><button id="readSlots">Read SMK via USB</button></div>
+ <div class="ab"><button id="hearA"><small>A · NEW SOUND</small><strong></strong><span>▶ Audition</span></button><button id="hearB"><small>B · CURRENT SLOT</small><strong></strong><span>▶ Audition</span></button></div>
+ <div class="bankline"><span id="phraseLabel"></span><button class="fxToggle" aria-pressed="false" title="Preview only · bypass chorus, delay and reverb">FX Bypass · Off</button><button id="stopCompare">■ Stop</button></div>
+ <div class="bankline"><div id="legend"></div><button id="freeSlot">Select first free</button></div>
+ <div id="destinations" aria-label="99 destination slots"></div>
+ <p id="risk" role="status"></p>
+ <div class="actions"><button id="sendSource" class="primary">Send A · Temporary</button><button id="saveB">Save B to Library</button><button class="primary" id="writeOne" disabled>Save A to Synth…</button></div>
+ <p id="compareStatus" role="status"></p>
+ <p id="writeHelp"></p>
+</dialog>
+<dialog id="bankDialog" class="sheet" aria-labelledby="bankHeading">
+<small>SMK-37 PRO · C3 / C4 · PATTERN BANK</small>
+<h2 id="bankHeading">Save pattern bank</h2>
+<strong id="bankSource"></strong>
+<p id="bankNotice"></p>
+<div id="bankGrid"></div>
+<p id="bankInfo" role="status" aria-live="polite"></p>
+<progress id="bankMeter" max="1" hidden></progress>
+<button id="bankExport" hidden>Export safety backup</button>
+<label id="bankVerify" hidden>Type PATTERNS to confirm all 16 positions<input id="bankPhrase" autocomplete="off" spellcheck="false"></label>
+<div class="actions"><button class="primary" id="bankProceed">Check keyboard</button><button id="bankExit">Cancel</button></div>
+<details class="comm-log" id="bankLog" hidden><summary>Log</summary><pre id="bankStats"></pre></details>
+</dialog>
+<dialog id="oneDialog" class="sheet" aria-labelledby="oneTitle">
+ <small>SMK-37 PRO · C3 / C4 · PERMANENT SAVE</small>
+ <h2 id="oneTitle">Save one preset</h2>
+ <strong id="oneName"></strong>
+ <p id="oneRisk"></p>
+ <p id="oneInfo" role="status"></p>
+ <progress id="oneProgress" max="1" hidden></progress>
+ <div class="actions"><button id="oneCancel">Cancel</button><button class="primary" id="oneConfirm">Save</button></div>
+<details class="comm-log" id="oneLog" hidden><summary>Log</summary><pre id="oneStats"></pre></details>
+</dialog>
+<dialog id="patternDialog" aria-labelledby="ptTitle">
+ <small>SMK-37 PRO · C2–C4 · TEMPORARY PATTERN</small>
+ <h2 id="ptTitle"></h2>
+ <div class="bankline"><strong>Destination pad</strong><button id="ptRefresh">Read pads</button></div>
+ <div id="ptPads" aria-label="Pattern slots"></div>
+ <div class="ptKey" id="ptKey" role="status"></div>
+ <p id="ptWarning">Replaces the current unsaved edits. Stored patterns stay intact until you save on the keyboard. Switching patterns or restarting discards the temporary sound and sequence.</p>
+ <progress id="ptProgress" hidden max="1" aria-label="Pattern transfer"></progress>
+ <p id="ptStatus" role="status"></p>
+ <div class="actions"><button class="primary" id="ptSend" disabled>Send to Synth</button><button id="ptClose">Close</button></div>
+<details class="comm-log" id="ptLog" hidden><summary>Log</summary><pre id="ptStats"></pre></details>
+</dialog>
+<dialog id="sendDialog" aria-labelledby="sendName">
+ <small>SMK-37 PRO · C1–C4 · COMPANION</small>
+ <h2 id="sendName"></h2>
+ <label>Destination <select id="sendPart"><option>Part A</option><option>Part B</option><option>Part C</option><option>Part D</option></select></label>
+ <p>Temporary sound only. Saved slots, global FX and the selected part stay unchanged.</p>
+ <progress id="sendProgress" hidden max="1"></progress>
+ <p id="sendNote" role="status"></p>
+ <div class="actions"><button id="sendNow" class="primary">Send to Synth</button><button id="sendClose">Close</button></div>
+<details class="comm-log" id="sendLog" hidden><summary>Log</summary><pre id="sendStats"></pre></details>
+</dialog>
+<dialog id="recovery" class="sheet" aria-labelledby="restoreTitle">
+ <div class="brand-logo"><img src="./assets/smksynth-splash.png" alt="SMKSYNTH"></div>
+ <small>SMK-37 PRO · C2–C4 · FULL RECOVERY</small>
+ <h2 id="restoreTitle">Restore safety backup</h2>
+ <strong id="restoreName"></strong>
+ <p id="restoreDetails"></p>
+ <p id="restoreWarning">This replaces all saved patterns, user presets, favorites and global settings. Unsaved keyboard edits will be lost.</p>
+ <p id="restoreStatus" role="status"></p>
+ <progress id="restoreMeter" max="1" hidden></progress>
+ <div id="restoreConsent" hidden>
+  <label>Type RESTAURAR to replace the entire saved bank
+   <input id="restorePhrase" autocomplete="off" spellcheck="false" autocapitalize="characters">
+  </label>
+ </div>
+ <div class="actions"><button id="restoreCancel">Cancel</button><button class="primary" id="restoreCheck">Check keyboard</button>
+ <button id="restoreWrite" class="restore-risk" disabled hidden>Restore entire bank</button></div>
+<details class="comm-log" id="restoreLog" hidden><summary>Log</summary><pre id="restoreStats"></pre></details>
+</dialog>
+<dialog id="usbDialog" aria-labelledby="usbHeading">
+ <div class="brand-logo"><img src="./assets/smksynth-splash.png" alt="SMKSYNTH"></div><small>USB MIDI · Marcus Padrini</small>
+ <h2 id="usbHeading"></h2>
+ <div class="bankline"><span id="usbPhase" role="status"></span><strong id="usbPercent"></strong></div>
+ <progress id="usbMeter" max="1" aria-label="USB progress"></progress>
+ <p id="usbInfo"></p>
+ <button id="usbExit">Cancel read</button>
+<details class="comm-log" id="usbLog" hidden><summary>Log</summary><pre id="usbStats"></pre></details>
+</dialog>
+<footer><span id="status" role="status">Initializing…</span><span>Verify the destination before saving</span></footer>
+</main><script type="module" src="./app.js?v=1.0"></script></body></html>

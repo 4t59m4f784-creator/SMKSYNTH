@@ -1,0 +1,128 @@
+{
+  "format": "smksynth-companion-experimental",
+  "version": 1,
+  "kind": "collection",
+  "payload": {
+    "name": "Padrini SMK 1",
+    "author": "Marcus Padrini",
+    "description": "Some of my favorite custom presets I've created for the SMKSYNTH",
+    "presets": [
+      {
+        "data": "AUBkAAFAZBgAAEBEcVBAEAQAAABKRkBeLE5kUABaAAEAAAAAAgIDBB4kHjwCZAAAAwFAAB4oLgNSO1BwRRBQTEVBRCBTUCAgICAgICAgICA=",
+        "name": "LEAD SP",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AUB3AAJifykBFkBGYUs6EAR/AABkZDxeACp/IgAyAAFzAAAAAQIDAh4AHjwCZAADAwFgAB4oLgNSO1BwRRBQREFSSyBEUyAgICAgICAgICA=",
+        "name": "DARK DS",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AUB3AAJifykBFkBGbUs6EAR/AABkZDxeACp/IgAyAAFzAAAAAQIDAh4AHjwCZAADAwFgAB4oLgNSO1BwRRBQRFMxMCBMRUFEICAgICAgICA=",
+        "name": "DS10 LEAD",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AUBcAAFAcCQAAEBQODhrNgQAAABWXG5iFE5/YgBcAAEOAAAAAgIDBB4kHjwCZAAAAwFAAB4oLgNGO1BmNQZGQVRLTEVBRCAgICAgICAgICA=",
+        "name": "ATKLEAD",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AUBaAAFAcgwAAEBEIABzFAQACCIAZ0RwAEZ5bQBEKAEOAA8AAgIABB4AVlACZAAAAwFAAB4oLgNUGzhmNQZGU1dFRVAgUEFEINIgICAgICA=",
+        "name": "SWEEP PAD",
+        "engine": "ANALOG",
+        "category": "Poly"
+      },
+      {
+        "data": "BCZ/AAEmSAwAAEBGdRRaQAQqKDwURigyCkZkMABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQAU0lNUExFQlJTUyBTUwF/f6U=",
+        "name": "SIMPLEBRSS",
+        "engine": "ANALOG",
+        "category": "Brass"
+      },
+      {
+        "data": "AUBkAAFAZBgAAEBEcVBAEAQAAABKRkBeLE5kUABaAAEAAAAAAgIDBB4kHjwCZAAAAwFAAB4oLgNSO1BwRRBQT1BFTiBMRUFEICAgICAgICA=",
+        "name": "OPEN LEAD",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AhBkAAI7ShgAAEBATFBAEAQAAABKRkBeLE5kUABaAAEAAAAAAgIDBB4iODwCZAAAAwFAAA5WWAJIL15gIwpUVU5FWFBFQ1RFRNMgICAgICA=",
+        "name": "UNEXPECTED",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AUBoAAFAWQwAAEBRImF3QAQAKDxGcyRWAEZuRQBaIAEQAAAAAgIABB4ATkYAWwAAAwFAAB4oLgNUGzhmNQZGUkVTT0JSQVNTINJTVcDAZAk=",
+        "name": "RESOBRASS",
+        "engine": "ANALOG",
+        "category": "Brass"
+      },
+      {
+        "data": "AUBuAAFAZBgAAEBJJDJ5QAQAKDxBXVdGAEZ/QQBGAAEAAAAAAgIABB4APBICZAAAAwFAAB4odgNUGzhmNQZGSU5GTFVFTkNFU9FTVcBAJcg=",
+        "name": "INFLUENCES",
+        "engine": "ANALOG",
+        "category": "Brass"
+      },
+      {
+        "data": "AUBuAAFAZAwAAEBKNihbQAQAKDw8eWBkWnM6aQA8GAEQAA8AAgIABB4APG4CZAAAAwFAAB4oLgNUGzhmNQZGQkxBREUgSU5TUCAgICAgICA=",
+        "name": "BLADE INSP",
+        "engine": "ANALOG",
+        "category": "Poly"
+      },
+      {
+        "data": "AUBuAAFAZBgAAEBEcBRAQAQAAABKRiheQE5kPABaAAEAAAAAAgIDBB4eHjwCZAAAAwFAAB4oLgNUGzhmNQZGT0RZU1NFWSAgICAgICAgICA=",
+        "name": "ODYSSEY",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "BCZ/AAEmRAwAAEBGdRRaQAQqKDwURihWCkZkNwBGAAEAAAAAAgIABB4AHjwCZAAAAwFAAB4oLgNUGzhmNQZGU1NBVyBMRUFEICBTUwF/f6U=",
+        "name": "SSAW LEAD",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "BB5/AAEmKAwAAEBGaQBBIgQqAABpdDxaWFxlWwBgAAEAAAAAAgIABB4AMjICegAAAwFAAB4oLgNUGzhmNQZGU1VQRVJTQVcgUyBTUwF/f6U=",
+        "name": "SUPERSAW S",
+        "engine": "ANALOG",
+        "category": "Pad"
+      },
+      {
+        "data": "AUB3AAJifykBFkBGa306EARUAABkZDxeACp/IgA6AAFzXhIAAQIDAh4AHjwCZAAAAwFAAB4oLgNUGzhmNQZGU1lOQyBMRUFEICAgICAgICA=",
+        "name": "SYNC LEAD",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AkBuAAFAZAwAAEBEaRQ+QAQAAABKRiheQE5kPABaAAEAAAAAAgIDBB4eHjwCZAAAAwFAAB4oLgNUGzhmNQZGU1FVQVJFIExEINMgICAgICA=",
+        "name": "SQUARE LD",
+        "engine": "ANALOG",
+        "notes": "A simple square lead",
+        "category": "Lead"
+      },
+      {
+        "data": "AUBaAAFAcgwAAEBEIABzFAQACCIAZ0RwAEZ5UQBEKAEOAA8AAgIABB4AVlACZAAAAwFAAB4oLgNUGzhmNQZGU1dFRVAgUEFEINIgICAgICA=",
+        "name": "SWEEP PAD",
+        "engine": "ANALOG",
+        "category": "Poly"
+      },
+      {
+        "data": "AkBuAAJAUCQAAEBGSXRAQAAAKDwURig8AkZ/FABQAAEFAAAAAgIABB4AHjwCZAAEAwJAAB4oLgNUGzhmNQZGUFVMU0UgT1JFRCAgICAgICA=",
+        "name": "PULSE ORED",
+        "engine": "ANALOG",
+        "category": "Sequence"
+      },
+      {
+        "data": "AUBaAAFAcgwAAEBEIABzFAQACCIAZ0RwAEZ5bQBEKAEOAA8AAgIABB4AVlACZAAAAwFAAB4oLgNUGzhmNQZGU1dFRVAgUEFEINIgICAgICA=",
+        "name": "SWEEP PAD",
+        "engine": "ANALOG",
+        "category": "Poly"
+      }
+    ]
+  },
+  "sha256": "e9a93f8017b0f65fc858cf6e1dbbe64cc7e0ee1e20999f94f82937a7418d643e"
+}
