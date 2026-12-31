@@ -2,7 +2,11 @@ name: Publish SMKSYNTH
 on:
   push:
     branches: [main]
-    paths-ignore: ['web/mpc/**']
+    paths-ignore:
+      - 'web/mpc/**'
+      - fmhub.json
+      - 'docs/fmhub/**'
+      - '.github/workflows/publish.yml'
   workflow_dispatch:
 concurrency:
   group: smksynth-publication
