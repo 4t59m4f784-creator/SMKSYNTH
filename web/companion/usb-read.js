@@ -1,9 +1,9 @@
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
-import {recoverRead} from './read-session.js?v=1.5.0';
+import {recoverRead} from './read-session.js?v=1.5.1';
 import {SIZE,crc32} from '../backup/bank.js';
-import {expand} from '../backup/client.js?v=1.5.0';
-import {fromBank} from './codec.js?v=1.5.0';
+import {expand} from '../backup/client.js?v=1.5.1';
+import {fromBank} from './codec.js?v=1.5.1';
 const sector=4096;
 // Only for display and audition. Backups always use BankClient.export independently.
 const known=new Map();

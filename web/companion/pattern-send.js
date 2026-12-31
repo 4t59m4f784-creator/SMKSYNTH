@@ -1,11 +1,11 @@
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
-import {BankClient} from '../backup/client.js?v=1.5.0';
+import {BankClient} from '../backup/client.js?v=1.5.1';
 import {crc32} from '../backup/bank.js';
-import {PREFIX,bytes,patternInfo} from './codec.js?v=1.5.0';
-export const c2Identity=id=>(id?.model==='SMK-37 Elite'&&id.text==='SMK-37 Elite_19696')||id?.model==='SMK-37 Pro'&&['SMK-37 Pro_19792','SMK-37 Pro_19793','SMK-37 Pro_19794','SMK-37 Pro_19795','SMK-37 Pro_19796','SMK-37 Pro_19845','SMK-37 Pro_19696'].includes(id.text);
+import {PREFIX,bytes,patternInfo} from './codec.js?v=1.5.1';
+export const c2Identity=id=>(id?.model==='SMK-37 Elite'&&['SMK-37 Elite_19696','SMK-37 Elite_19697'].includes(id.text))||id?.model==='SMK-37 Pro'&&['SMK-37 Pro_19792','SMK-37 Pro_19793','SMK-37 Pro_19794','SMK-37 Pro_19795','SMK-37 Pro_19796','SMK-37 Pro_19845','SMK-37 Pro_19696','SMK-37 Pro_19697'].includes(id.text);
 function connect(d,track){
- if(!c2Identity(d?.id))throw Error(ui('Pattern transfer requires SMK-37 Pro/Elite 1.5.0.'));
+ if(!c2Identity(d?.id))throw Error(ui('Pattern transfer requires SMK-37 Pro/Elite 1.5.0 / 1.5.1.'));
  let applied=false;
  const client=new BankClient({
   send(w){

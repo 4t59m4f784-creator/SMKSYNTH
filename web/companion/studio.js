@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import {language} from './language.js?v=1.5.0';
-import {patternInfo} from './codec.js?v=1.5.0';
+import {language} from './language.js?v=1.5.1';
+import {patternInfo} from './codec.js?v=1.5.1';
 import {clone,record,moveNote,header,step,length,resize,notes,hits,setNote,drumNames,readPage,paste,auto} from './sequence.js?v=a2';
 const tr=(en,pt)=>language==='pt-BR'?pt:en;
 const colors=['#81bcff','#c4a1ff','#70e0bd','#ff9a86'];

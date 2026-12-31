@@ -1,6 +1,6 @@
-# SMKSYNTH 1.5.0 - Instalação e recuperação
+# SMKSYNTH 1.5.1 - Instalação e recuperação
 
-**SMKSYNTH Companion 1.5.0 é para SMK-37 Pro e Elite.** Veja as [notas da versão](RELEASE-1.5.0.md).
+**SMKSYNTH Companion 1.5.1 é para SMK-37 Pro e Elite.** Veja as [notas da versão](RELEASE-1.5.1.md).
 
 O mesmo [instalador](https://4t59m4f784-creator.github.io/SMKSYNTH/install/?lang=pt) atende SMK-37 Pro e SMK-37 Elite. Ele identifica o modelo e escolhe automaticamente um pacote específico. Use Chrome/Edge no computador em HTTPS, cabo USB de dados e alimentação estável; feche outros aplicativos MIDI.
 
@@ -15,7 +15,7 @@ O mesmo [instalador](https://4t59m4f784-creator.github.io/SMKSYNTH/install/?lang
 1. Conecte e consulte. O teclado só é acessado após clicar em Conectar.
 2. Partindo da V016 oficial do modelo conectado, a página oferece a instalação inicial. Ela inicializa/substitui o banco com cinco patterns e oito favoritos.
 3. Em versões SMKSYNTH compatíveis, a página oferece Atualizar, preservando programas, favoritos, patterns e configurações salvas. Salve as edições e exporte um [backup](https://4t59m4f784-creator.github.io/SMKSYNTH/backup/?lang=pt) antes.
-4. Confira o modelo e a operação, confirme e mantenha a conexão até a identidade de destino `SMK-37 Pro_19696` ou `SMK-37 Elite_19696` ser confirmada.
+4. Confira o modelo e a operação, confirme e mantenha a conexão até a identidade de destino `SMK-37 Pro_19697` ou `SMK-37 Elite_19697` ser confirmada.
 5. Conecte o pedal de sustain antes de reiniciar e mantenha-o solto na inicialização.
 
 ## Transferências interrompidas
@@ -34,9 +34,11 @@ Exporte o banco antes de voltar ao firmware M-VAVE. Use M-UPGRADE do fabricante 
 
 ## Depois de instalar
 
-Veja no [manual](MANUAL.md) o roteamento USB/TRS, sustain físico e Panic por GLOBE + PLAY. A 1.5.0 inclui ENDLESS e MIDI MODE. Atualizar preserva o banco salvo e os registros separados de tema/mapas compatíveis. Para desfazer edições feitas em outra linha, restaure o backup anterior.
+Veja no [manual](MANUAL.md) o roteamento USB/TRS, sustain físico e Panic por GLOBE + PLAY. A 1.5.1 inclui ENDLESS e MIDI MODE. Atualizar preserva o banco salvo e os registros separados de tema/mapas compatíveis. Para desfazer edições feitas em outra linha, restaure o backup anterior.
 
 
 Para retomar uma transferência da 1.4.3 use o [instalador original](https://4t59m4f784-creator.github.io/SMKSYNTH/install/legacy-1-4-3/).
 
 Abra o [Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/) no modo Synth com USB em DEVICE.
+
+Para retomar uma atualização interrompida da 1.5.0, use o [instalador da 1.5.0](https://4t59m4f784-creator.github.io/SMKSYNTH/install/legacy-1-5-0/).

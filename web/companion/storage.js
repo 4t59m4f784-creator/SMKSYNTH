@@ -1,4 +1,4 @@
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
 import {documentKey,selectSaveTarget} from './library-model.js?v=p13';
 function open(){return new Promise((resolve,reject)=>{const r=indexedDB.open('smksynth-companion-prototype',2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('documents'))r.result.createObjectStore('documents',{keyPath:'id'});if(!r.result.objectStoreNames.contains('categories'))r.result.createObjectStore('categories',{keyPath:'data'});};r.onerror=()=>reject(r.error);r.onsuccess=()=>resolve(r.result);});}

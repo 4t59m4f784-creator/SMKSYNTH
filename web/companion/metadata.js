@@ -1,4 +1,4 @@
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
 import {bytes,b64,presetPayload,makeFile} from './codec.js?v=p12';
 import {collectionSounds,collectionMeta} from './library-model.js?v=p12';

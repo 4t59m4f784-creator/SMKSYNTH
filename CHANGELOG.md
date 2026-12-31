@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 · SMKSYNTH Companion
+
+- Fixed switching from USB Device to USB MIDI Host beta after unplugging the computer. Confirm with the right arrow to switch without restarting. The left arrow or an eight-second timeout keeps Device mode.
+
 ## 1.5.0 · SMKSYNTH Companion
 
 - New [Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/) for projects, presets, four-part patterns, A/B browsing, safety backups and recovery.

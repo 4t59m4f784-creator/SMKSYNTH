@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import {translations} from './translations.js?v=1.5.0';
+import {translations} from './translations.js?v=1.5.1';
 const key='smksynth.companion.language';
 export function chooseLanguage(query,saved,browser){
  for(const value of [query,saved,browser]){

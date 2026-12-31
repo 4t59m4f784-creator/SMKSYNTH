@@ -1,10 +1,10 @@
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
-import {ReadSession,recoverRead} from './read-session.js?v=1.5.0';
-import {BankClient,expand} from '../backup/client.js?v=1.5.0';
+import {ReadSession,recoverRead} from './read-session.js?v=1.5.1';
+import {BankClient,expand} from '../backup/client.js?v=1.5.1';
 import {crc32,SIZE} from '../backup/bank.js';
-import {bytes,fromBank,instrumentCatalog,makeFile,presetPayload} from './codec.js?v=1.5.0';
-export const isC3=id=>(id?.model==='SMK-37 Elite'&&id.text==='SMK-37 Elite_19696')||id?.model==='SMK-37 Pro'&&['SMK-37 Pro_19793','SMK-37 Pro_19794','SMK-37 Pro_19795','SMK-37 Pro_19796','SMK-37 Pro_19845','SMK-37 Pro_19696'].includes(id.text);
+import {bytes,fromBank,instrumentCatalog,makeFile,presetPayload} from './codec.js?v=1.5.1';
+export const isC3=id=>(id?.model==='SMK-37 Elite'&&['SMK-37 Elite_19696','SMK-37 Elite_19697'].includes(id.text))||id?.model==='SMK-37 Pro'&&['SMK-37 Pro_19793','SMK-37 Pro_19794','SMK-37 Pro_19795','SMK-37 Pro_19796','SMK-37 Pro_19845','SMK-37 Pro_19696','SMK-37 Pro_19697'].includes(id.text);
 export function expectedBank(bank,slot,raw){
  if(!Number.isInteger(slot)||slot<0||slot>=99||raw.length!==80)throw Error(ui('Invalid preset or slot.'));
  const out=bank.slice(),offset=0x42000+4096*Math.floor(slot/50),j=slot%50;
@@ -57,7 +57,7 @@ async function readPresets(reader,cancel,progress,verifyOffset){
  return scratch;
 }
 export async function saveOne({device,track=()=>{},source,target,factory,save,load,progress,cancel,writing}){
- if(!isC3(device?.id))throw Error(ui('Single-slot save requires SMK-37 Pro/Elite 1.5.0.'));
+ if(!isC3(device?.id))throw Error(ui('Single-slot save requires SMK-37 Pro/Elite 1.5.0 / 1.5.1.'));
  const raw=bytes(source.data),slot=target.slot;
  if(!Number.isInteger(slot)||slot<0||slot>98||raw.length!==80||source.engine==='VOICE (legacy)')throw Error(ui('Unsupported preset or destination.'));
  if(source.data===target.data)throw Error(ui('The sounds are identical.'));

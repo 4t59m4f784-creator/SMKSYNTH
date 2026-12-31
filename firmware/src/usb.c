@@ -132,7 +132,13 @@ static struct {
     uint16_t e0_left;
     uint32_t resets, setups, rx_pkts, tx_pkts, sof_seen, timeouts, no_sof;
     uint32_t suspends, max_gap, retries, frame_stalls;   /* diagnostics: suspend events, longest run of polls without SOF */
+#ifdef SMK_HOST
+    volatile uint8_t pc_seen, host_ok;  /* DEVICE activity revokes local consent */
+    uint16_t frame;
+    volatile uint16_t frame_same;  /* unchanged SOF samples, every 10 ms */
+#else
     uint16_t frame, frame_same;  /* last SOF frame number and how long it has not moved (x 10 ms) */
+#endif
     uint8_t detached;            /* usb_detach() was called: no retry */
     volatile uint8_t suspended;  /* bus idle > 3 ms (unplugged or host asleep): the UI hides "USB" */
     uint8_t last_setup[8];
@@ -1280,7 +1286,11 @@ static void usb_poll(void)                              /* TIMER5 ISR, 2 kHz */
     } else if (++usb.no_sof > usb.max_gap) {
         usb.max_gap = usb.no_sof;
     }
-    if (usb.config) {                                   /* the frame number only advances with a real host */
+#ifdef SMK_HOST
+    if (usb.config || usb.pc_seen) {                   /* also cover enumeration / reset before SET_CONFIGURATION */
+#else
+    if (usb.config) {
+#endif
         static uint32_t tick;
         if (++tick >= 20u) {                            /* every 20 polls = 10 ms */
             uint16_t f;
@@ -1290,9 +1300,20 @@ static void usb_poll(void)                              /* TIMER5 ISR, 2 kHz */
                 usb.frame = f;
                 usb.frame_same = 0;
                 usb.suspended = 0;
+#ifdef SMK_HOST
+                usb.pc_seen = 1;
+                usb.host_ok = 0;
+            } else {
+                if (usb.frame_same < 65535u) usb.frame_same++;
+                if (usb.frame_same >= 10u && !usb.suspended) {
+                    usb.suspended = 1;
+                    usb.frame_stalls++;
+                }
+#else
             } else if (++usb.frame_same >= 10u && !usb.suspended) {   /* 100 ms frozen: unplugged / host asleep */
                 usb.suspended = 1;
                 usb.frame_stalls++;
+#endif
             }
         }
     }
@@ -1303,6 +1324,13 @@ static void usb_poll(void)                              /* TIMER5 ISR, 2 kHz */
 #else
     it = sie_rd(S_INTRTX1);                             /* EP0..7 only: skipping INTR*2 saves */
     ir = sie_rd(S_INTRRX1);                             /* 2 SIE round trips per poll */
+#endif
+#ifdef SMK_HOST
+    if ((iu & 6u) || (it & 1u) || (ir & 2u)) {        /* resume, reset, EP0 or MIDI OUT */
+        usb.pc_seen = 1;
+        usb.host_ok = 0;
+        usb.frame_same = 0;
+    }
 #endif
     if (iu & 0x01u) {                                   /* suspend: the bus went idle */
         usb.suspends++;

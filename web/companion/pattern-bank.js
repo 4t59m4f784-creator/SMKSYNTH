@@ -1,13 +1,13 @@
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
 // SMK16P1. Preserve the owner, global settings, programs and favorite sectors
 // from the physical device. Input projects can supply only SEQ4 and PSN2.
-import {BLOCK,PREFIX,bytes,patternInfo} from './codec.js?v=1.5.0';
+import {BLOCK,PREFIX,bytes,patternInfo} from './codec.js?v=1.5.1';
 import {inventory,crc32,SIZE} from '../backup/bank.js';
-import {BankClient,digest} from '../backup/client.js?v=1.5.0';
-import {ReadSession} from './read-session.js?v=1.5.0';
-import {withVerifiedPatternBackup} from './transfer-safety.js?v=1.5.0';
-import {isC3} from './preset-write.js?v=1.5.0';
+import {BankClient,digest} from '../backup/client.js?v=1.5.1';
+import {ReadSession} from './read-session.js?v=1.5.1';
+import {withVerifiedPatternBackup} from './transfer-safety.js?v=1.5.1';
+import {isC3} from './preset-write.js?v=1.5.1';
 
 const START=4096,END=START+16*BLOCK;
 const view=a=>new DataView(a.buffer,a.byteOffset,a.length);
@@ -85,7 +85,7 @@ class PatternWriter extends BankClient{
 }
 async function reopen(record,load,model){
  const row=await load(record.backupId),p=row?.file?.payload;
- if(row?.file?.kind!=='backup'||p.reason!=='pre-pattern-transfer'||!['19793','19794','19795','19796','19845','19696'].includes(p.firmware)||p.model!==model||(model==='SMK-37 Elite'&&p.firmware!=='19696')||p.sha256!==record.originalSha||p.sha256!==row.file.sha256)
+ if(row?.file?.kind!=='backup'||p.reason!=='pre-pattern-transfer'||!['19793','19794','19795','19796','19845','19696','19697'].includes(p.firmware)||p.model!==model||(model==='SMK-37 Elite'&&!['19696','19697'].includes(p.firmware))||p.sha256!==record.originalSha||p.sha256!==row.file.sha256)
   throw Error(ui('Original safety backup unavailable.'));
  const original=bytes(p.bank);
  if(original.length!==SIZE||await digest(original)!==record.originalSha)throw Error(ui('Invalid safety backup.'));
@@ -94,7 +94,7 @@ async function reopen(record,load,model){
  return {...plan,original,backupName:row.name};
 }
 export async function transferBank({device,track=()=>{},patterns,name,load,save,queue,confirm,writing,cancel=()=>false,progress=()=>{}}){
- if(!isC3(device.id))throw Error(ui('Connect one SMK-37 Pro/Elite 1.5.0.'));
+ if(!isC3(device.id))throw Error(ui('Connect one SMK-37 Pro/Elite 1.5.0 / 1.5.1.'));
  const args=[device.link,device.id.text.split('_')[1],device.id.model],reader=new ReadSession(...args);track(reader);
  const check=()=>{if(cancel()||device.link.lost)throw Error(ui('Check interrupted.'));};
  await reader.check();

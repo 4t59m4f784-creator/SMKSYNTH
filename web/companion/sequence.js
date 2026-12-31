@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SEQ4 edits always start from a byte copy. Unknown fields remain opaque.
-import {bytes,b64} from './codec.js?v=1.5.0';
+import {bytes,b64} from './codec.js?v=1.5.1';
 export const drumNames=['Kick','Snare','Clap','Closed hat','Open hat','Tom','Rim','Bell'];
 const keys=[36,38,39,42,46,45,37,56];
 export const header=t=>4+8*t, step=(t,j)=>36+9*(256*t+j), mask=(t,j)=>13424+256*t+j;

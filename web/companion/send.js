@@ -1,9 +1,9 @@
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
-import {BankClient} from '../backup/client.js?v=1.5.0';
-export const c1Identity=id=>(id?.model==='SMK-37 Elite'&&id.text==='SMK-37 Elite_19696')||id?.model==='SMK-37 Pro'&&['SMK-37 Pro_19791','SMK-37 Pro_19792','SMK-37 Pro_19793','SMK-37 Pro_19794','SMK-37 Pro_19795','SMK-37 Pro_19796','SMK-37 Pro_19845','SMK-37 Pro_19696'].includes(id.text);
+import {BankClient} from '../backup/client.js?v=1.5.1';
+export const c1Identity=id=>(id?.model==='SMK-37 Elite'&&['SMK-37 Elite_19696','SMK-37 Elite_19697'].includes(id.text))||id?.model==='SMK-37 Pro'&&['SMK-37 Pro_19791','SMK-37 Pro_19792','SMK-37 Pro_19793','SMK-37 Pro_19794','SMK-37 Pro_19795','SMK-37 Pro_19796','SMK-37 Pro_19845','SMK-37 Pro_19696','SMK-37 Pro_19697'].includes(id.text);
 export async function sendEditBuffer(device,part,patch,track=()=>{}){
- if(!c1Identity(device?.id))throw Error(ui('Connect an SMK-37 Pro/Elite running 1.5.0.'));
+ if(!c1Identity(device?.id))throw Error(ui('Connect an SMK-37 Pro/Elite running 1.5.0 / 1.5.1.'));
  if(!Number.isInteger(part)||part<0||part>3||!(patch instanceof Uint8Array)||patch.length!==80)throw Error(ui('Invalid part or patch.'));
  const payload=Uint8Array.of(67,49,69,80,part,...patch);
  // Never retry a lost acknowledgement: the musician may already be editing.

@@ -122,6 +122,7 @@ static volatile uint32_t fm1_ms;                /* milliseconds since power-on (
 #if BOARD_SMK37 && defined(OBV_WIRELESS_MIDI) && OBV_DUAL_CORE
 #define SMK_HOST 1
 static void smkh_clock_block(void);
+static int smkh_blocked(void);
 #endif
 #include "usb.c"
 #if BOARD_SMK37
@@ -529,8 +530,10 @@ static void platform_poll(void)
     int32_t a;
     fm1_wdt_feed();
 #ifdef SMK_HOST
-    if(!uh.on&&uh.want&&(usb.config||usb.ota_req||usb.uboot_req||sx_collect||sx_ready||sx_busy))
+    if(!uh.on && uh.want && smkh_blocked()){
+        usb.host_ok=0;
         usb_host_switch(0);
+    }
     if(uh.on||uh.want)usb_host_task(fm1_ms);else
 #endif
     usb_retry(fm1_ms);

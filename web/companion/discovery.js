@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import {Updater} from '../install/protocol.js';
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 
 // Keep the original per-operation allowlist. Only diagnose an unsuccessful search.
 export async function findCompanion(access, accepts) {

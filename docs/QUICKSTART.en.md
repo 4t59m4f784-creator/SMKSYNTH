@@ -1,8 +1,8 @@
-# SMKSYNTH 1.5.0 - Companion - Quick start guide
+# SMKSYNTH 1.5.1 - Companion - Quick start guide
 
-[PDF](pdf/SMKSYNTH-1.5.0-Quick-Start-EN.pdf) · [Português](QUICKSTART.md) · [English](QUICKSTART.en.md)
+[PDF](pdf/SMKSYNTH-1.5.1-Quick-Start-EN.pdf) · [Português](QUICKSTART.md) · [English](QUICKSTART.en.md)
 
-Reference: firmware 1.5.0, SMK-37 Pro_19696 / SMK-37 Elite_19696.
+Reference: firmware 1.5.1, SMK-37 Pro_19697 / SMK-37 Elite_19697.
 
 ## Contents
 
@@ -62,7 +62,11 @@ Host is beta and starts disabled. Power the SMK independently. Disconnect the co
 
 In GLOBE > USB HOST, K1 selects DEVICE or HOST. K2 enables incoming clock and K3 incoming notes. K4 selects output OFF, CLOCK, NOTES or ALL. Avoid MIDI loops. To use Companion, disconnect the peripheral, switch to DEVICE, then reconnect the computer.
 
+After using Companion, unplug the computer cable, wait one second and turn K1 toward HOST. If PC UNPLUGGED? appears, press the right arrow (YES) only after unplugging. The left arrow (NO) or eight seconds without a reply keeps DEVICE active. A sleeping computer can appear disconnected. If you see UNPLUG PC / WAIT, check the cable, wait and turn K1 again.
+
 For demanding arrangements, try PERFORMANCE under THEME / CORES. A profile change requires a restart. Dense Supersaw and DRUM-X arrangements may cause audio interruptions, especially in STABLE.
+
+![PC UNPLUGGED?](images/usb-host-confirm.png)
 
 ![Transpose and USB Host beta](images/usb-host-beta.png)
 
@@ -90,7 +94,7 @@ In the synth, hold GLOBE for Mute (1–4), Solo (9–12) and Tap Tempo (16, T). 
 
 ## Quick start / 1. First steps
 
-SMKSYNTH 1.5.0 Companion - M-VAVE SMK-37 Pro. Use this guide after installation. First installation requires official V016 and replaces the bank. Save and export your work before returning to official firmware.
+SMKSYNTH 1.5.1 Companion - M-VAVE SMK-37 Pro. Use this guide after installation. First installation requires official V016 and replaces the bank. Save and export your work before returning to official firmware.
 
 1. Set K8/master to a suitable level and press PLAY.
 2. K6 selects A-D; K7 changes the part preset.
@@ -166,7 +170,7 @@ Performance values are the default view. A short PATCH opens the logo, overall-o
 
 ## Battery and release identification
 
-Companion identifies edition 1.5.0 on the splash and in GLOBE → THEME / CORES.
+Companion identifies edition 1.5.1 on the splash and in GLOBE → THEME / CORES.
 
 A discreet battery meter appears in Obervave and Zoom headers, the oscilloscope, ENDLESS view and MIDI MODE performance. It uses the existing instrument reading, filtered to avoid fluctuations. It does not change audio or write settings.
 

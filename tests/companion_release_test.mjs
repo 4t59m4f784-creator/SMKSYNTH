@@ -8,14 +8,14 @@ import {isC2} from '../web/companion/restore.js';
 import {readFile,makeFile,projectPayload} from '../web/companion/codec.js';
 
 const models=['SMK-37 Pro','SMK-37 Elite'];
-for(const model of models){
-  const text=model+'_19696';
+for(const model of models)for(const firmware of ['19696','19697']){
+  const text=model+'_'+firmware;
   for(const accepts of [supportedIdentity,c1Identity,c2Identity,isC3,isC2]){
     assert(accepts({model,text}));
     for(const mismatch of ['FM-1',...models.filter(m=>m!==model)]){
       assert(!accepts({model:mismatch,text}));
     }
-    for(const version of ['196960','19695','19697'])assert(!accepts({model,text:model+'_'+version}));
+    for(const version of ['196960','196970','19695','19698'])assert(!accepts({model,text:model+'_'+version}));
   }
 }
 for(const [name,count,patterns] of [
@@ -39,4 +39,4 @@ for(const [name,count,patterns] of [
   changed.sha256='0'.repeat(64);
   await assert.rejects(readFile(new Blob([JSON.stringify(changed)])));
 }
-console.log('PASS Companion 1.5.0 identities, included sounds, projects and checksum rejection');
+console.log('PASS Companion 1.5.0 and 1.5.1 identities, included sounds, projects and checksum rejection');

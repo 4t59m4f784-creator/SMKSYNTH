@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SMK-37 Pro, volatile Host controls. Device is always the boot role.
-static unsigned smkh_status,smkh_seen;
+enum { SMKH_CONFIRM=96, SMKH_PC, SMKH_BUSY };
+static unsigned smkh_status,smkh_seen,smkh_asked;
 static void smkh_clock_block(void){
  unsigned run=ctl_seq_run;
  for(unsigned p=0;p<NTRK;p++)run|=arp[p].was_on&&nheld[p];
@@ -45,15 +46,46 @@ static unsigned smkh_sim_busy;
 static int smkh_busy(void){return smkh_sim_busy;}
 #else
 static int smkh_busy(void){return b1_active || b2_latched || b2_pending || b2_reboot_at ||
- !b1_ready || !flash_ok || usb.ota_req || usb.uboot_req;}
+ !b1_ready || !flash_ok;}
 #endif
+static int smkh_blocked(void){
+ return uh_busy()||smkh_busy()||mm_on||ctl_seq_run||rec||notes_down||
+        fm1_in.keys||ctl_sustain||!engine_quiet();
+}
+static void smkh_notice(unsigned status){
+ smkh_status=status;
+ dirty_hdr=dirty_page=1;
+}
+static void smkh_check_prompt(void){
+ if(smkh_status==SMKH_CONFIRM && (page!=PG_USBHOST||layer||mm_on||
+    fm1_ms-smkh_asked>=8000u||!uh_idle()||smkh_blocked()))
+  smkh_notice(0);
+ else if(smkh_status==SMKH_PC && uh_idle())smkh_notice(0);
+ else if(smkh_status==SMKH_BUSY && (page!=PG_USBHOST||!smkh_blocked()))smkh_notice(0);
+}
+static uint32_t smkh_buttons(uint32_t b){
+ if(smkh_status!=SMKH_CONFIRM || !b)return b;
+ smkh_check_prompt();
+ if(smkh_status!=SMKH_CONFIRM)return b;
+ smkh_notice(0);
+ if(b==(1u<<BTN_RIGHT)){
+  usb.host_ok=1;  /* IRQ activity revokes this. Task checks the bus again. */
+  usb_host_switch(1);
+  return 0;
+ }
+ return b & ~((1u<<BTN_LEFT)|(1u<<BTN_RIGHT));
+}
 static void smkh_turn(unsigned k,int e){
+ if((k || e<0) && smkh_status>=SMKH_CONFIRM)smkh_notice(0);
  if(!k){
   if(e>0&&!uh.on){
-   if(usb.config||usb.detached||smkh_busy()||sx_ready||sx_busy||sx_collect||
-      mm_on||ctl_seq_run||rec||notes_down||fm1_in.keys||ctl_sustain||!engine_quiet()){
-    smkh_status=99;
-   }else usb_host_switch(1);
+   if(smkh_blocked())smkh_notice(SMKH_BUSY);
+   else if(!uh_pc_seen())usb_host_switch(1);
+   else if(!uh_idle())smkh_notice(SMKH_PC);
+   else if(smkh_status!=SMKH_CONFIRM){
+    smkh_asked=fm1_ms;
+    smkh_notice(SMKH_CONFIRM);
+   }
   }else if(e<0&&uh.on&&uh.want){
    if(uh.run&&uh.out_mps){
     if(host_out&2u)mo_overflow=1;
@@ -83,13 +115,25 @@ static void smkh_draw(void){
  const char *outs[]={"OFF","CLOCK","NOTES","ALL"};
  const char *values[]={usb_host_active()?"HOST":"DEVICE",ignore_clock?"IGNORE":"ACCEPT",ignore_notes?"OFF":"ON",outs[host_out]};
  const char *labels[]={"K1 USB","K2 CLOCK IN","K3 NOTES IN","K4 HOST OUT"};
- const char *hint=smkh_status==99?"STOP / UNPLUG PC":!uh.on?"HOST NEEDS POWER":
+ const char *hint=smkh_status==SMKH_PC?"UNPLUG PC / WAIT":
+  smkh_status==SMKH_BUSY?"STOP / RELEASE":!uh.on?"HOST NEEDS POWER":
   smkh_status==UH_MSG_LOW?"LOW SPEED":smkh_status==UH_MSG_NOMIDI?"NO MIDI":
   smkh_status==UH_MSG_TXOFF?"TX ERROR":uh.run?(uh.out_mps?"MIDI READY":"MIDI IN ONLY"):"WAIT FOR MIDI";
  for(unsigned y=0;y<240;y+=120){
   mui_begin(y);zm_head("USB HOST","GLOBE",'G');
   mui_border(117,5,56,22,C_AMBER);
   zm_center(145,8,"BETA",16,C_AMBER);
+  if(smkh_status==SMKH_CONFIRM){
+   zm_center(120,71,"PC UNPLUGGED?",32,C_CREAM);
+   mui_border(4,128,112,73,C_RULE);
+   mui_border(124,128,112,73,C_AMBER);
+   zm_center(60,137,"< NO",32,C_CREAM);
+   zm_center(180,137,"YES >",32,C_AMBER);
+   zm_center(60,176,"DEVICE",16,C_DIMT);
+   zm_center(180,176,"HOST",16,C_AMBER);
+   zm_center(120,218,"USE ARROW BUTTONS",16,C_CREAM);
+   mui_end(y);continue;
+  }
   for(unsigned i=0;i<4;i++){
    int x=4+(int)(i%2)*120,top=54+(int)(i/2)*76;
    mui_border(x,top,112,74,C_RULE);zm_text(x+7,top+7,labels[i],16,C_AMBER);

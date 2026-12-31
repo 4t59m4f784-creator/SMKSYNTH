@@ -1,0 +1,6 @@
+3f3e74dbe3445ac6bf6cb50ca576195770c0d3a6b301f142683146eaf9d29951  RELEASE.json
+f65d1907b54649e85ed7c8992fa7d5d9f1d55d82b37e027d550d9ef3318e8a47  SMKSYNTH-1.5.1-first-install-SMK37-Elite.fwsc
+fbbb6374480b8fc5c703e1a1b8ea58adadde5d6950e49da8e654cfe289edd8e7  SMKSYNTH-1.5.1-first-install-SMK37-Pro.fwsc
+c7a367f881fea09a0df36bb4c706fbd43fa3f0d740c3c9b6118c31c47726ee82  SMKSYNTH-1.5.1-source.zip
+1ddbdfd4fe2eea82be2d5e5c00ff334548c0a11060d32ba67b8ad2f7e0f26027  SMKSYNTH-1.5.1-update-SMK37-Elite.fwsc
+afd1ffc345fcb2a88d9e04b665a6bcaabae95e49315e24bc4c63cbc6ba3e0dbf  SMKSYNTH-1.5.1-update-SMK37-Pro.fwsc

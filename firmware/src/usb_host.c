@@ -446,6 +446,14 @@ static void uh_connect(void)
     }
 }
 
+/* SOF inactivity can mean suspend, not necessarily physical removal.
+ * Keep DEVICE configured until the user confirms unplugging on the panel.
+ * 51 samples span at least 500 ms even with a partial first interval. */
+static int uh_pc_seen(void) { return usb.config || usb.pc_seen; }
+static int uh_idle(void) { return usb.suspended && usb.frame_same >= 51u; }
+static int uh_busy(void) {
+    return usb.detached || usb.ota_req || usb.uboot_req || sx_collect || sx_ready || sx_busy;
+}
 /* Main loop. usb_host_switch requests the mode; this finds and keeps a controller. */
 static void usb_host_task(uint32_t now)
 {
@@ -454,8 +462,22 @@ static void usb_host_task(uint32_t now)
     if (uh.want != uh.on) {
         if (uh.on && uh.run && uh_closing && uh.out_mps && (uh.tx_count || uh_stop || midi_out_pending()) &&
             fm1_ms-(uh_closing-1u)<40u)return;
+        uint8_t was_up = usb.up;
         usb.up = 0;                                     /* TIMER5 leaves the SIE to this context */
         RING_PUBLISH();
+        /* Last check after the ISR relinquishes DEVICE. A fresh frame, even
+         * between two 10 ms samples, must cancel a pending switch. */
+        if (uh.want && (uh_busy() || (uh_pc_seen() &&
+            (!usb.host_ok || !uh_idle() ||
+             (was_up && (sie_rd(S_FRAME1) | ((sie_rd(S_FRAME2) & 7u) << 8)) != usb.frame))))) {
+            usb.host_ok = 0;
+            uh.want = 0;
+            usb.up = was_up;
+            return;
+        }
+        usb.pc_seen = usb.host_ok = 0;
+        usb.frame_same = 0;
+        usb.rx_pend = usb.has_pend_addr = 0;
         usb.config = 0;
         usb.suspended = 0;
         uh_session_end();

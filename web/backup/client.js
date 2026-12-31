@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import {canRestore,supportedFirmware} from './compatibility.js?v=1.0-c6';
+import {canRestore,supportedFirmware} from './compatibility.js?v=backup-151';
 import {BackupClient,unpack} from './legacy-client.js?v=backup-dc3';
 import {crc32,SIZE} from './bank.js?v=backup-dc3';
 const prefix=[125,83,77,75,66,1];

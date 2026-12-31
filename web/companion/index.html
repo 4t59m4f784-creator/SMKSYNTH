@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SMKSYNTH Companion · 1.5.0</title><link rel="stylesheet" href="./style.css?v=1.5.0"><link rel="stylesheet" href="./studio.css?v=a2"><link rel="stylesheet" href="./shelves.css?v=amber37"><link rel="stylesheet" href="./sounds.css?v=1"><link rel="stylesheet" href="./daw/dialog.css"></head>
-<body><header><div class="brand"><div><a href="../" class="brand-logo" style="display:block" aria-label="SMKSYNTH"><img src="./assets/smksynth-splash.png" alt="SMKSYNTH"></a><small>COMPANION · 1.5.0</small></div></div><select id="language" aria-label="Language / Idioma"><option value="en">English</option><option value="pt-BR">Português (BR)</option></select></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SMKSYNTH Companion · 1.5.1</title><link rel="stylesheet" href="./style.css?v=1.5.1"><link rel="stylesheet" href="./studio.css?v=a2"><link rel="stylesheet" href="./shelves.css?v=amber37"><link rel="stylesheet" href="./sounds.css?v=1"><link rel="stylesheet" href="./daw/dialog.css"></head>
+<body><header><div class="brand"><div><a href="../" class="brand-logo" style="display:block" aria-label="SMKSYNTH"><img src="./assets/smksynth-splash.png" alt="SMKSYNTH"></a><small>COMPANION · 1.5.1</small></div></div><select id="language" aria-label="Language / Idioma"><option value="en">English</option><option value="pt-BR">Português (BR)</option></select></header>
 <main><div class="toolbar"><div><small>YOUR INSTRUMENT, EXPANDED</small><h1>Studio Companion</h1><p id="source">Loading factory bank…</p></div><div class="actions"><label class="button primary">Open file<input id="open" type="file" accept=".smksynth,.smkproject,.smkpreset,.smkbank,.json" hidden></label><button id="usb">Read SMK via USB</button><button id="factory">Factory demos</button></div></div>
 <nav aria-label="Workspace"><button data-tab="patterns" class="active">01 / PATTERNS</button><button data-tab="presets">02 / PRESETS</button><button data-tab="library">03 / LIBRARY</button><button data-tab="simulator">04 / SIMULATOR</button></nav>
 <section id="patterns">
@@ -18,7 +18,7 @@
 <div class="bank-switch" role="group" aria-label="Active bank for patterns and presets">
  <button id="presetsSynth" aria-pressed="false" class="bank-synth"><b>My Synth</b><span>Read SMK via USB</span></button>
  <button id="presetsProject" aria-pressed="true"><b>Project</b><span>Factory demos</span></button>
-</div><div id="presetViews" class="preset-views"><button data-view="instrument">All slots</button><button data-view="factory">Factory</button><button data-view="user">User</button><button data-view="patterns">Pattern sounds</button><button data-view="collection">Collection</button><button data-view="saved">Saved presets</button></div><div class="presetgrid"><div class="panel preset-browser"><div class="tone-head"><h2>Explore sounds</h2><span id="presetCount"></span></div><div id="collectionTools" hidden><div class="collection-fields"><label>Name<input id="collectionName" maxlength="120"></label><label>Author<input id="collectionAuthor" maxlength="120"></label><label>Description<input id="collectionDesc" maxlength="500"></label></div><div class="actions"><button id="saveCollection" class="primary">Save collection</button><button id="exportCurrentCollection">Export collection</button></div></div><div class="filters"><input id="search" placeholder="Search sounds, notes or source" aria-label="Search"><select id="engineFilter"><option value="">All engines</option><option>ANALOG</option><option>DRUM-X</option></select><select id="categoryFilter"><option value="">All categories</option></select></div><div class="selectionbar"><label><input id="selectVisible" type="checkbox"> Select visible</label></div><div id="batchTools" class="actions" hidden><select id="batchCategory" aria-label="Category for selected"><option value="">Batch category…</option></select><button id="applyBatch">Apply</button><button id="expCollection">Export selected</button><button id="createCollection" class="primary">Create collection</button><button id="addCollection" hidden>Add to open collection</button><button id="removeCollection" hidden>Remove selected</button></div><div id="presetList"></div></div><div class="panel preview"><div class="tone-head"><small>ISOLATED AUDITION</small><button id="editDetails" class="edit-details">Edit Synth Name &amp; Notes</button></div><h2 id="presetTitle">Select a preset</h2><p id="presetMeta"></p><p id="presetNotes" hidden></p><div class="tone-options"><label>Library category <select id="category"></select></label><label>Preview style <select id="previewStyle"><option value="category">Follow category</option></select></label></div><div class="actions playback"><button id="audition" class="primary">▶ Audition phrase</button><button class="stop">■ STOP</button><button class="fxToggle" aria-pressed="false" title="Preview only · bypass chorus, delay and reverb">FX Bypass · Off</button></div><div class="scope-label"><span>OSCILLOSCOPE · AUTO SCALE</span><span class="scope-meter">—</span></div><canvas class="scope" width="600" height="150" aria-label="Real waveform"></canvas><div id="keys" aria-label="Preview keyboard"></div><div class="actions patch-tools"><button id="savePreset">Save to library</button><button id="editPreset" class="primary">Edit in simulator</button><button id="expPreset">Export preset</button></div><div class="transfer-box"><small>SMK-37 PRO / ELITE · 1.5.0</small><div class="actions"><button id="sendPreset" class="primary">Send to Synth</button><button id="comparePreset">A/B &amp; Save to Synth</button></div><p>Send to Synth is temporary. Use A/B &amp; Save to Synth for permanent storage.</p></div><details class="slot-map"><summary id="slotLabel">PROJECT · 99 SLOTS</summary><div id="slots"></div></details></div></div></section>
+</div><div id="presetViews" class="preset-views"><button data-view="instrument">All slots</button><button data-view="factory">Factory</button><button data-view="user">User</button><button data-view="patterns">Pattern sounds</button><button data-view="collection">Collection</button><button data-view="saved">Saved presets</button></div><div class="presetgrid"><div class="panel preset-browser"><div class="tone-head"><h2>Explore sounds</h2><span id="presetCount"></span></div><div id="collectionTools" hidden><div class="collection-fields"><label>Name<input id="collectionName" maxlength="120"></label><label>Author<input id="collectionAuthor" maxlength="120"></label><label>Description<input id="collectionDesc" maxlength="500"></label></div><div class="actions"><button id="saveCollection" class="primary">Save collection</button><button id="exportCurrentCollection">Export collection</button></div></div><div class="filters"><input id="search" placeholder="Search sounds, notes or source" aria-label="Search"><select id="engineFilter"><option value="">All engines</option><option>ANALOG</option><option>DRUM-X</option></select><select id="categoryFilter"><option value="">All categories</option></select></div><div class="selectionbar"><label><input id="selectVisible" type="checkbox"> Select visible</label></div><div id="batchTools" class="actions" hidden><select id="batchCategory" aria-label="Category for selected"><option value="">Batch category…</option></select><button id="applyBatch">Apply</button><button id="expCollection">Export selected</button><button id="createCollection" class="primary">Create collection</button><button id="addCollection" hidden>Add to open collection</button><button id="removeCollection" hidden>Remove selected</button></div><div id="presetList"></div></div><div class="panel preview"><div class="tone-head"><small>ISOLATED AUDITION</small><button id="editDetails" class="edit-details">Edit Synth Name &amp; Notes</button></div><h2 id="presetTitle">Select a preset</h2><p id="presetMeta"></p><p id="presetNotes" hidden></p><div class="tone-options"><label>Library category <select id="category"></select></label><label>Preview style <select id="previewStyle"><option value="category">Follow category</option></select></label></div><div class="actions playback"><button id="audition" class="primary">▶ Audition phrase</button><button class="stop">■ STOP</button><button class="fxToggle" aria-pressed="false" title="Preview only · bypass chorus, delay and reverb">FX Bypass · Off</button></div><div class="scope-label"><span>OSCILLOSCOPE · AUTO SCALE</span><span class="scope-meter">—</span></div><canvas class="scope" width="600" height="150" aria-label="Real waveform"></canvas><div id="keys" aria-label="Preview keyboard"></div><div class="actions patch-tools"><button id="savePreset">Save to library</button><button id="editPreset" class="primary">Edit in simulator</button><button id="expPreset">Export preset</button></div><div class="transfer-box"><small>SMK-37 PRO / ELITE · 1.5.1</small><div class="actions"><button id="sendPreset" class="primary">Send to Synth</button><button id="comparePreset">A/B &amp; Save to Synth</button></div><p>Send to Synth is temporary. Use A/B &amp; Save to Synth for permanent storage.</p></div><details class="slot-map"><summary id="slotLabel">PROJECT · 99 SLOTS</summary><div id="slots"></div></details></div></div></section>
 <section id="library" hidden>
 <div class="shelf-workspace">
 <aside class="shelf-side">
@@ -68,7 +68,7 @@
  <p id="writeHelp"></p>
 </dialog>
 <dialog id="bankDialog" class="sheet" aria-labelledby="bankHeading">
-<small>SMK-37 PRO / ELITE · 1.5.0 · PATTERN BANK</small>
+<small>SMK-37 PRO / ELITE · 1.5.1 · PATTERN BANK</small>
 <h2 id="bankHeading">Save pattern bank</h2>
 <strong id="bankSource"></strong>
 <p id="bankNotice"></p>
@@ -81,7 +81,7 @@
 <details class="comm-log" id="bankLog" hidden><summary>Log</summary><pre id="bankStats"></pre></details>
 </dialog>
 <dialog id="oneDialog" class="sheet" aria-labelledby="oneTitle">
- <small>SMK-37 PRO / ELITE · 1.5.0 · PERMANENT SAVE</small>
+ <small>SMK-37 PRO / ELITE · 1.5.1 · PERMANENT SAVE</small>
  <h2 id="oneTitle">Save one preset</h2>
  <strong id="oneName"></strong>
  <p id="oneRisk"></p>
@@ -91,7 +91,7 @@
 <details class="comm-log" id="oneLog" hidden><summary>Log</summary><pre id="oneStats"></pre></details>
 </dialog>
 <dialog id="patternDialog" aria-labelledby="ptTitle">
- <small>SMK-37 PRO / ELITE · 1.5.0 · TEMPORARY PATTERN</small>
+ <small>SMK-37 PRO / ELITE · 1.5.1 · TEMPORARY PATTERN</small>
  <h2 id="ptTitle"></h2>
  <div class="bankline"><strong>Destination pad</strong><button id="ptRefresh">Read pads</button></div>
  <div id="ptPads" aria-label="Pattern slots"></div>
@@ -103,7 +103,7 @@
 <details class="comm-log" id="ptLog" hidden><summary>Log</summary><pre id="ptStats"></pre></details>
 </dialog>
 <dialog id="sendDialog" aria-labelledby="sendName">
- <small>SMK-37 PRO / ELITE · 1.5.0 · COMPANION</small>
+ <small>SMK-37 PRO / ELITE · 1.5.1 · COMPANION</small>
  <h2 id="sendName"></h2>
  <label>Destination <select id="sendPart"><option>Part A</option><option>Part B</option><option>Part C</option><option>Part D</option></select></label>
  <p>Temporary sound only. Saved slots, global FX and the selected part stay unchanged.</p>
@@ -114,7 +114,7 @@
 </dialog>
 <dialog id="recovery" class="sheet" aria-labelledby="restoreTitle">
  <a href="../" class="brand-logo" style="display:block" aria-label="SMKSYNTH"><img src="./assets/smksynth-splash.png" alt="SMKSYNTH"></div>
- <small>SMK-37 PRO / ELITE · 1.5.0 · FULL RECOVERY</small>
+ <small>SMK-37 PRO / ELITE · 1.5.1 · FULL RECOVERY</small>
  <h2 id="restoreTitle">Restore safety backup</h2>
  <strong id="restoreName"></strong>
  <p id="restoreDetails"></p>
@@ -140,4 +140,4 @@
 <details class="comm-log" id="usbLog" hidden><summary>Log</summary><pre id="usbStats"></pre></details>
 </dialog>
 <footer><span id="status" role="status">Initializing…</span><span>Verify the destination before saving</span></footer>
-</main><script type="module" src="./app.js?v=1.5.0"></script></body></html>
+</main><script type="module" src="./app.js?v=1.5.1"></script></body></html>

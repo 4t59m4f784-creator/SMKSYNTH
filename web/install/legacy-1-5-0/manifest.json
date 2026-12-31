@@ -1,0 +1,36 @@
+{
+  "pro": {
+    "model": "SMK-37 Pro",
+    "release": {
+      "name": "SMKSYNTH Companion 1.5.0 · first-install",
+      "product": "SMK-37 Pro_19696",
+      "url": "../firmware/SMKSYNTH-1.5.0-first-install-SMK37-Pro.fwsc",
+      "size": 654331,
+      "sha": "b2af93878c3ce4c2d49cbe5bf01ad5e18ea958de802ec5a5d634dfae833bcc61"
+    },
+    "update": {
+      "name": "SMKSYNTH Companion 1.5.0 · update",
+      "product": "SMK-37 Pro_19696",
+      "url": "../firmware/SMKSYNTH-1.5.0-update-SMK37-Pro.fwsc",
+      "size": 654729,
+      "sha": "a6dad817aa5aff3cb02f76688b99d4f558e81d0d53dc526e173e25fa89625f98"
+    }
+  },
+  "elite": {
+    "model": "SMK-37 Elite",
+    "release": {
+      "name": "SMKSYNTH Companion 1.5.0 · first-install",
+      "product": "SMK-37 Elite_19696",
+      "url": "../firmware/SMKSYNTH-1.5.0-first-install-SMK37-Elite.fwsc",
+      "size": 654331,
+      "sha": "ca2fe8b3b95e419f9b925995d00f10aa73e4bf2b156b60174808b39d4fa01c16"
+    },
+    "update": {
+      "name": "SMKSYNTH Companion 1.5.0 · update",
+      "product": "SMK-37 Elite_19696",
+      "url": "../firmware/SMKSYNTH-1.5.0-update-SMK37-Elite.fwsc",
+      "size": 654729,
+      "sha": "4926d2250f258beba4a37cb70e04aebc2ccf0a8121f445ce6d48635cd62870a9"
+    }
+  }
+}

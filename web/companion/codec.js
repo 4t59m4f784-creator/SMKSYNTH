@@ -1,9 +1,9 @@
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
 // Experimental read-only document codec. Never writes to hardware.
 import {inventory} from '../backup/bank.js';
-import {parseFile} from '../backup/file.js?v=1.5.0';
-import {digest} from '../backup/client.js?v=1.5.0';
+import {parseFile} from '../backup/file.js?v=1.5.1';
+import {digest} from '../backup/client.js?v=1.5.1';
 export const BLOCK=16384, PREFIX=[13416,14448,14460,14476];
 export const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
 export const b64=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s);};

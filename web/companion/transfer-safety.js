@@ -1,11 +1,11 @@
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
-import {recoverRead} from './read-session.js?v=1.5.0';
+import {recoverRead} from './read-session.js?v=1.5.1';
 import {inventory} from '../backup/bank.js';
-import {digest} from '../backup/client.js?v=1.5.0';
-import {parseFile} from '../backup/file.js?v=1.5.0';
-import {canRestore} from '../backup/compatibility.js?v=1.5.0';
-import {b64} from './codec.js?v=1.5.0';
+import {digest} from '../backup/client.js?v=1.5.1';
+import {parseFile} from '../backup/file.js?v=1.5.1';
+import {canRestore} from '../backup/compatibility.js?v=1.5.1';
+import {b64} from './codec.js?v=1.5.1';
 
 // Run inside the same exclusive device session as any future selective write.
 // Use only for full bank operations and manual backups. Single presets use Recovery.

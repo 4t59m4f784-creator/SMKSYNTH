@@ -1,21 +1,21 @@
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
 // Full recovery only. No path from a project, collection, or edited session.
-import {BankClient,digest} from '../backup/client.js?v=1.5.0';
-import {parseFile} from '../backup/file.js?v=1.5.0';
+import {BankClient,digest} from '../backup/client.js?v=1.5.1';
+import {parseFile} from '../backup/file.js?v=1.5.1';
 import {crc32} from '../backup/bank.js';
-import {ReadSession} from './read-session.js?v=1.5.0';
-import {withVerifiedPatternBackup} from './transfer-safety.js?v=1.5.0';
-const model='SMK-37 Pro',supported=['19792','19793','19794','19795','19796','19845','19696'];
-export const isC2=id=>(id?.model==='SMK-37 Elite'&&id.text==='SMK-37 Elite_19696')||id?.model===model&&supported.some(v=>id.text===model+'_'+v);
+import {ReadSession} from './read-session.js?v=1.5.1';
+import {withVerifiedPatternBackup} from './transfer-safety.js?v=1.5.1';
+const model='SMK-37 Pro',supported=['19792','19793','19794','19795','19796','19845','19696','19697'];
+export const isC2=id=>(id?.model==='SMK-37 Elite'&&['SMK-37 Elite_19696','SMK-37 Elite_19697'].includes(id.text))||id?.model===model&&supported.some(v=>id.text===model+'_'+v);
 export function eligible(row){
  const p=row?.file?.payload;
- return row?.file?.kind==='backup'&&((p?.model===model&&supported.includes(p.firmware))||(p?.model==='SMK-37 Elite'&&p.firmware==='19696'))&&p.snapshot==='saved-flash-only'
+ return row?.file?.kind==='backup'&&((p?.model===model&&supported.includes(p.firmware))||(p?.model==='SMK-37 Elite'&&['19696','19697'].includes(p.firmware)))&&p.snapshot==='saved-flash-only'
   &&p.verification==='compressed-read+independent-sector-crc'&&['pre-pattern-transfer','pre-restore','manual','pre-preset'].includes(p.reason)
   &&p.sha256===row.file.sha256;
 }
 async function validate(row,sha,deviceModel){
- if(!eligible(row)||row.file.payload.model!==deviceModel||row.file.sha256!==sha)throw Error(ui('Choose the original 1.5.0 safety backup from this Library.'));
+ if(!eligible(row)||row.file.payload.model!==deviceModel||row.file.sha256!==sha)throw Error(ui('Choose the original 1.5.0 / 1.5.1 safety backup from this Library.'));
  const raw=JSON.stringify(row.file.payload);
  const result=await parseFile({size:new TextEncoder().encode(raw).length,text:async()=>raw,name:row.name});
  if(result.sha!==sha)throw Error(ui('Backup changed. Start again.'));
@@ -32,7 +32,7 @@ async function unchanged(reader,bank){
  }finally{await reader.command(4);}
 }
 export async function recoverC2({device,track=()=>{},row,load,save,marker,progress,confirm,writing,cancel}){
- if(!isC2(device.id))throw Error(ui('This operation requires SMK-37 Pro/Elite 1.5.0.'));
+ if(!isC2(device.id))throw Error(ui('This operation requires SMK-37 Pro/Elite 1.5.0 / 1.5.1.'));
  const model=device.id.model,firmware=device.id.text.split('_')[1],sha=row.file.sha256;
  const target=await validate(await load(row.id),sha,model);
  const read=new ReadSession(device.link,firmware,model);track(read);

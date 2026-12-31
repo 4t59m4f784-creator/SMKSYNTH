@@ -1,4 +1,4 @@
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
 // Diagnostics live only in the current dialog. Never log MIDI payloads.
 export function communicationLog(id,operation){

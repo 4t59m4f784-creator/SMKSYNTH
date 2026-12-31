@@ -1,8 +1,8 @@
-# SMKSYNTH 1.5.0 - Companion - Guia rápido
+# SMKSYNTH 1.5.1 - Companion - Guia rápido
 
-[PDF](pdf/SMKSYNTH-1.5.0-Quick-Start-PT.pdf) · [Português](QUICKSTART.md) · [English](QUICKSTART.en.md)
+[PDF](pdf/SMKSYNTH-1.5.1-Quick-Start-PT.pdf) · [Português](QUICKSTART.md) · [English](QUICKSTART.en.md)
 
-Referência: firmware 1.5.0, SMK-37 Pro_19696 / SMK-37 Elite_19696.
+Referência: firmware 1.5.1, SMK-37 Pro_19697 / SMK-37 Elite_19697.
 
 ## Índice
 
@@ -62,7 +62,11 @@ O Host é beta e inicia desligado. Alimente o SMK de forma independente. Descone
 
 Em GLOBE > USB HOST, K1 alterna DEVICE e HOST. K2 recebe clock e K3 recebe notas. K4 seleciona a saída OFF, CLOCK, NOTES ou ALL. Evite loops de MIDI. Para usar o Companion, desconecte o periférico, volte a DEVICE e só então reconecte o computador.
 
+Depois de usar o Companion, retire o cabo do computador, aguarde um segundo e gire K1 para HOST. Se aparecer PC UNPLUGGED?, confirme com a seta direita (YES) somente com o cabo fora. A seta esquerda (NO) ou oito segundos sem resposta mantêm DEVICE. Um computador em repouso pode parecer desconectado. Se a mensagem UNPLUG PC / WAIT aparecer, confira o cabo, aguarde e gire K1 novamente.
+
 Para arranjos exigentes, experimente PERFORMANCE em THEME / CORES. A troca de perfil exige reinício. Muitas vozes com Supersaw e DRUM-X podem causar interrupções, especialmente em STABLE.
+
+![PC UNPLUGGED?](images/usb-host-confirm.png)
 
 ![Transpose e USB Host beta](images/usb-host-beta.png)
 
@@ -90,7 +94,7 @@ No synth, segure GLOBE para Mute (1–4), Solo (9–12) e Tap Tempo (16, T). SCA
 
 ## Quick start / 1. Primeiros passos
 
-SMKSYNTH 1.5.0 Companion - M-VAVE SMK-37 Pro. Use este guia depois de instalar. Para primeira instalação, use somente o firmware oficial V016; a instalação substitui o banco. Salve e exporte seu trabalho antes de retornar ao firmware oficial.
+SMKSYNTH 1.5.1 Companion - M-VAVE SMK-37 Pro. Use este guia depois de instalar. Para primeira instalação, use somente o firmware oficial V016; a instalação substitui o banco. Salve e exporte seu trabalho antes de retornar ao firmware oficial.
 
 1. Ajuste K8/master para um volume adequado e aperte PLAY.
 2. K6 seleciona A-D; K7 troca o preset da parte.
@@ -166,7 +170,7 @@ Performance com valores é a tela padrão. PATCH curto abre a tela de logo, osci
 
 ## Bateria e identificação da versão
 
-Companion identifica a edição 1.5.0 na splash e em GLOBE → THEME / CORES.
+Companion identifica a edição 1.5.1 na splash e em GLOBE → THEME / CORES.
 
 O medidor discreto de bateria aparece nos cabeçalhos Obervave e Zoom, no osciloscópio, na tela ENDLESS e na performance do MODO MIDI. Usa a leitura existente do instrumento, filtrada para evitar oscilações. Não altera o áudio nem grava configurações.
 

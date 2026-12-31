@@ -1,8 +1,8 @@
 # SMKSYNTH
 
-**SMKSYNTH Companion 1.5.0** para SMK-37 Pro e Elite. Compare e grave timbres, organize os 16 patterns e explore 57 sons inspirados no Amber 37. No teclado, transpose global, atalho Synth/MIDI e USB Host em beta.
+**SMKSYNTH Companion 1.5.1** para SMK-37 Pro e Elite. Compare e grave timbres, organize os 16 patterns e explore 57 sons inspirados no Amber 37. No teclado, transpose global, atalho Synth/MIDI e USB Host em beta.
 
-[Abrir Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/?lang=pt-BR) · [Notas da versão](docs/RELEASE-1.5.0.md) · [English](docs/RELEASE-1.5.0.en.md)
+[Abrir Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/?lang=pt-BR) · [Notas da versão](docs/RELEASE-1.5.1.md) · [English](docs/RELEASE-1.5.1.en.md)
 
 **SMK‑37 Pro e SMK‑37 Elite como instrumentos de performance.**
 
@@ -12,8 +12,8 @@
 
 | Documento | Português | English |
 |---|---|---|
-| Quick start | [Ler](docs/QUICKSTART.md) · [PDF](docs/pdf/SMKSYNTH-1.5.0-Quick-Start-PT.pdf) | [Read](docs/QUICKSTART.en.md) · [PDF](docs/pdf/SMKSYNTH-1.5.0-Quick-Start-EN.pdf) |
-| Manual completo | [Ler](docs/MANUAL.md) · [PDF](docs/pdf/SMKSYNTH-1.5.0-Manual-PT.pdf) | [Read](docs/MANUAL.en.md) · [PDF](docs/pdf/SMKSYNTH-1.5.0-Manual-EN.pdf) |
+| Quick start | [Ler](docs/QUICKSTART.md) · [PDF](docs/pdf/SMKSYNTH-1.5.1-Quick-Start-PT.pdf) | [Read](docs/QUICKSTART.en.md) · [PDF](docs/pdf/SMKSYNTH-1.5.1-Quick-Start-EN.pdf) |
+| Manual completo | [Ler](docs/MANUAL.md) · [PDF](docs/pdf/SMKSYNTH-1.5.1-Manual-PT.pdf) | [Read](docs/MANUAL.en.md) · [PDF](docs/pdf/SMKSYNTH-1.5.1-Manual-EN.pdf) |
 
 Mapas de pads, botões, knobs e faders; gravação, cenas, efeitos, MIDI, salvamento e backup. Inclui instruções para o Companion e o USB Host beta.0.
 
@@ -53,7 +53,7 @@ O SMKSYNTH foi desenvolvido com uso de IA. Marcus Padrini definiu os objetivos e
 
 ## O que está incluído
 
-| Recurso | SMKSYNTH 1.5.0 |
+| Recurso | SMKSYNTH 1.5.1 |
 |---|---|
 | Partes | Quatro, com seleção de ANALOG ou DRUM-X por parte |
 | Synth ANALOG | OberVave; oito vozes compartilhadas; SUPER somente no OSC 1; até cinco vozes com SUPER |
@@ -84,7 +84,7 @@ Drum Pads usam violeta em repouso e branco no toque ou nos hits da sequência. T
 
 ## Instalação e atualização
 
-No [instalador público](https://4t59m4f784-creator.github.io/SMKSYNTH/install/), escolha **Atualizar** se já usa uma versão pública anterior ou experimental compatível. O banco salvo é preservado. Exporte um backup antes e aguarde a identidade final `SMK-37 Pro_19696` ou `SMK-37 Elite_19696`.
+No [instalador público](https://4t59m4f784-creator.github.io/SMKSYNTH/install/), escolha **Atualizar** se já usa uma versão pública anterior ou experimental compatível. O banco salvo é preservado. Exporte um backup antes e aguarde a identidade final `SMK-37 Pro_19697` ou `SMK-37 Elite_19697`.
 
 Para **Instalar** pela primeira vez, use a V016 oficial do modelo conectado (`SMK-37 Pro_016` ou `SMK-37 Elite_016`). Essa opção inicializa o banco com cinco patterns e oito favoritos. O instalador seleciona automaticamente o pacote Pro ou Elite. Use Chrome/Edge no computador, cabo USB de dados e alimentação estável. Firmware oficial M-VAVE não é redistribuído aqui.
 

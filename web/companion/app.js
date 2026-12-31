@@ -1,18 +1,18 @@
 import {prepareShelves,finishShelves,ordered,shelfGroup,shelfRow,sleeve,includedReady,amberDescription} from './shelves.js?v=amber37';
 import {previewBuild} from './live-steps.js?v=a3';
 import {openStudio} from './studio.js?v=a3';
-import {ui,language,bindLanguage} from './language.js?v=1.5.0';
+import {ui,language,bindLanguage} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
-import {patchName,fromSession,fromBank,readFile,session,patternInfo,libraryPresets,makeFile,projectPayload,presetPayload,b64,editorDocument,factoryCatalog,instrumentCatalog,scenePreset,bytes} from './codec.js?v=1.5.0';
-import {readPreview,seedVerifiedBank} from './usb-read.js?v=1.5.0';
-import {comparison,destination} from './compare.js?v=1.5.0';
+import {patchName,fromSession,fromBank,readFile,session,patternInfo,libraryPresets,makeFile,projectPayload,presetPayload,b64,editorDocument,factoryCatalog,instrumentCatalog,scenePreset,bytes} from './codec.js?v=1.5.1';
+import {readPreview,seedVerifiedBank} from './usb-read.js?v=1.5.1';
+import {comparison,destination} from './compare.js?v=1.5.1';
 import {phraseFor,PHRASES} from './preview.js';
 import {groupedDocuments,collectionSounds,collectionMeta} from './library-model.js?v=p12';
 import * as lib from './storage.js?v=p19';
-import {withVerifiedPatternBackup} from './transfer-safety.js?v=1.5.0';
-import {digest} from '../backup/client.js?v=1.5.0';
-import {ReadSession} from './read-session.js?v=1.5.0';
-import {supportedIdentity} from '../backup/compatibility.js?v=1.5.0';
+import {withVerifiedPatternBackup} from './transfer-safety.js?v=1.5.1';
+import {digest} from '../backup/client.js?v=1.5.1';
+import {ReadSession} from './read-session.js?v=1.5.1';
+import {supportedIdentity} from '../backup/compatibility.js?v=1.5.1';
 import {findCompanion} from './discovery.js';
 const $=id=>document.getElementById(id), colors=['#7dbaff','#ecb462','#7fd2aa','#ba97f3'];
 const displayOrigin=p=>p.kind==='collection'?p.origin:ui(p.origin);
@@ -343,7 +343,7 @@ async function renderLibrary(){
     if(r.ids.includes(pending?.backupId))del.disabled=true;
     const restore=node('button','restore-risk',ui('Restore…'));
     restore.disabled=!eligible(r);
-    restore.title=restore.disabled?ui('Requires an SMK-37 Pro/Elite 1.5.0 safety backup'):ui('Check the keyboard before restoring this full bank');
+    restore.title=restore.disabled?ui('Requires an SMK-37 Pro/Elite 1.5.0 / 1.5.1 safety backup'):ui('Check the keyboard before restoring this full bank');
     restore.onclick=()=>openRecovery(r);actions.append(restore);
     if(!restore.disabled&&recoveryMarker.get()===r.file.sha256){del.disabled=true;restore.textContent=ui('Resume restore…');}
    }
@@ -455,7 +455,7 @@ function chooseSlot(i){
  $('hearB').disabled=!p||p.engine==='VOICE (legacy)';
  $('writeOne').disabled=!ab.c3||!p||ab.source.engine==='VOICE (legacy)'||p.data===ab.source.data;
  $('writeOne').textContent=p?ui('Save A to slot ')+slotNumber(p)+'…':ui('Save A to Synth…');
- $('writeHelp').textContent=ab.c3?(!p?ui('Choose a destination slot.'):needsRecovery(p,factorySounds)?ui('B will be saved in Library → Recovery before replacement.'):ui('Factory and INIT sounds do not need a recovery copy.')):ui('Read SMK via USB with Pro/Elite 1.5.0 to enable permanent saving.');
+ $('writeHelp').textContent=ab.c3?(!p?ui('Choose a destination slot.'):needsRecovery(p,factorySounds)?ui('B will be saved in Library → Recovery before replacement.'):ui('Factory and INIT sounds do not need a recovery copy.')):ui('Read SMK via USB with Pro/Elite 1.5.0 / 1.5.1 to enable permanent saving.');
  $('saveB').disabled=!p||p.kind==='init';
  $('risk').textContent=destination(ab.source,p);$('risk').className=p?.kind||'';
  Array.from($('destinations').children).forEach((el,j)=>el.setAttribute('aria-pressed',String(j===i)));
@@ -520,7 +520,7 @@ $('readSlots').onclick=async()=>{
  finally{$('readSlots').disabled=false;}
 };
 
-import {communicationLog} from './communication-log.js?v=1.5.0';
+import {communicationLog} from './communication-log.js?v=1.5.1';
 let cancelled=false,usbTimer,usbLog;
 function usbProgress(p,label){
  $('usbPhase').textContent=ui(usbLog.phase(label));
@@ -580,7 +580,7 @@ window.addEventListener('beforeunload',e=>{if(busy||Object.values(banks).some(b=
 async function initialize(){const f=await fetch('./factory-presets.json?v=p08');if(!f.ok)throw Error(ui('Factory catalog missing'));factorySounds=factoryCatalog(await f.json());const sp=await fetch('./sim-preferences.json?v=p08');if(!sp.ok)throw Error(ui('Simulator preferences missing'));defaultPreferences=(await sp.json()).data;try{categoryMap=new Map((await lib.categories()).map(r=>[r.data,r.category]));await refreshLibrary();}catch(e){status(ui('Local library unavailable: ')+e.message);}await loadFactory();if(['#library','#community'].includes(location.hash))setTab('library');}
 initialize().catch(e=>status(e.message));
 
-import {c1Identity,sendEditBuffer} from './send.js?v=1.5.0';
+import {c1Identity,sendEditBuffer} from './send.js?v=1.5.1';
 let sendingPatch=null;
 function openSend(p,part=0){
  if(!p||busy)return;
@@ -607,7 +607,7 @@ $('sendNow').onclick=async()=>{
  const disable=v=>{for(const id of ['sendPart','sendNow','sendClose'])$(id).disabled=v;};
  disable(true);
  const progress=$('sendProgress');progress.hidden=false;progress.removeAttribute('value');
- $('sendNote').textContent=ui('Looking for SMK-37 Pro/Elite · 1.5.0…');
+ $('sendNote').textContent=ui('Looking for SMK-37 Pro/Elite · 1.5.0 / 1.5.1…');
  try{
   if(!navigator.requestMIDIAccess||!navigator.locks?.request)throw Error(ui('Use Chrome or Edge on desktop and allow MIDI with SysEx.'));
   await navigator.locks.request('obervave-smk37-firmware-update',{ifAvailable:true},async lock=>{
@@ -625,7 +625,7 @@ $('sendNow').onclick=async()=>{
  finally{disable(false);busy=false;}
 };
 
-import {c2Identity,patternSlots,sendPattern as sendTemporaryPattern} from './pattern-send.js?v=1.5.0';
+import {c2Identity,patternSlots,sendPattern as sendTemporaryPattern} from './pattern-send.js?v=1.5.1';
 let ptRecord,ptMask=null,ptSlot=-1;
 const ptNumber=i=>String(i+1).padStart(2,'0');
 function ptDraw(){
@@ -698,7 +698,7 @@ $('patternDialog').oncancel=e=>{if(busy)e.preventDefault();};
 $('ptRefresh').onclick=()=>ptUsb(false);
 $('ptSend').onclick=()=>ptUsb(true);
 
-import {copyName,editSound,revise} from './metadata.js?v=1.5.0';
+import {copyName,editSound,revise} from './metadata.js?v=1.5.1';
 let detailsAction=null;
 function details({kind,title,label,value,limit=120,notes,help,action,apply}){
  const dialog=$('detailsDialog'),input=$('detailsName');
@@ -842,7 +842,7 @@ async function renderIncluded(){
  includedReady();
 }
 
-import {eligible,isC2,recoverC2} from './restore.js?v=1.5.0';
+import {eligible,isC2,recoverC2} from './restore.js?v=1.5.1';
 const markerKey='smksynth-c2-restore-sha';
 const recoveryMarker={
  get(){try{return localStorage.getItem(markerKey);}catch{return null;}},
@@ -861,7 +861,7 @@ function openRecovery(row){
  $('restoreName').textContent=row.name;
  $('restoreDetails').textContent=new Date(p.createdAt).toLocaleString()+' · '+p.patterns+'/16 patterns · '+p.presets+ui(' user presets');
  $('restoreWarning').hidden=false;
- info.textContent=ui('Connect only your SMK-37 Pro/Elite 1.5.0. Save any edits, stop PLAY/REC and release keys and sustain. Checking creates a verified safety copy if the bank differs. No writes until you confirm.');
+ info.textContent=ui('Connect only your SMK-37 Pro/Elite 1.5.0 / 1.5.1. Save any edits, stop PLAY/REC and release keys and sustain. Checking creates a verified safety copy if the bank differs. No writes until you confirm.');
  meter.hidden=write.hidden=$('restoreConsent').hidden=true;
  check.hidden=cancel.disabled=false;cancel.textContent=ui('Cancel');phrase.value='';write.disabled=true;
  const answer=value=>{
@@ -935,7 +935,7 @@ function openRecovery(row){
  dialog.showModal();
 }
 
-import {isC3,saveOne,needsRecovery,recoveredPreset} from './preset-write.js?v=1.5.0';
+import {isC3,saveOne,needsRecovery,recoveredPreset} from './preset-write.js?v=1.5.1';
 $('writeOne').onclick=()=>{
  if(busy||!ab?.c3||$('writeOne').disabled)return;
  const source={...ab.source},target={...ab.slots[ab.index]},number=slotNumber(target);
@@ -947,7 +947,7 @@ $('writeOne').onclick=()=>{
  $('oneName').textContent=source.name+' → '+number+' · '+target.name;
  $('oneRisk').textContent=destination(source,target);
  $('oneRisk').className=target.kind;
- info.textContent=(needsRecovery(target,factorySounds)?ui('The current sound will be saved in Library → Recovery. '):ui('No recovery copy needed for a factory or INIT sound. '))+ui('Stop PLAY/REC and release all keys and sustain. Keep only one Pro/Elite 1.5.0 connected.');
+ info.textContent=(needsRecovery(target,factorySounds)?ui('The current sound will be saved in Library → Recovery. '):ui('No recovery copy needed for a factory or INIT sound. '))+ui('Stop PLAY/REC and release all keys and sustain. Keep only one Pro/Elite 1.5.0 / 1.5.1 connected.');
  ok.textContent=(target.kind==='init'?ui('Save to '):target.kind==='factory'?ui('Override factory '):ui('Replace user preset '))+number;
  ok.className=target.kind==='init'?'primary':'restore-risk';
  exit.textContent=ui('Cancel');exit.disabled=ok.hidden=false;meter.hidden=true;
@@ -961,7 +961,7 @@ $('writeOne').onclick=()=>{
   if(busy||done)return;
   const saveStart=performance.now();busy=true;ok.hidden=true;meter.hidden=false;meter.value=0;
   $('oneTitle').textContent=ui('Preparing slot ')+number;
-  info.textContent=ui('Checking Pro/Elite 1.5.0…');
+  info.textContent=ui('Checking Pro/Elite 1.5.0 / 1.5.1…');
   try{
    const result=await navigator.locks.request('obervave-smk37-firmware-update',{ifAvailable:true},async lock=>{
     if(!lock)throw Error(ui('Another tab is using the keyboard.'));
@@ -1018,7 +1018,7 @@ $('writeOne').onclick=()=>{
  dialog.showModal();exit.focus();
 };
 
-import {transferBank,packPatterns} from './pattern-bank.js?v=1.5.0';
+import {transferBank,packPatterns} from './pattern-bank.js?v=1.5.1';
 async function updateBankButton(){
  const pending=await lib.patternQueue?.get();
  $('sendBank').textContent=pending?ui('Resume pattern bank…'):ui('Save pattern bank to SMK');

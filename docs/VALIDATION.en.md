@@ -1,3 +1,11 @@
+# SMKSYNTH Companion 1.5.1
+
+The DEVICE to USB Host transition was validated on an SMK-37 Pro with candidate HF1. All 70 bank sectors were checked after updating. The Companion reads before and after the update were identical. The public build uses ID 19697. The tested candidate used 19696.
+
+Automated tests cover 50 round trips, both arrow buttons, timeout, resumed USB traffic and transfer protection. First installation and the Elite packages were tested in software. Host remains in beta. A sleeping computer can appear disconnected. Confirm only after physically unplugging the cable.
+
+---
+
 # SMKSYNTH Companion 1.5.0
 
 Physical testing of this edition covers a preserving update on SMK-37 Pro. First installation and Elite were verified in software. USB Host remains in beta with simulator testing. Dense Supersaw and DRUM-X arrangements may still cause dropouts, particularly Synth Orchestra in STABLE mode. Try PERFORMANCE and restart after switching profiles. USB audio clicks can occur when recording video on iPhone.

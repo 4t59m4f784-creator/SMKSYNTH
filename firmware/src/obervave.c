@@ -2917,6 +2917,7 @@ static void app_main(void)
         platform_poll();
 #ifdef SMK_HOST
         if(uh.on||smkh_seen||uh.msg)smkh_poll();
+        if(smkh_status>=SMKH_CONFIRM)smkh_check_prompt();
 #endif
 #if BOARD_SMK37
         if(smk_battery_poll()){dirty_hdr=dirty_page=1;end_ui_seen=0;if(mm_on)mm_full_dirty();}
@@ -2995,6 +2996,9 @@ static void app_main(void)
          * then only lets it go); PLAY, REC, OCT work inside a layer */
         b = fm1_input_edges(&rel);
 #if BOARD_SMK37
+#ifdef SMK_HOST
+        b = smkh_buttons(b);
+#endif
         b = smk_panic_buttons(b, &rel);
         b = su2_init_buttons(b,&rel);
         b = mm_entry_buttons(b,&rel);

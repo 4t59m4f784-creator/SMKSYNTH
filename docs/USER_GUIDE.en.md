@@ -1,8 +1,8 @@
-# SMKSYNTH 1.5.0 - Companion - Complete manual
+# SMKSYNTH 1.5.1 - Companion - Complete manual
 
-[PDF](pdf/SMKSYNTH-1.5.0-Manual-EN.pdf) · [Português](MANUAL.md) · [English](MANUAL.en.md)
+[PDF](pdf/SMKSYNTH-1.5.1-Manual-EN.pdf) · [Português](MANUAL.md) · [English](MANUAL.en.md)
 
-Reference: firmware 1.5.0, SMK-37 Pro_19696 / SMK-37 Elite_19696.
+Reference: firmware 1.5.1, SMK-37 Pro_19697 / SMK-37 Elite_19697.
 
 ## Contents
 
@@ -80,7 +80,11 @@ Host is beta and starts disabled. Power the SMK independently. Disconnect the co
 
 In GLOBE > USB HOST, K1 selects DEVICE or HOST. K2 enables incoming clock and K3 incoming notes. K4 selects output OFF, CLOCK, NOTES or ALL. Avoid MIDI loops. To use Companion, disconnect the peripheral, switch to DEVICE, then reconnect the computer.
 
+After using Companion, unplug the computer cable, wait one second and turn K1 toward HOST. If PC UNPLUGGED? appears, press the right arrow (YES) only after unplugging. The left arrow (NO) or eight seconds without a reply keeps DEVICE active. A sleeping computer can appear disconnected. If you see UNPLUG PC / WAIT, check the cable, wait and turn K1 again.
+
 For demanding arrangements, try PERFORMANCE under THEME / CORES. A profile change requires a restart. Dense Supersaw and DRUM-X arrangements may cause audio interruptions, especially in STABLE.
+
+![PC UNPLUGGED?](images/usb-host-confirm.png)
 
 ![Transpose and USB Host beta](images/usb-host-beta.png)
 
@@ -124,7 +128,7 @@ Zoom: patch/part names on Split/Layer, colored Mixer parts, persistent pad ident
 
 ## 1. Overview and navigation
 
-Firmware 1.5.0 Companion for M-VAVE SMK-37 Pro and Elite. Four parts A-D; ANALOG (OberVave) or DRUM-X per part. Eight shared ANALOG voices. 16 patterns; up to 256 steps per track and four notes per ANALOG step.
+Firmware 1.5.1 Companion for M-VAVE SMK-37 Pro and Elite. Four parts A-D; ANALOG (OberVave) or DRUM-X per part. Eight shared ANALOG voices. 16 patterns; up to 256 steps per track and four notes per ANALOG step.
 
 ![knobs](diagrams/knobs-en.svg)
 
@@ -202,7 +206,7 @@ Performance values are the default view. A short PATCH opens the logo, overall-o
 
 ## Battery and release identification
 
-Companion identifies edition 1.5.0 on the splash and in GLOBE → THEME / CORES.
+Companion identifies edition 1.5.1 on the splash and in GLOBE → THEME / CORES.
 
 A discreet battery meter appears in Obervave and Zoom headers, the oscilloscope, ENDLESS view and MIDI MODE performance. It uses the existing instrument reading, filtered to avoid fluctuations. It does not change audio or write settings.
 
@@ -511,12 +515,12 @@ Saving is manual: an on-screen edit is not a flash write. Stop transport, releas
 1. For first installation, start from your Pro or Elite model’s official M-VAVE V016 firmware. Use M-UPGRADE only from a different stock version. If you already run SMKSYNTH, choose Update directly.
 2. Export your .smksynth before returning to stock. First installation initializes/replaces the bank.
 3. Use Chrome/Edge on a computer, HTTPS, a USB data cable and stable power. Close other MIDI applications.
-4. In the web installer, connect, check source/target and confirm. Wait for SMK-37 Pro_19696 / SMK-37 Elite_19696.
+4. In the web installer, connect, check source/target and confirm. Wait for SMK-37 Pro_19697 / SMK-37 Elite_19697.
 5. If interrupted, resume in the same browser/site using the same package. Do not change installer midway.
 
 Backup: stop PLAY/REC, release controls/notes and connect the tool. Export the current bank in this session before restoring. Choose the file, review and type RESTAURAR (also in the English interface). Restoration replaces the whole bank; it does not merge. On completion, reboot and check your sounds.
 
-RESTORE PENDING: resume with the same file; the instrument remains locked until completion. Official firmware cannot import .smksynth. After reinstalling SMKSYNTH, restore your bank through the browser. For 1.5.0, we tested the update on a Pro. We tested first installation and Elite in software.
+RESTORE PENDING: resume with the same file; the instrument remains locked until completion. Official firmware cannot import .smksynth. After reinstalling SMKSYNTH, restore your bank through the browser. For 1.5.1, we tested the update on a Pro. We tested first installation and Elite in software.
 
 ## 16. Simulator, troubleshooting and reference
 
@@ -685,7 +689,7 @@ Constants: NFTYPE-1 = 5; NDDIV-1 = 6. WAVE 0-4; MODE 0-3; SHAPE 0-5. For pages a
 
 ## Updates and USB audio
 
-Already using SMKSYNTH? Export a backup and choose Update in the public installer. Update preserves the saved bank on builds recognized by the installer. Install is only for first installation from V016 and replaces the bank. The new public identity is SMK-37 Pro_19696 / SMK-37 Elite_19696.
+Already using SMKSYNTH? Export a backup and choose Update in the public installer. Update preserves the saved bank on builds recognized by the installer. Install is only for first installation from V016 and replaces the bank. The new public identity is SMK-37 Pro_19697 / SMK-37 Elite_19697.
 
 Stereo 16-bit USB audio, 44.1/48 kHz: tested on Mac and on iPhone with AudioShare. Known issue: iPhone video recordings using USB audio may contain clicks or dropouts.
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import {ui,language} from './language.js?v=1.5.0';
+import {ui,language} from './language.js?v=1.5.1';
 const $=id=>document.getElementById(id);
 const tr=(en,pt)=>language==='pt-BR'?pt:en;
 const el=(tag,cls,txt)=>{const a=document.createElement(tag);a.className=cls;if(txt!==undefined)a.textContent=txt;return a};

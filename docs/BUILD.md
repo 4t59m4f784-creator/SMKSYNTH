@@ -1,10 +1,10 @@
-# Compilar o SMKSYNTH Companion 1.5.0
+# Compilar o SMKSYNTH Companion 1.5.1
 
 [Instruções de compilação](BUILD-COMPANION.md)
 
 ## Histórico da compilação 1.2.1
 
-As instruções abaixo são da versão antiga. Para a 1.5.0, use o guia acima.
+As instruções abaixo são da versão antiga. Para a 1.5.1, use o guia acima.
 
 ---
 

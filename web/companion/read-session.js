@@ -1,6 +1,6 @@
-import {ui} from './language.js?v=1.5.0';
+import {ui} from './language.js?v=1.5.1';
 // SPDX-License-Identifier: GPL-3.0-only
-import {BankClient} from '../backup/client.js?v=1.5.0';
+import {BankClient} from '../backup/client.js?v=1.5.1';
 const allowed=new Set([1,2,3,4,5,6,7,12]);
 // B2 expires after 5000 ms of silence. Keep even two lost replies below
 // that interval. The original restore and installer clients are untouched.

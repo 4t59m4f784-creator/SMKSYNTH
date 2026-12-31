@@ -1,11 +1,11 @@
-# SMKSYNTH Companion 1.5.0
+# SMKSYNTH Companion 1.5.1
 
-[Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/) · [Notas da versão](RELEASE-1.5.0.md) · [Release notes](RELEASE-1.5.0.en.md)
+[Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/) · [Notas da versão](RELEASE-1.5.1.md) · [Release notes](RELEASE-1.5.1.en.md)
 
 | Documento / Document | Português | English |
 |---|---|---|
-| Quick start | [Markdown](QUICKSTART.md) · [PDF](pdf/SMKSYNTH-1.5.0-Quick-Start-PT.pdf) | [Markdown](QUICKSTART.en.md) · [PDF](pdf/SMKSYNTH-1.5.0-Quick-Start-EN.pdf) |
-| Manual | [Markdown](MANUAL.md) · [PDF](pdf/SMKSYNTH-1.5.0-Manual-PT.pdf) | [Markdown](MANUAL.en.md) · [PDF](pdf/SMKSYNTH-1.5.0-Manual-EN.pdf) |
+| Quick start | [Markdown](QUICKSTART.md) · [PDF](pdf/SMKSYNTH-1.5.1-Quick-Start-PT.pdf) | [Markdown](QUICKSTART.en.md) · [PDF](pdf/SMKSYNTH-1.5.1-Quick-Start-EN.pdf) |
+| Manual | [Markdown](MANUAL.md) · [PDF](pdf/SMKSYNTH-1.5.1-Manual-PT.pdf) | [Markdown](MANUAL.en.md) · [PDF](pdf/SMKSYNTH-1.5.1-Manual-EN.pdf) |
 
 Nomes dos controles preservam os rótulos do teclado e da tela.
 

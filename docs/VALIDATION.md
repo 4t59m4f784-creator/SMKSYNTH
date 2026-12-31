@@ -1,3 +1,11 @@
+# SMKSYNTH Companion 1.5.1
+
+A troca entre DEVICE e USB Host foi validada no SMK-37 Pro com a candidata HF1. Os 70 setores do banco foram conferidos após a atualização, e as leituras do Companion antes e depois coincidiram integralmente. A versão de distribuição usa a identificação 19697. A candidata testada usava 19696.
+
+O teste automatizado cobre 50 ciclos de troca, as duas setas, cancelamento por tempo, retomada do tráfego USB e proteção durante transferências. A primeira instalação e os pacotes Elite foram verificados em software. O Host permanece em beta. O teclado não distingue com segurança um computador em suspensão de um cabo desconectado. Só confirme com o cabo retirado.
+
+---
+
 # SMKSYNTH Companion 1.5.0
 
 O teste de bancada físico desta edição cobre a atualização no SMK-37 Pro. A instalação inicial e o Elite foram verificados em software. O USB Host continua em beta, com testes em simulador. Arranjos densos com Supersaw e DRUM-X ainda podem causar interrupções, em particular Synth Orchestra em STABLE. Para esses arranjos, use PERFORMANCE e reinicie o instrumento depois de mudar o perfil. Podem ocorrer cliques na gravação de vídeo por USB no iPhone.
