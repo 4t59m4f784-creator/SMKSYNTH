@@ -6,7 +6,7 @@ import {ui,language,bindLanguage} from './language.js?v=1.5.1';
 import {patchName,fromSession,fromBank,readFile,session,patternInfo,libraryPresets,makeFile,projectPayload,presetPayload,b64,editorDocument,factoryCatalog,instrumentCatalog,scenePreset,bytes} from './codec.js?v=1.5.1';
 import {readPreview,seedVerifiedBank} from './usb-read.js?v=1.5.1';
 import {comparison,destination} from './compare.js?v=1.5.1';
-import {previewKeyboard,resumePreview} from './preview-input.js?v=touch1';
+import {guardPreviewTouches,previewKeyboard,resumePreview} from './preview-input.js?v=keys2';
 import {phraseFor,PHRASES} from './preview.js';
 import {groupedDocuments,collectionSounds,collectionMeta} from './library-model.js?v=p12';
 import * as lib from './storage.js?v=p19';
@@ -302,8 +302,11 @@ $('audition').onclick=async()=>{try{keys.reset();const w=await ensurePreset(),p=
 $('previewStyle').onchange=()=>{keys.reset();send({t:'panic'});};
 
 const keys=previewKeyboard(ensurePreset,note,error=>status(error.message));
-for(let i=0;i<13;i++){
- const b=node('button',[1,3,6,8,10].includes(i)?'black':'',i===0?'C':i===12?'C':'');
+guardPreviewTouches($('keys'),$('presets'));
+const previewNotes=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B','C'];
+for(let i=0;i<previewNotes.length;i++){
+ const b=node('button',previewNotes[i].includes('♯')?'black':'');
+ b.setAttribute('aria-label',previewNotes[i]+(i===12?'5':'4'));
  keys.bind(b,60+i);
  $('keys').append(b);
 }

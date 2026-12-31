@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import assert from 'node:assert/strict';
 import {setTimeout as wait} from 'node:timers/promises';
-import {previewKeyboard,resumePreview} from '../web/companion/preview-input.js';
+import {guardPreviewTouches,previewKeyboard,resumePreview} from '../web/companion/preview-input.js';
 
 const gestures=new EventTarget(), ctx=new EventTarget();
 ctx.state='suspended';
@@ -71,3 +71,40 @@ keys.reset();
 assert.deepEqual(notes,[67,-67]);
 assert.deepEqual(errors,[]);
 console.log('PASS preview unlock, cold tap, stop, repeat, chord, cancel and capture loss');
+
+// iOS can select text close to a held key, or after a rapid second tap.
+const bed=new EventTarget(), presets=new EventTarget(), doc=new EventTarget(), win=new EventTarget();
+const label={}, outside={}, editable={parentElement:{closest:()=>true}};
+const selection={isCollapsed:false,anchorNode:label,focusNode:label,removeAllRanges(){this.isCollapsed=true;}};
+doc.getSelection=()=>selection;
+let active=false;
+bed.contains=node=>node===bed;
+presets.contains=node=>node===label||node===editable;
+presets.classList={add(){active=true;},remove(){active=false;}};
+guardPreviewTouches(bed,presets,doc,win);
+function gesture(type,id){
+  const ev=new Event(type,{cancelable:true});
+  ev.changedTouches=[{identifier:id}];
+  return bed.dispatchEvent(ev);
+}
+assert.equal(gesture('touchstart',1),false);
+assert.ok(active&&selection.isCollapsed);
+assert.equal(gesture('touchmove',1),false);
+gesture('touchstart',2);
+assert.equal(gesture('touchend',1),true);
+await wait(440);
+assert.ok(active);
+for(const node of [outside,editable,label]){
+  Object.assign(selection,{isCollapsed:false,anchorNode:node,focusNode:node});
+  doc.dispatchEvent(new Event('selectionchange'));
+  assert.equal(selection.isCollapsed,node===label);
+}
+gesture('touchcancel',2);
+assert.equal(presets.dispatchEvent(new Event('selectstart',{cancelable:true})),false);
+await wait(440);
+assert.ok(!active);
+assert.equal(presets.dispatchEvent(new Event('selectstart',{cancelable:true})),true);
+gesture('touchstart',3);
+win.dispatchEvent(new Event('blur'));
+assert.ok(!active);
+console.log('PASS preset selection guard, multitouch, cancellation, blur and editing');

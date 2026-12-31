@@ -33,6 +33,56 @@ export function resumePreview(ctx, events=document, timeout=10000){
  });
 }
 
+// The iOS selection recognizer may choose a nearby label even when the key
+// itself isn't selectable. Only suppress gestures that start on this keyboard.
+// Keep pointer events for notes and touchend for Web Audio activation.
+export function guardPreviewTouches(keybed,presets,doc=document,win=window){
+ const touches=new Set();
+ let guarding=false,timer;
+ const editable=el=>el?.closest?.('input,textarea,select,[contenteditable="true"]');
+ function clearSelection(){
+  if(!guarding)return;
+  const s=doc.getSelection();
+  if(!s||s.isCollapsed||editable(s.anchorNode?.parentElement)||editable(s.focusNode?.parentElement))return;
+  if(presets.contains(s.anchorNode)||presets.contains(s.focusNode))s.removeAllRanges();
+ }
+ function reset(){
+  clearTimeout(timer);
+  touches.clear();
+  guarding=false;
+  presets.classList.remove('playing-keys');
+ }
+ function prevent(e){if(e.cancelable)e.preventDefault();}
+ keybed.addEventListener('touchstart',e=>{
+  prevent(e);
+  clearTimeout(timer);
+  for(const t of e.changedTouches)touches.add(t.identifier);
+  guarding=true;
+  clearSelection();
+  presets.classList.add('playing-keys');
+ },{passive:false});
+ keybed.addEventListener('touchmove',prevent,{passive:false});
+ function release(e){
+  for(const t of e.changedTouches)touches.delete(t.identifier);
+  if(!touches.size){
+   clearSelection();
+   // WebKit may start word selection just after the second tap ends.
+   clearTimeout(timer);
+   timer=setTimeout(reset,400);
+  }
+ }
+ for(const type of ['touchend','touchcancel'])keybed.addEventListener(type,release);
+ for(const type of ['selectstart','contextmenu'])presets.addEventListener(type,e=>{
+  if(guarding&&!editable(e.target))prevent(e);
+ },true);
+ presets.addEventListener('pointerdown',e=>{
+  if(guarding&&!touches.size&&!keybed.contains(e.target))reset();
+ },true);
+ doc.addEventListener('selectionchange',clearSelection);
+ win.addEventListener('blur',reset);
+ doc.addEventListener('visibilitychange',()=>{if(doc.hidden)reset();});
+}
+
 // Each press owns its delayed note-off. Stop, cancellation and a new attack
 // on the same key invalidate the old press, including any pending startup.
 export function previewKeyboard(prepare,sendNote,onError){
