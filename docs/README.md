@@ -1,14 +1,15 @@
 # SMKSYNTH Companion 1.5.1
 
-[Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/) · [Notas da versão](RELEASE-1.5.1.md) · [Release notes](RELEASE-1.5.1.en.md)
+[Português](../README.md) · [English](README.en.md) · [Español](README.es.md)
 
-| Documento / Document | Português | English |
-|---|---|---|
-| Quick start | [Markdown](QUICKSTART.md) · [PDF](pdf/SMKSYNTH-1.5.1-Quick-Start-PT.pdf) | [Markdown](QUICKSTART.en.md) · [PDF](pdf/SMKSYNTH-1.5.1-Quick-Start-EN.pdf) |
-| Manual | [Markdown](MANUAL.md) · [PDF](pdf/SMKSYNTH-1.5.1-Manual-PT.pdf) | [Markdown](MANUAL.en.md) · [PDF](pdf/SMKSYNTH-1.5.1-Manual-EN.pdf) |
+| Idioma | Manual · PDF | A3 · PDF |
+| --- | --- | --- |
+| [Português](https://4t59m4f784-creator.github.io/SMKSYNTH/?lang=pt#documentacao) | [Manual do músico · 49 páginas](pdf/companion/SMKSYNTH-Manual-PT.pdf) | [Guia rápido ilustrado · 2 páginas](pdf/companion/SMKSYNTH-A3-PT.pdf) |
+| [English](https://4t59m4f784-creator.github.io/SMKSYNTH/?lang=en#documentacao) | [Musician’s Manual · 49 pages](pdf/companion/SMKSYNTH-Manual-EN.pdf) | [Illustrated quick guide · 2 pages](pdf/companion/SMKSYNTH-A3-EN.pdf) |
+| [Español](https://4t59m4f784-creator.github.io/SMKSYNTH/?lang=es#documentacao) | [Manual del músico · 49 páginas](pdf/companion/SMKSYNTH-Manual-ES.pdf) | [Guía rápida ilustrada · 2 páginas](pdf/companion/SMKSYNTH-A3-ES.pdf) |
 
-Nomes dos controles preservam os rótulos do teclado e da tela.
+O manual acompanha o músico do primeiro som à gravação e ao uso do Companion. Imprima o guia em A3 na horizontal. A primeira página mostra o painel e os atalhos. A segunda reúne seis mapas de pads, MIDI, Bluetooth, Wi-Fi e USB Host beta.
 
-Diagrams follow version 1.2.1 source. Control names retain keyboard and screen labels.
+[Site](https://4t59m4f784-creator.github.io/SMKSYNTH/?lang=pt#documentacao) · [Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/?lang=pt-BR) · [Notas da versão](RELEASE-1.5.1.md) · [Instalação](INSTALLATION.md) · [Compilação](BUILD.md) · [Validação](VALIDATION.md)
 
-[Instalação](INSTALLATION.md) · [Installation](INSTALLATION.en.md) · [Build PT](BUILD.md) · [Build EN](BUILD.en.md) · [Validação](VALIDATION.md) · [Validation](VALIDATION.en.md)
+Referências em texto · [Manual PT](MANUAL.md) · [Guia PT](QUICKSTART.md) · [Manual EN](MANUAL.en.md) · [Guia EN](QUICKSTART.en.md)

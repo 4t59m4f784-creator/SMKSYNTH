@@ -1,6 +1,6 @@
 # SMKSYNTH 1.5.1 - Companion - Complete manual
 
-[PDF](pdf/SMKSYNTH-1.5.1-Manual-EN.pdf) · [Português](MANUAL.md) · [English](MANUAL.en.md)
+[PDF](pdf/companion/SMKSYNTH-Manual-EN.pdf) · [Português](README.md) · [English](README.en.md) · [Español](README.es.md)
 
 Reference: firmware 1.5.1, SMK-37 Pro_19697 / SMK-37 Elite_19697.
 

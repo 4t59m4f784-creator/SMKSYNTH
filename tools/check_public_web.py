@@ -185,12 +185,23 @@ def check(site, verify_pocket_downloads=False):
             assert path.stat().st_size==pin['size'] and digest(path)==pin['sha'], f'Invalid package: {model}/{kind}'
     assert digest(site / 'simulator/obervave-voice.wasm') == release['wasm_sha256'], 'Changed simulator WASM'
     assert (site / 'simulator/factory-session.bin').read_bytes() == (ROOT / 'factory/simulator-session.bin').read_bytes(), 'Changed factory session'
+    for language in ('PT','EN','ES'):
+        for kind in ('Manual','A3'):
+            name = f'SMKSYNTH-{kind}-{language}.pdf'
+            file = site/'docs/pdf/companion'/name
+            preview = 'companion-' + kind + '-' + language + '.png'
+            assert file.read_bytes().startswith(b'%PDF-') and digest(file)==digest(ROOT/'docs/pdf/companion'/name), name
+            assert digest(site/'assets'/preview)==digest(ROOT/'docs/images'/preview), preview
+            assert name in (site/'README.md').read_text(), name
+        index = 'README.md' if language=='PT' else f'README.{language.lower()}.md'
+        assert (site/'docs'/index).is_file(), index
+    assert digest(site/'es.js')==digest(ROOT/'web/site/es.js')
     for language in ('PT', 'EN'):
         for kind in ('Quick-Start', 'Manual'):
             pdf = site / 'docs/pdf' / f'SMKSYNTH-{release.get("documentation_version", version)}-{kind}-{language}.pdf'
             assert pdf.read_bytes().startswith(b'%PDF-'), f'Missing PDF: {pdf}'
     assert (site / 'downloads' / f'SMKSYNTH-{version}-source.zip').is_file()
-    print(f'PASS: public {version} pages, PT/EN links, modules, firmware pins, frozen simulator and PDFs')
+    print(f'PASS: public {version} pages, PT/EN/ES links, modules, firmware pins, frozen simulator and PDFs')
 
 
 if __name__ == '__main__':

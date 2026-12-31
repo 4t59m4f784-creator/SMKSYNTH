@@ -1,6 +1,6 @@
 # SMKSYNTH 1.5.1 - Companion - Guia rápido
 
-[PDF](pdf/SMKSYNTH-1.5.1-Quick-Start-PT.pdf) · [Português](QUICKSTART.md) · [English](QUICKSTART.en.md)
+[PDF](pdf/companion/SMKSYNTH-A3-PT.pdf) · [Português](README.md) · [English](README.en.md) · [Español](README.es.md)
 
 Referência: firmware 1.5.1, SMK-37 Pro_19697 / SMK-37 Elite_19697.
 

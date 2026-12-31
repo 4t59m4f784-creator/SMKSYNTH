@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import {InstallService,PINS,validate,chooseOperation,readPending} from './service.js?v=release-151';
-import {applyLanguage,t} from './language.js?v=release-151';
+import {InstallService,PINS,validate,chooseOperation,readPending} from './service.js?v=docs151';
+import {applyLanguage,t} from './language.js?v=docs151';
 applyLanguage();
 const $=id=>document.getElementById(id),buffers={},lines=[];
 let service,device,selection,busy=false,ready=false;

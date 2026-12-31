@@ -1,10 +1,18 @@
 # SMKSYNTH Companion 1.5.1
 
+[Português](../README.md) · **English** · [Español](README.es.md)
+
+[English website](https://4t59m4f784-creator.github.io/SMKSYNTH/?lang=en) · [Musician’s Manual · 49 pages](pdf/companion/SMKSYNTH-Manual-EN.pdf) · [Illustrated quick guide · 2 A3 pages](pdf/companion/SMKSYNTH-A3-EN.pdf)
+
 [Open Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/?lang=en) · [Release notes](RELEASE-1.5.1.en.md) · [Install](https://4t59m4f784-creator.github.io/SMKSYNTH/install/?lang=en)
 
 **A performance instrument for the M‑VAVE SMK‑37 Pro and SMK‑37 Elite.**
 
 Its sound comes from OberVave and JIANT's DRUM-X engine. SMKSYNTH focuses on the instrument around them: persistent pad banks, instant favourite sounds, four parts, split/layer configurations, sequencing and scene recall on a compact 37-key keyboard.
+
+Print the quick guide in landscape orientation. The first sheet covers the front panel and shortcuts. The second shows six pad maps, MIDI, wireless connections, USB Host beta and Companion.
+
+[Simulator](https://4t59m4f784-creator.github.io/SMKSYNTH/simulator/?lang=en) · [Bank backup and restore](https://4t59m4f784-creator.github.io/SMKSYNTH/backup/?lang=en) · [All languages](README.md)
 
 ## MIDI keyboard input
 
@@ -29,15 +37,6 @@ The Companion library includes 57 Amber 37 inspired presets, five Endless patter
 OberVave/Dinghy: zvenson. JIANT/DRUM-X: Juan Ignacio Antonucci and contributors. Felucca: Leo Kuroshita/Hügelton Instruments. SLOOP: isod89. SMK port/tools: M. Geisler/genkigenki and contributors. SMKSYNTH direction, examples and hardware validation: Marcus Padrini. Technical proposals, adaptation code, tools and documentation: developed with ChatGPT / OpenAI under his direction. GPL-3.0-only; [LICENSE](../LICENSE), [CREDITS](../CREDITS.md), [LICENSING](../LICENSING.md).
 
 [Installation and recovery](INSTALLATION.en.md) · [User guide](USER_GUIDE.en.md) · [Build](BUILD.en.md) · [Validation](VALIDATION.en.md) · [Downloads](https://github.com/4t59m4f784-creator/SMKSYNTH/releases/tag/v1.5.1)
-
-## Documentation
-
-| Document | English | Português |
-|---|---|---|
-| Quick start | [Read](QUICKSTART.en.md) · [PDF](pdf/SMKSYNTH-1.5.1-Quick-Start-EN.pdf) | [Ler](QUICKSTART.md) · [PDF](pdf/SMKSYNTH-1.5.1-Quick-Start-PT.pdf) |
-| Complete manual | [Read](MANUAL.en.md) · [PDF](pdf/SMKSYNTH-1.5.1-Manual-EN.pdf) | [Ler](MANUAL.md) · [PDF](pdf/SMKSYNTH-1.5.1-Manual-PT.pdf) |
-
-Verified pad, button, knob and fader maps, recording, scenes, effects, MIDI, saving and backup.
 
 ## SUPER / Supersaw
 

@@ -23,3 +23,16 @@ for(const name of ['site','install','backup','simulator']){
 }
 for(const doc of ['INSTALLATION','USER_GUIDE','BUILD','VALIDATION'])assert.ok(fs.statSync(`docs/${doc}.en.md`).size>1000);
 console.log('PASS: PT/EN messages, safety confirmations, protocol identifiers, language hooks and English guides');
+
+const esEnv = {window:{confirm:s=>s},document:{documentElement:{},readyState:'loading',addEventListener(){}},location:{search:'?lang=es'},URLSearchParams,URL};
+vm.runInNewContext(fs.readFileSync('web/site/es.js','utf8'),esEnv);
+vm.runInNewContext(source,esEnv);
+assert.equal(esEnv.document.documentElement.lang,'es');
+for(const [pt,es] of [
+ ['Conectar e consultar','Conectar e identificar'],
+ ['Exportação não concluída: Sessão indisponível ou expirada.','Exportación incompleta: Sesión no disponible o caducada.'],
+ ['Digite RESTAURAR para habilitar a confirmação','Escribe RESTAURAR para habilitar la confirmación'],
+ ['Retomar instalação interrompida da 1.5.0','Reanudar la instalación interrumpida de 1.5.0'],
+ ['SMK-37 Pro_19697','SMK-37 Pro_19697'],['RESTAURAR','RESTAURAR']
+])assert.equal(esEnv.window.smksynthText(pt),es);
+console.log('PASS: Spanish recovery messages, installer and confirmation words');

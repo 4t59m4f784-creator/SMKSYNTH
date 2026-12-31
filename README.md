@@ -1,21 +1,24 @@
 # SMKSYNTH
 
+**Português** · [English](docs/README.en.md) · [Español](docs/README.es.md)
+
 **SMKSYNTH Companion 1.5.1** para SMK-37 Pro e Elite. Compare e grave timbres, organize os 16 patterns e explore 57 sons inspirados no Amber 37. No teclado, transpose global, atalho Synth/MIDI e USB Host em beta.
 
-[Abrir Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/?lang=pt-BR) · [Notas da versão](docs/RELEASE-1.5.1.md) · [English](docs/RELEASE-1.5.1.en.md)
+[Abrir Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/?lang=pt-BR) · [Notas da versão](docs/RELEASE-1.5.1.md)
 
 **SMK‑37 Pro e SMK‑37 Elite como instrumentos de performance.**
 
-[Site e instalação](https://4t59m4f784-creator.github.io/SMKSYNTH/) · [Simulador](https://4t59m4f784-creator.github.io/SMKSYNTH/simulator/) · [Backup e restauração](https://4t59m4f784-creator.github.io/SMKSYNTH/backup/) · [Instalação](docs/INSTALLATION.md) · [English](docs/README.en.md)
+[Site e instalação](https://4t59m4f784-creator.github.io/SMKSYNTH/?lang=pt) · [Simulador](https://4t59m4f784-creator.github.io/SMKSYNTH/simulator/?lang=pt) · [Backup e restauração](https://4t59m4f784-creator.github.io/SMKSYNTH/backup/?lang=pt) · [Instalação](docs/INSTALLATION.md)
 
 ## Documentação
 
-| Documento | Português | English |
-|---|---|---|
-| Quick start | [Ler](docs/QUICKSTART.md) · [PDF](docs/pdf/SMKSYNTH-1.5.1-Quick-Start-PT.pdf) | [Read](docs/QUICKSTART.en.md) · [PDF](docs/pdf/SMKSYNTH-1.5.1-Quick-Start-EN.pdf) |
-| Manual completo | [Ler](docs/MANUAL.md) · [PDF](docs/pdf/SMKSYNTH-1.5.1-Manual-PT.pdf) | [Read](docs/MANUAL.en.md) · [PDF](docs/pdf/SMKSYNTH-1.5.1-Manual-EN.pdf) |
+| Idioma | Manual · PDF | A3 · PDF |
+| --- | --- | --- |
+| [Português](https://4t59m4f784-creator.github.io/SMKSYNTH/?lang=pt#documentacao) | [Manual do músico · 49 páginas](docs/pdf/companion/SMKSYNTH-Manual-PT.pdf) | [Guia rápido ilustrado · 2 páginas](docs/pdf/companion/SMKSYNTH-A3-PT.pdf) |
+| [English](https://4t59m4f784-creator.github.io/SMKSYNTH/?lang=en#documentacao) | [Musician’s Manual · 49 pages](docs/pdf/companion/SMKSYNTH-Manual-EN.pdf) | [Illustrated quick guide · 2 pages](docs/pdf/companion/SMKSYNTH-A3-EN.pdf) |
+| [Español](https://4t59m4f784-creator.github.io/SMKSYNTH/?lang=es#documentacao) | [Manual del músico · 49 páginas](docs/pdf/companion/SMKSYNTH-Manual-ES.pdf) | [Guía rápida ilustrada · 2 páginas](docs/pdf/companion/SMKSYNTH-A3-ES.pdf) |
 
-Mapas de pads, botões, knobs e faders; gravação, cenas, efeitos, MIDI, salvamento e backup. Inclui instruções para o Companion e o USB Host beta.0.
+Mapas de pads, botões, knobs e faders; gravação, cenas, efeitos, MIDI, salvamento e backup. Inclui instruções para o Companion e o USB Host beta.
 
 Do ponto de vista sonoro, o SMKSYNTH é o casamento do excelente sintetizador [OberVave](https://github.com/zvenson/obervave) com a engine DRUM-X do também excelente [JIANT](https://github.com/juanjiant-bit/JIANT).
 
@@ -84,7 +87,7 @@ Drum Pads usam violeta em repouso e branco no toque ou nos hits da sequência. T
 
 ## Instalação e atualização
 
-No [instalador público](https://4t59m4f784-creator.github.io/SMKSYNTH/install/), escolha **Atualizar** se já usa uma versão pública anterior ou experimental compatível. O banco salvo é preservado. Exporte um backup antes e aguarde a identidade final `SMK-37 Pro_19697` ou `SMK-37 Elite_19697`.
+No [instalador público](https://4t59m4f784-creator.github.io/SMKSYNTH/install/?lang=pt), escolha **Atualizar** se já usa uma versão pública anterior ou experimental compatível. O banco salvo é preservado. Exporte um backup antes e aguarde a identidade final `SMK-37 Pro_19697` ou `SMK-37 Elite_19697`.
 
 Para **Instalar** pela primeira vez, use a V016 oficial do modelo conectado (`SMK-37 Pro_016` ou `SMK-37 Elite_016`). Essa opção inicializa o banco com cinco patterns e oito favoritos. O instalador seleciona automaticamente o pacote Pro ou Elite. Use Chrome/Edge no computador, cabo USB de dados e alimentação estável. Firmware oficial M-VAVE não é redistribuído aqui.
 

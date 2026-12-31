@@ -4,14 +4,25 @@ const translations = {"SMK-37 Pro e Elite: versão oficial 1.3.0 e versões ante
 translations["1.3.1 · Correção de estabilidade nas trocas de patterns e no primeiro ataque."] = "1.3.1 · Stability fix for pattern changes and first-note attacks.";
 translations["O firmware é gratuito. O apoio é opcional."] = "The firmware is free. Support is optional.";
 translations["Pague um café"] = "Buy me a coffee";
+translations['Fontes 1.5.1 →']='Source 1.5.1 →';
+translations['SMKSYNTH 1.5.1 · Companion para SMK-37 Pro e Elite.']='SMKSYNTH 1.5.1 · Companion for SMK-37 Pro and Elite.';
+translations['Selecione um arquivo de backup compatível.']='Select a compatible backup file.';
+const languages=window.smksynthSpanish ? ['pt','en','es'] : ['pt','en'];
 let lang = new URLSearchParams(location.search).get('lang');
-if (!['pt','en'].includes(lang)) { try { lang=localStorage.getItem('smksynth-language'); } catch {} }
-lang=lang==='en'?'en':'pt';
+if (lang==='pt-BR') lang='pt';
+if (!languages.includes(lang)) { try { lang=localStorage.getItem('smksynth-language'); } catch {} }
+if (!languages.includes(lang)) lang='pt';
 try {localStorage.setItem('smksynth-language',lang)} catch {}
-document.documentElement.lang=lang==='en'?'en':'pt-BR';
-const fragments=Object.keys(translations).sort((a,b)=>b.length-a.length);
+document.documentElement.lang=lang==='pt'?'pt-BR':lang;
+const copy = lang==='es' ? window.smksynthSpanish : translations;
+const messages=lang==='es' ? window.smksynthMessages : copy;
+const fragments=Object.keys(messages).sort((a,b)=>b.length-a.length);
 const pattern=new RegExp(fragments.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
-function translate(s){if(lang!=='en')return s;return translations[s]??s.replace(pattern,m=>translations[m]);}
+function translate(s){if(lang==='pt')return s;
+ const key=s.trim();
+ if(Object.hasOwn(copy,s))return copy[s];
+ if(Object.hasOwn(copy,key))return s.replace(key,()=>copy[key]);
+ return s.replace(pattern,m=>messages[m]);}
 window.smksynthText=translate;
 const nativeConfirm=window.confirm.bind(window);window.confirm=s=>nativeConfirm(translate(s));
 const seen=new WeakMap();
@@ -20,19 +31,38 @@ function visit(root){
  if(root.nodeType!==Node.ELEMENT_NODE&&root.nodeType!==Node.DOCUMENT_NODE)return;
  if(root.nodeType===Node.ELEMENT_NODE){
   for(const a of ['aria-label','title','alt','placeholder'])if(root.hasAttribute(a)){const v=root.getAttribute(a),t=translate(v);if(v!==t)root.setAttribute(a,t);}
-  if(root.tagName==='A'&&lang==='en'){
+  if(root.tagName==='A'&&lang==='en'&&!root.dataset.localized){
    const href=root.getAttribute('href');if(href&&href.includes('docs/')&&href.endsWith('.md')&&!href.includes('.en.md'))root.setAttribute('href',href.replace('.md','.en.md'));
   }
  }
  for(const child of [...root.childNodes])visit(child);
 }
 function init(){
- document.querySelectorAll('[data-pt][data-en]').forEach(e=>e.textContent=e.dataset[lang]);
- for(const a of document.querySelectorAll('a[href^="companion/"]'))a.href='companion/?lang='+lang+a.hash;
- if(lang==='en')for(const i of document.querySelectorAll('img[src$="companion-library-pt.png"]'))i.src='assets/companion-library-en.png';
+ document.querySelectorAll('[data-pt][data-en]').forEach(e=>e.textContent=e.dataset[lang]??translate(e.dataset.pt));
+ for(const a of document.querySelectorAll('a[href]')){
+   const href=a.getAttribute('href');
+   if(a.dataset.book){
+     a.href=href.replace('-PT.pdf','-'+lang.toUpperCase()+'.pdf');
+     a.hreflang=document.documentElement.lang;
+     const img=a.querySelector('img');
+     if(img)img.src=img.getAttribute('src').replace('-PT.png','-'+lang.toUpperCase()+'.png');
+   }else if(/^(?:[.][.]\/)?(?:install|backup|simulator|companion)\/(?:#.*)?$/.test(href)){
+     const target=href.includes('companion/')&&lang==='es'?'en':lang;
+     a.href=href.split('#')[0]+'?lang='+target+a.hash;
+   }else if(href==='../'||href==='./'){
+     a.href=href+'?lang='+lang;
+   }else if(href.includes('/SMKSYNTH/tree/main')&&lang!=='pt'){
+     a.href=href.replace('/tree/main','/blob/main/docs/README.'+lang+'.md');
+     a.dataset.localized='1';
+   }else if(lang!=='pt'&&/docs\/(README|RELEASE-[0-9.]+|VALIDATION|INSTALLATION)\.md$/.test(href)){
+     a.href=href.slice(0,-3)+'.'+lang+'.md';
+     a.dataset.localized='1';
+   }
+ }
+ if(lang!=='pt')for(const i of document.querySelectorAll('img[src$="companion-library-pt.png"]'))i.src='assets/companion-library-en.png';
  visit(document);
- const bar=document.createElement('nav');bar.setAttribute('aria-label','Language / Idioma');bar.style.cssText='padding:8px 24px;text-align:right;font:14px system-ui;background:#101827;color:#e5edf9';
- const base=new URL(location.href);bar.innerHTML=['pt','en'].map(l=>{const u=new URL(base);u.searchParams.set('lang',l);return `<a href="${u.pathname+u.search+u.hash}" lang="${l}" ${lang===l?'aria-current="true"':''} style="color:${lang===l?'#fff':'#8cc8ff'};margin-left:16px">${l.toUpperCase()}</a>`}).join('');document.body.prepend(bar);
+ const bar=document.createElement('nav');bar.setAttribute('aria-label','Language / Idioma');bar.style.cssText='display:flex;justify-content:flex-end;gap:4px;padding:8px 24px;text-align:right;font:14px system-ui;background:#101827;color:#e5edf9';
+ const base=new URL(location.href);bar.innerHTML=languages.map(l=>{const u=new URL(base);u.searchParams.set('lang',l);return `<a href="${u.pathname+u.search+u.hash}" lang="${l}" ${lang===l?'aria-current="page"':''} style="color:${lang===l?'#fff':'#8cc8ff'};padding:6px 10px;font-weight:600">${l.toUpperCase()}</a>`}).join('');document.body.prepend(bar);
  const observer=new MutationObserver(records=>{for(const m of records){if(m.type==='characterData')visit(m.target);else if(m.type==='attributes')visit(m.target);else for(const n of m.addedNodes)visit(n);}});
  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','alt','placeholder']});
  document.title=translate(document.title);
