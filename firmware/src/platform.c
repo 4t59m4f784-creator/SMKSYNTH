@@ -119,6 +119,10 @@ static volatile uint32_t fm1_ms;                /* milliseconds since power-on (
 #if BOARD_SMK37 && FELUCCA_UART
 #error "BOARD_SMK37: no UART MIDI IN (RX on PH8, a key-matrix row on the SMK)"
 #endif
+#if BOARD_SMK37 && defined(OBV_WIRELESS_MIDI) && OBV_DUAL_CORE
+#define SMK_HOST 1
+static void smkh_clock_block(void);
+#endif
 #include "usb.c"
 #if BOARD_SMK37
 #include "smk_uart_tx.h"
@@ -183,8 +187,18 @@ static int ota_prog(uint32_t off, const void *p, uint32_t n)
     return fl_write(off, p, n);
 }
 static int ota_fread(uint32_t off, void *p, uint32_t n) { return st_read(off, p, n); }
+#if SMK_COMPANION_C1
+#include "smk_c1_screen.h"
+#endif
 static void ota_show(uint32_t step, int32_t code)
 {
+#if SMK_COMPANION_C1
+    static const char *const phases[]={"","PACKAGE","CHECK HEADER","LOAD INSTALLER","CONFIRM","STARTING"};
+    if(recovery_active)return;
+    if(step==1 || step>=6)c1_screen("FIRMWARE",step==1?"PACKAGE":code==1?"DRY RUN OK":"FAILED");
+    else ldr_say("FIRMWARE",phases[step]);
+    if(step<=5)c1_progress(step,5);
+#else
 #if BOARD_SMK37   /* step 5 stays on screen while the loader writes the flash: say so */
     static const char *const STEP[] = {"", "PACKAGE", "CHECK HEAD", "LOADER", "CONFIRM", "UPDATING..."};
 #else
@@ -197,6 +211,7 @@ static void ota_show(uint32_t step, int32_t code)
         draw_text_box(0, 124, 240, &FONT_S, STEP[step < 6u ? step : 0], C_WHITE, 1);
     else
         draw_text_box(0, 124, 240, &FONT_S, code == 1 ? "DRY RUN OK" : "FAILED", C_WHITE, 1);
+#endif
 }
 static void ota_commit(const uint8_t *parm)
 {
@@ -220,11 +235,12 @@ static uint32_t crc32(const uint8_t *p, uint32_t n)
     }
     return ~c;
 }
+static uint8_t sector_scratch[SETTINGS_MAX];
 static int sector_load(uint32_t at, void *p, uint32_t n)   /* 0: loaded; else p is untouched */
 {
-    static uint8_t buf[SETTINGS_MAX];
+    uint8_t *buf=sector_scratch;
     uint32_t h[3];
-    if (!flash_ok || n > sizeof buf || st_read(at, h, sizeof h) || h[0] != SETTINGS_MAGIC || h[1] != n)
+    if (!flash_ok || n > sizeof sector_scratch || st_read(at, h, sizeof h) || h[0] != SETTINGS_MAGIC || h[1] != n)
         return -1;
     if (st_read(at + sizeof h, buf, n) || crc32(buf, n) != h[2])
         return -1;
@@ -436,11 +452,12 @@ void fm1_timer5_irq(void)
     return;
 #endif
     if (in_audio) {
-        if (usb_due)
-            UAC_ONLY(uac_service());
-#if OBV_DUAL_CORE
-        dp_nested+=fm1_ticks()-t0;
+        if (usb_due) {
+#ifdef SMK_HOST
+            if(uh.on){if(uh.run&&uh.out_mps&&!uh.line_idle)uh_tx_poll();}else
 #endif
+            UAC_ONLY(uac_service());
+        }
         return;
     }
     if (owed & 1u)
@@ -462,15 +479,9 @@ static void app_main(void);
 static unsigned app_load_audio_core_preference(void);
 #endif
 
-#if OBV_DUAL_CORE
-static volatile uint32_t dc_irq_peak_ticks,dc_irq_overruns,dc_clips;
-#endif
 void fm1_alnk0_irq(void)                       /* via isr_alnk0 (hal/fm1_isr.S) */
 {
     uint8_t p;
-#if OBV_DUAL_CORE
-    uint32_t dc_t0,dc_n0;dp_stamp(&dc_t0,&dc_n0);
-#endif
     in_audio = 1;
     p = fm1_audio_pending();
     fm1_audio_ack_aux(p);
@@ -484,13 +495,13 @@ void fm1_alnk0_irq(void)                       /* via isr_alnk0 (hal/fm1_isr.S) 
 #endif
         for (i = 0; i < HALF_WORDS; i++)
             o[i] = 0;
+#ifdef SMK_HOST
+        if(uh.run&&uh.out_mps&&(host_out&1u))smkh_clock_block();
+#endif
         UAC_ONLY(uac_render_start());
         app_audio(o, HALF_FRAMES);
         for (i = 0; i < HALF_WORDS; i++) {
             int32_t v = (o[i] * master_q12) >> 12;
-#if OBV_DUAL_CORE
-            if(DP_RECORD&&(v>32767||v< -32767))dc_clips++;
-#endif
             o[i] = v > 32767 ? 32767 : v < -32767 ? -32767 : v;
         }
         for (b = 0; b < HALF_FRAMES; b += 32u)
@@ -501,14 +512,6 @@ void fm1_alnk0_irq(void)                       /* via isr_alnk0 (hal/fm1_isr.S) 
         fm1_audio_ack_half();
 #endif
     }
-#if OBV_DUAL_CORE
-    if((p&FM1_AUDIO_HALF)&&DP_RECORD){uint32_t end,nested;dp_stamp(&end,&nested);
-        uint32_t dt=end-dc_t0;
-        dp_half(dt,nested-dc_n0);
-        if(dt>dc_irq_peak_ticks)dc_irq_peak_ticks=dt;
-        if(dt>HALF_FRAMES*544u)dc_irq_overruns++;
-    }
-#endif
     in_audio = 0;
 }
 extern void isr_alnk0(void);
@@ -525,6 +528,11 @@ static void platform_poll(void)
     static int32_t knob_avg = 512 * 16;
     int32_t a;
     fm1_wdt_feed();
+#ifdef SMK_HOST
+    if(!uh.on&&uh.want&&(usb.config||usb.ota_req||usb.uboot_req||sx_collect||sx_ready||sx_busy))
+        usb_host_switch(0);
+    if(uh.on||uh.want)usb_host_task(fm1_ms);else
+#endif
     usb_retry(fm1_ms);
 #if OBV_VOICE_HW
     if(b2_reboot_at&&(int32_t)(fm1_ms-b2_reboot_at)>=0)fm1_reboot();
@@ -630,6 +638,9 @@ void fm1_cstart(void)
 #endif
 #if OBV_VOICE_HW
     if(flash_ok)b2_scan();
+#if SMK_COMPANION_C3
+    if(flash_ok&&!b2_pending&&c3_replay())flash_ok=0;
+#endif
     if(!b2_pending){if(boot_mode==BOOT_ROM)fm1_enter_uboot();if(boot_mode==BOOT_RECOVERY||recovery_key())recovery_main();}
 #endif
     ota_boot_cleanup();

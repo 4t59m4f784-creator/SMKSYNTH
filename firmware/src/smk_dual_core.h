@@ -32,23 +32,19 @@ static volatile uint8_t dc_enabled=1;
 #else
 #define DC_ENABLED() 1
 #endif
-static volatile uint32_t dc_jobs,dc_fallbacks,dc_worker_peak_ticks,dc_wait_peak_ticks;
 static struct {
     voice_t voice[NV];
     super_state_t super[NV];
     super_plain_state_t plain[NV];
     int32_t out[NV][2u*CTL];
-    uint32_t ticks;
 } dc_work DC_POOL;
 static void dc_worker(uint32_t mask)
 {
-    uint32_t t0=DC_TICKS();
     for(unsigned v=0;v<NV;v++)if(mask&(1u<<v)){
         memset(dc_work.out[v],0,sizeof dc_work.out[v]);
         voice_render_state(&dc_work.voice[v],&pt[dc_work.voice[v].part],
             &dc_work.super[v],&dc_work.plain[v],dc_work.out[v]);
     }
-    dc_work.ticks=DC_TICKS()-t0;
 }
 /* may_alias allows aligned word copies of object representations without
  * strict-aliasing UB. Unaligned ends safely use the original byte path. */
@@ -94,24 +90,22 @@ static uint32_t dc_begin(uint32_t active)
         }
     }
     dp_end(DP_COPY);
-    if(!DC_RUN(dc_worker,mask)){if(DP_RECORD)dc_fallbacks++;return 0;}
-    if(DP_RECORD)dc_jobs++;return mask;
+    if(!DC_RUN(dc_worker,mask)){return 0;}
+    return mask;
 }
 static uint32_t dc_finish(uint32_t mask,int32_t buses[NPART][2u*HALF_FRAMES],uint32_t b)
 {
-    uint32_t t0;if(!mask)return 0;
-    t0=DC_TICKS();dp_begin(DP_WAIT);
+    if(!mask)return 0;
+    dp_begin(DP_WAIT);
     if(DC_WAIT()!=0){
-        dp_end(DP_WAIT);if(DP_RECORD)dc_fallbacks++;
+        dp_end(DP_WAIT);
         for(unsigned v=0;v<NV;v++)if(mask&(1u<<v)){
             unsigned slot=dc_super(v)?DP_SUPER:DP_ANALOG;
             dp_begin(slot);voice_render(&vc[v],buses[vc[v].part]+2u*b);dp_end(slot);
         }
         return 0;
     }
-    dp_end(DP_WAIT);uint32_t wait=DC_TICKS()-t0;
-    if(DP_RECORD&&wait>dc_wait_peak_ticks)dc_wait_peak_ticks=wait;
-    if(DP_RECORD&&dc_work.ticks>dc_worker_peak_ticks)dc_worker_peak_ticks=dc_work.ticks;
+    dp_end(DP_WAIT);
     dp_begin(DP_COPY);
     for(unsigned v=0;v<NV;v++)if(mask&(1u<<v)){
         dc_copy(&vc[v],&dc_work.voice[v],sizeof vc[v]);

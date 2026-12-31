@@ -1,3 +1,13 @@
+# Compilar o SMKSYNTH Companion 1.5.0
+
+[Instruções de compilação](BUILD-COMPANION.md)
+
+## Histórico da compilação 1.2.1
+
+As instruções abaixo são da versão antiga. Para a 1.5.0, use o guia acima.
+
+---
+
 # Build reproduzível
 
 Firmware: SMKSYNTH 1.2.1 / `SMK-37 Pro_19653`. Base musical/interface: Endless MIDI A, commit `11d0aa566c079342d7a33fc3e7b382e64f92104e`. O código de síntese, sequenciador, interface e formatos dessa base foi preservado.

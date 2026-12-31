@@ -32,3 +32,7 @@ SMK-37 UART1 TX hardware driver adapted from `nzimas/tonitor-smk37/firmware/hal/
 DC1 experimental dual-core transport: Juan Ignacio Antonucci (JIANT), GPL-3.0-only, pinned `da8baa1eed7c4e75f1ed9bcf433797b3aeace107`. The transport's startup/fault containment builds on Melodee (keremimo) and fm1-x0x (charlesvestal). DRUM-X transactional snapshots, scheduling and diagnostics are SMKSYNTH adaptations. No clock change or Jazzy load governor is included.
 
 Wireless MIDI uses the native radio stacks from **fm1-base** (Charles Vestal and contributors) and **felucca-bsp**, including Wi-Fi and Bluetooth contributions from **Henri David / Optimist**. See [the pinned sources and build guide](docs/BUILD-WIRELESS-MIDI.md) for component attribution and licences.
+
+## SMKSYNTH Companion
+
+Musical direction, collections, patterns and testing by Marcus Padrini. The Amber 37 collection recreates sounds inspired by his Amber 37 factory bank for the SMKSYNTH engine. OpenAI tools assisted with engineering, testing and documentation. See [NOTICE](NOTICE) for USB Host contributions from the Melodee and Felucca BSP projects. Existing credits and licenses for OberVave, JIANT, the wireless stack and other components remain in effect.

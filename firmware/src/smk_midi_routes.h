@@ -14,7 +14,7 @@ static volatile uint32_t mout_used_channels, mout_epoch;
 static volatile uint32_t mout_base; /* zero based, 0..12; OMNI receives, TX 1..4 */
 static uint16_t mout_owner[MOUT_SOURCES][4][128];
 static uint8_t mout_refs[16][128];
-static uint8_t mout_seq_vel[4][128];
+static uint8_t mout_vel[MOUT_SOURCES][4][128] __attribute__((section(".pool")));
 static uint32_t mout_drum_due[4][8];
 static uint8_t mout_drum_note[4][8];
 static unsigned midi_input_active,mout_suppress;
@@ -34,18 +34,22 @@ static void mout_off(unsigned p,unsigned n,unsigned source)
     unsigned ch=(wire>>7)&15u,pitch=wire&127u;
     if(mout_refs[ch][pitch]&&!--mout_refs[ch][pitch])mout_emit(0x80u|ch,pitch,0);
 }
-static void mout_on(unsigned p,unsigned n,unsigned vel,unsigned source,int transpose)
+static void mout_on_channel(unsigned p,unsigned n,unsigned vel,unsigned source,int transpose,unsigned channel)
 {
     if(mout_blocked||mout_suppress)return;
-    uint16_t wire=(uint16_t)(0x8000u|(mout_channel(p)<<7)|(unsigned)clampi((int)n+transpose,0,127));
+    uint16_t wire=(uint16_t)(0x8000u|(channel<<7)|(unsigned)clampi((int)n+transpose,0,127));
     if(mout_owner[source][p][n])mout_off(p,n,source);
     unsigned ch=(wire>>7)&15u,pitch=wire&127u;
     if(mout_refs[ch][pitch]==255u){mout_fault=mout_blocked=1;return;}
     unsigned shared=mout_refs[ch][pitch]++;
     mout_used_channels|=1u<<ch;
     mout_owner[source][p][n]=wire;
-    if(source==MOUT_SEQ)mout_seq_vel[p][n]=(uint8_t)vel;
+    mout_vel[source][p][n]=(uint8_t)vel;
     if(!shared)mout_emit(0x90u|((wire>>7)&15u),wire&127u,vel);
+}
+static void mout_on(unsigned p,unsigned n,unsigned vel,unsigned source,int transpose)
+{
+    mout_on_channel(p,n,vel,source,transpose,mout_channel(p));
 }
 static void mout_part_off(unsigned p)
 {

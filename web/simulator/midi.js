@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Input only: no MIDI outputs, SysEx, program changes or external transport.
 export class MidiInputController {
-  constructor({navigator,secureContext,send,isRunning,isListening=()=>true,onPorts=()=>{},onStatus=()=>{},onNote=()=>{},onWheel=()=>{}}){
-    Object.assign(this,{navigator,secureContext,send,isRunning,isListening,onPorts,onStatus,onNote,onWheel});
+  constructor({navigator,secureContext,send,isRunning,isListening=()=>true,onPorts=()=>{},onStatus=()=>{},onNote=()=>{},onWheel=()=>{},onModulation=null}){
+    Object.assign(this,{navigator,secureContext,send,isRunning,isListening,onPorts,onStatus,onNote,onWheel,onModulation});
     this.access=null;this.input=null;this.selectedId='';this.generation=0;this.notes=new Map();this.request=null;
   }
   async connect(){
@@ -58,6 +58,7 @@ export class MidiInputController {
       this.send({t:'midi',st:kind===0x90&&d2?st:0x80|ch,d1,d2:kind===0x90&&d2?d2:0});
     }else if(kind===0xe0){this.send({t:'midi',st,d1,d2});this.onWheel('pitch',d1|(d2<<7));}
     else if(kind===0xb0&&d1===1){
+      if(this.onModulation)return this.onModulation(d2);
       // The firmware reads modulation from the SMK wheel ADC, rather than CC1.
       const raw=620-Math.round(d2*320/127);this.send({t:'wheel',w:1,v:raw});this.onWheel('mod',raw);
     }else if(kind===0xb0&&[64,120,123].includes(d1)){
@@ -72,6 +73,8 @@ export class MidiInputController {
       this.send({t:'midi',st:0xb0|ch,d1:64,d2:0});
       this.send({t:'midi',st:0xe0|ch,d1:0,d2:64});
     }
-    this.send({t:'wheel',w:1,v:620});this.send({t:'panic'});this.onWheel('pitch',8192);this.onWheel('mod',620);
+    if(this.onModulation)this.onModulation(0);
+    else{this.send({t:'wheel',w:1,v:620});this.onWheel('mod',620);}
+    this.send({t:'panic'});this.onWheel('pitch',8192);
   }
 }

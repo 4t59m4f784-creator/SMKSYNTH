@@ -108,10 +108,10 @@ def check(site, verify_pocket_downloads=False):
         if folder in ('', 'install'):
             origin='https://4t59m4f784-creator.github.io/SMKSYNTH/'
             assert parser.meta['og:url']==origin+('install/' if folder else '')
-            assert parser.meta['og:image']==origin+'assets/smksynth-social-wireless-midi-143.png'
+            assert parser.meta['og:image']==origin+'assets/smksynth-social-companion-150.png'
             assert parser.meta['og:image:width']=='1200' and parser.meta['og:image:height']=='630'
             assert parser.meta['twitter:card']=='summary_large_image'
-            card=(site/'assets/smksynth-social-wireless-midi-143.png').read_bytes()
+            card=(site/'assets/smksynth-social-companion-150.png').read_bytes()
             assert card[:8]==b'\x89PNG\r\n\x1a\n' and int.from_bytes(card[16:20],'big')==1200 and int.from_bytes(card[20:24],'big')==630
         if folder == '':
             embeds = re.findall(r'youtube(?:-nocookie)?\.com/embed/([A-Za-z0-9_-]+)', html)
@@ -162,12 +162,18 @@ def check(site, verify_pocket_downloads=False):
     for link in parser.links:
         dependency(elite, link)
 
-    for folder in ('install', 'install-elite', 'backup', 'simulator'):
+    for folder in ('install', 'install-elite', 'backup', 'simulator', 'companion'):
         for script in (site / folder).glob('*.js'):
             for link in re.findall(r'''(?:from\s*|fetch\(|addModule\(|new URL\()\s*['"]([^'"]+)['"]''', script.read_text()):
                 dependency(script, link)
 
     assert (site / 'i18n.js').read_bytes() == (ROOT / 'web/site/i18n.js').read_bytes()
+    comp=site/'companion'
+    for f in (ROOT/'web/companion').rglob('*'):
+        if f.is_file() and not f.name.startswith('.'):
+            assert digest(comp/f.relative_to(ROOT/'web/companion')) == digest(f), f'Missing Companion file {f}'
+    for name in ('index.html','install/index.html'):
+        assert 'companion/' in (site/name).read_text()
     pins = json.loads((site / 'install/manifest.json').read_text())
     assert set(pins)=={'pro','elite'}
     for model, config in pins.items():

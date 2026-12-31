@@ -14,7 +14,7 @@ const oldResume = {model:'pro', kind:'update', source:'SMK-37 Pro_19668', sha:V1
 assert.equal(version140Operation(oldLoader,oldResume).mode,'resume');
 assert.throws(() => chooseOperation(oldLoader,oldResume));
 for (const [model, config] of Object.entries(PINS)) {
-    const target = config.model + '_19684';
+    const target = config.model + '_19696';
     for (const kind of ['release', 'update']) {
         const pin = config[kind];
         const pkg = await validate(readFileSync(new URL('../web/install/' + pin.url, import.meta.url)), model, kind);
@@ -32,4 +32,9 @@ for (const origin of ['19669','19673','19674','19675','19676','19677','19678','1
 }
 assert.throws(() => chooseOperation({model:'SMK-37 Elite',text:'SMK-37 Elite_19681'}));
 assert.equal(oldOperation({model:'SMK-37 Pro',text:'SMK-37 Pro_016'}).kind, 'release');
-console.log('PASS Wireless MIDI and legacy installer package identities, checksums, CRCs and resume routing.');
+console.log('PASS Companion and legacy installer package identities, checksums, CRCs and resume routing.');
+
+for(const model of ['SMK-37 Pro','SMK-37 Elite']){
+ for(const version of ['19684','19696'])assert.equal(chooseOperation({model,text:model+'_'+version}).kind,'update');
+}
+assert.throws(()=>chooseOperation({model:'SMK-37 Elite',text:'SMK-37 Elite_19845'}));

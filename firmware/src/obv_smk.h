@@ -122,7 +122,10 @@ static void smk_seq_pad_event(int32_t e,uint32_t *dirty)
 }
 
 static uint8_t drum_pad_part[8],drum_pad_channel[8],drum_pad_down[8];
-static int smk_drums_hits(void){return obv_drums_selected()&&(pf_bank()==4u||(!layer&&pf_bank()==1u&&drum_grid_shown()&&rec));}
+static int smk_drums_visible(unsigned overlay){return obv_drums_selected()&&(pf_bank()==4u||(pf_bank()==1u&&drum_grid_visible(overlay)&&rec));}
+#ifdef OBV_HOST
+static int smk_drums_hits(void){return smk_drums_visible(layer);}
+#endif
 /* Same audio-owned timestamps as ui_drum_hits: reflects live, MIDI and sequence hits. */
 static uint16_t drum_pad_led(uint32_t p){
  if(p>=8u||!obv_drums_selected())return 0;
@@ -364,8 +367,12 @@ static uint16_t smk_dim(uint16_t c, uint32_t k)   /* c * k / 256 */
 {
     return blend565(0, c, k);
 }
-static void smk_leds(void)
+static int smk_leds(void)
 {
+    /* Leave the running bank live until the held view opens. Pad input still
+       sees the real layer and sets layer_used immediately for shortcuts. */
+    const int pending = layer_view_pending(fm1_ms);
+    const unsigned overlay = pending ? L_NONE : layer;
     uint32_t t = seq_trk, len = pat.trk[t].len, w0 = seq_pg[t] * 16u, ph = len ? ui_seq_pos[t] % len : 0u, p;
     uint16_t tc = C_TRKC[t % NTRK];
     for (p = 0; p < 16u; p++) {
@@ -383,17 +390,17 @@ static void smk_leds(void)
             else if (!(p & 3u)) c = smk_dim(tc, t ? 8u : 16u);           /* beats 1 5 9 13 glow */
         }
         if(pf_bank()==0u)c=pf_led(p);
-        if(obv_drums_selected()&&pf_bank()==1u&&!rec&&!layer){uint32_t n=seq_pg[t]*16u+p,l=drum_ui_lane[t];
+        if(obv_drums_selected()&&pf_bank()==1u&&!rec&&!overlay){uint32_t n=seq_pg[t]*16u+p,l=drum_ui_lane[t];
             uint32_t on=n<pat.trk[t].len&&(drum_pattern_mask(&pat,t,n)>>l&1u)&&!(seq_step(t,n)->ratch&STEP_OFF);
             c=smk_dim(C_AMBER,on?150u:12u);if(n==seq_cur[t])c=on?C_RED:smk_dim(C_RED,64);
             if(ctl_seq_run&&n==ui_seq_pos[t])c=C_CREAM;
         }
-        else if(pf_bank()==1u&&drum_grid_shown()&&rec&&p>=8u)c=0;
+        else if(pf_bank()==1u&&drum_grid_visible(overlay)&&rec&&p>=8u)c=0;
         else if(pf_bank()==4u)c=drum_pad_led(p);
-        else if(smk_drums_hits()&&p<8u)c=drum_pad_led(p);
+        else if(smk_drums_visible(overlay)&&p<8u)c=drum_pad_led(p);
         else if(pf_bank()==2u)c=pb_led(p);
         else if(pf_bank()==3u)c=keyboard_pad_led(p);
-        if(layer==L_GLO){
+        if(overlay==L_GLO){
             if(p<4u)c=smk_dim(C_TRKC[p],set.mix_mute>>p&1u?255u:50u);
             else if(p>=8u&&p<12u)c=smk_dim(C_TRKC[p-8u],set.mix_solo>>(p-8u)&1u?255u:50u);
             else if(p==15u)c=fm1_ms-tap_beat_t<100u&&tap_t[0]?C_CREAM:C_AMBER;
@@ -406,6 +413,7 @@ static void smk_leds(void)
     fm1_led_key(BTN_LEFT, seq_pg[t] > 0u);
     fm1_led_key(BTN_RIGHT, seq_pg[t] + 1u < seq_pages(t));
     padled_flush();                             /* (only when a colour changed; between LCD transfers) */
+    return pending;
 }
 
 /* ---- KNOB BANK held: the panel check (OberVave has no serial console; this is what the kit's "smk" command shows) */

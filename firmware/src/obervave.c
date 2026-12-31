@@ -19,6 +19,13 @@ static volatile unsigned smk_controller_active;
 static void app_idle(void);
 #define LCD_IDLE() app_idle()                   /* (lcd.c: while the DMA runs) */
 #include "platform.c"
+#ifdef SMK_HOST
+static void smkh_turn(unsigned,int);
+static void smkh_draw(void);
+#define AFTER_THEME PG_USBHOST
+#else
+#define AFTER_THEME PG_MIDI
+#endif
 /* SMK-37: storage writes only after an explicit user save/copy. */
 #define OBV_MANUAL_STORAGE BOARD_SMK37
 #include "obv_dsp.h"
@@ -226,6 +233,13 @@ static uint32_t smk_pads_held, smk_pad_t0, smk_step_vel;
 #define NM_PRESETS "PRESETS"
 #define NM_SAVE "SAVE"
 #endif
+#if BOARD_SMK37
+/* Defer only the held view. Key, pad and knob chords still work immediately. */
+static int layer_view_pending(uint32_t now)
+{
+    return layer != L_NONE && !layer_used && !layer_lock && now - layer_t < 220u;
+}
+#endif
 static int steps_on(void) { return layer == L_SEQ && !rec; }
 static int seq_shown(void) { return is_seq_page(page) || layer == L_SEQ || layer == L_EDIT || SMK_PAD_HELD; }
 static uint8_t pen_chord[4];                    /* the last note or chord played: what an empty step gets */
@@ -404,6 +418,12 @@ typedef struct {
 } mixset_t;
 typedef struct { uint32_t magic; uint8_t prog[NTRK], edited[NTRK]; patch_t p[NTRK]; mixset_t mx; } psnd_t;
 static psnd_t psnd[NPAT], psnd_tmp;
+#if SMK_COMPANION_C2
+static unsigned c2_temp;
+static psnd_t c2_before;
+#else
+#define c2_temp 0u
+#endif
 #if BOARD_SMK37
 static uint32_t pb_write_target;
 #endif
@@ -456,6 +476,7 @@ static void mx_prepare(uint32_t n)              /* pattern n's mixer, drive, mas
 }
 static void snd_capture(uint32_t n)             /* what plays now into pattern n's set */
 {
+    if(c2_temp&&!pat_save_say&&!copy_to)return;
     psnd_t *s = &psnd[n % NPAT];
     uint32_t t;
     s->magic = PSN2_MAGIC;
@@ -579,6 +600,9 @@ static void pat_fetch(uint32_t n, pattern_t *p)   /* manual recall restores step
     }
     if (!pat_from_v1(n, p)) return;
     pat_factory(n, p);
+#if SMK_COMPANION_C2
+    if(c2_temp)psnd[n]=c2_before;
+#endif
 }
 static void load_pattern(uint32_t n)            /* stopped: pattern n with its sounds and its mix */
 {
@@ -590,6 +614,9 @@ static void load_pattern(uint32_t n)            /* stopped: pattern n with its s
     endless_reset();
     ctl_panic = 1;                              /* (what the old one held lets go) */
     pat_fetch(n, &pat);if(ctl_pattern_tempo&&pattern_tempo(&pat)){set.tempo=(uint8_t)pattern_tempo(&pat);ctl_tempo=set.tempo;}seq_trk=pattern_focus(&pat);keyboard_pattern_epoch++;endless_recall();keyboard_pattern_gains(&pat);
+#if SMK_COMPANION_C2
+    c2_temp=0;
+#endif
     set.pat = (uint8_t)n;
     if (psnd[n].magic == PSN2_MAGIC) {
         patch_t nx[NTRK];
@@ -1180,6 +1207,9 @@ static void draw_page(void)
 {
 #if BOARD_SMK37
     if(layer==L_GLO){zm_globe_held_draw();return;}
+#ifdef SMK_HOST
+    if(page==PG_USBHOST&&!layer){smkh_draw();return;}
+#endif
     if(page==PG_TEMPO&&!layer){su3_tempo_draw();return;}
     if(page==PG_INITIALIZE&&!layer){su2_init_draw();return;}
     if(page==PG_KEYBOARD&&!layer&&zm_zoom){su2_keyboard_draw();return;}
@@ -1688,6 +1718,9 @@ static void slot_lens_read(void)
 static void slot_saved(uint32_t n, const pattern_t *p)
 {
     uint32_t t;
+#if SMK_COMPANION_C2
+    if(c2_temp==n+1u){c2_temp=0;}
+#endif
     pat_used |= 1u << n;
     for (t = 0; t < NTRK; t++) slot_len[n][t] = p->trk[t].len;
     snd_dirty &= ~(1u << n);                    /* (its sounds went with it) */
@@ -1791,7 +1824,8 @@ static void pat_save_to(uint32_t n)             /* the pattern now into slot n (
     say(ctl_seq_run ? "SAVES WHEN STOPPED" : "SAVING");
 }
 
-static int drum_grid_shown(void){return page==PG_DSEQ&&SV_ENTRY(seq_view)&&!layer;}
+static int drum_grid_visible(unsigned overlay){return page==PG_DSEQ&&SV_ENTRY(seq_view)&&!overlay;}
+static int drum_grid_shown(void){return drum_grid_visible(layer);}
 static void drum_grid_pad(uint32_t pad,uint32_t vel){
     uint32_t t=seq_trk,n=seq_pg[t]*16u+pad,len=pat.trk[t].len,l=drum_ui_lane[t]%8u;
     if(n>=len){say("PAST TRACK LENGTH");return;}
@@ -2304,7 +2338,22 @@ static void panel_midi_send(unsigned on,unsigned raw,unsigned vel){
  midi_send((on?0x90u:0x80u)|panel_tx_ch[raw],panel_tx_note[raw],vel);
 #endif
 }
-static void panel_note_in(uint32_t on,uint32_t note,uint32_t vel){keyboard_physical=1;note_in(on,note,vel);keyboard_physical=0;}
+#ifdef SMK_HOST
+static unsigned smkh_keys[NTRK][4],smkh_local[4];
+static void smkh_track(unsigned t,unsigned n,unsigned on){
+ unsigned *v=&smkh_keys[t][n>>5],bit=1u<<(n&31);
+ if(on)*v|=bit;else *v&=~bit;
+}
+#endif
+static void panel_note_in(uint32_t on,uint32_t note,uint32_t vel){
+#ifdef SMK_HOST
+ if(note<128){
+  unsigned bit=1u<<(note&31);
+  if(on){smkh_local[note>>5]|=bit;smkh_track(0,note,0);}
+  else smkh_local[note>>5]&=~bit;
+ }
+#endif
+ keyboard_physical=1;note_in(on,note,vel);keyboard_physical=0;}
 #if BOARD_SMK37
 #include "obv_smk.h"                            /* the SMK-37's pads, outer keys, faders, wheels, < >, FADER BANK */
 #else
@@ -2383,6 +2432,9 @@ static void midi_in(uint32_t notes_only)
     uint8_t st, d1, d2;
     for (;;) {
         uint32_t ch, kind;
+#ifdef SMK_HOST
+        if(uh.on && nq_w-nq_r>NQ-4u){midi_input_active=0;break;}
+#endif
         if (midi_back[3]) { st = midi_back[0]; d1 = midi_back[1]; d2 = midi_back[2]; midi_back[3] = 0; }
         else if (!midi_get(&st, &d1, &d2)) { midi_input_active=0; break; }
         if (notes_only && (st & 0xF0u) == 0xC0u) {   /* a program change loads a sound: not in the middle of a draw */
@@ -2392,6 +2444,17 @@ static void midi_in(uint32_t notes_only)
         }
         ch = (st & 15u) + 1u; kind = st & 0xF0u;
         midi_input_active=1;
+#ifdef SMK_HOST
+        if(uh.on&&(kind==0x90u||kind==0x80u)){
+            unsigned t=set.midi_ch?ch-set.midi_ch:0;
+            if(!uh.run||ignore_notes||d1>=128||t>=NTRK)continue;
+            if(!t&&(smkh_local[d1>>5]&(1u<<(d1&31))))continue;
+            smkh_track(t,d1,kind==0x90u&&d2);
+        }
+#endif
+#ifdef SMK_HOST
+        if(uh.on&&!uh.run)continue;
+#endif
         if (set.sync_int && (st == 0xF8u || st == 0xFAu || st == 0xFBu || st == 0xFCu)) continue;   /* (SYNC INTERNAL) */
         if (st == 0xF8u) {                  /* clock: 24 per quarter. The tempo from 4 quarters (96 clocks) in rendered
                                              * frames, rounded to 48 as our own (quarter_len); taken only when it moves
@@ -2474,6 +2537,20 @@ static int b1_can_begin(void){return !mm_on&&!mm_wait_release&&flash_ok&&b1_read
 #include "smk_zoom_runtime.h"
 #include "smk_su2_ui.h"
 #include "smk_su3.h"
+#if SMK_COMPANION_C1
+#include "smk_c1_patch.h"
+#if SMK_COMPANION_C2
+#include "smk_c2_pattern.h"
+#if SMK_COMPANION_C3 && !defined(OBV_HOST)
+_Static_assert(sizeof(psect_t)==4056&&PS_N==50&&NPROG==99,"C3 layout");
+static int c3_patch_ok(const uint8_t *p){patch_t v;memcpy(v.v,p,80);return c1_valid(&v);}
+static void c3_refresh(unsigned i,const uint8_t *p){
+    memcpy(&psect[i],p,sizeof(psect_t));
+    dirty_hdr=dirty_tags=dirty_page=1;
+}
+#endif
+#endif
+#endif
 #endif
 static void app_idle(void)                      /* lcd.c while a strip goes out, ui_page between the knobs: the notes */
 {
@@ -2618,6 +2695,12 @@ static void panel_encoders(void)
 #if BOARD_SMK37
             if (context_changed || control_context != smk_control_context()) continue;
 #endif
+#ifdef SMK_HOST
+            if(page==PG_USBHOST&&!layer){smkh_turn(k,e);continue;}
+#endif
+            if(page==PG_TEMPO&&!layer&&(k==1u||k==2u)){
+                global_tr_turn(k,e);continue; /* no acceleration, automation or dirty storage */
+            }
             if (e > 1 || e < -1) e *= 3;        /* a fast turn goes further */
             if(page==PG_SUB&&!layer){
                 if(k==1u)continue;
@@ -2721,9 +2804,6 @@ static void panel_encoders(void)
 
 }
 
-#if OBV_DUAL_CORE && !defined(OBV_HOST)
-#include "smk_dual_core_ui.h"
-#endif
 #if BOARD_SMK37 && OBV_DUAL_CORE && !defined(OBV_HOST)
 static unsigned app_load_audio_core_preference(void)
 {
@@ -2733,6 +2813,9 @@ static unsigned app_load_audio_core_preference(void)
 }
 #endif
 
+#ifdef SMK_HOST
+#include "smkh.h"
+#endif
 static void app_main(void)
 {
     uint32_t k, i, t_led = 0, t_scope = 0, t_page = 0, t_hdr = 0, leds_q = 1;
@@ -2832,6 +2915,9 @@ static void app_main(void)
     for (;;) {
         uint32_t rel, b, lit = 0, base = (uint32_t)(KEY0 + 12 * keyboard_base_octave()), np = page;
         platform_poll();
+#ifdef SMK_HOST
+        if(uh.on||smkh_seen||uh.msg)smkh_poll();
+#endif
 #if BOARD_SMK37
         if(smk_battery_poll()){dirty_hdr=dirty_page=1;end_ui_seen=0;if(mm_on)mm_full_dirty();}
 #if OBV_DUAL_CORE && !defined(OBV_HOST)
@@ -2849,7 +2935,35 @@ static void app_main(void)
 #if OBV_VOICE_HW && !defined(OBV_HOST)
         b1_ready=1;
         static unsigned b1_shown;
+#if SMK_COMPANION_C1
+        if(b1_active){
+            b1_discard_inputs();
+            c1_overlay=0;
+            unsigned mode=b2_latched?3:c1_total==2?2:1;
+#if SMK_COMPANION_C2
+            if(c2_received){
+                if(b1_shown!=4){c1_screen("USB PATTERN","RAM ONLY");b1_shown=4;}
+                c1_progress(c2_received,c2_u16(c2_header+6)+380u);continue;
+            }
+#endif
+            if(b1_shown!=mode){
+                b1_shown=mode;
+                end_ui_seen=0;
+                c1_screen(mode==3?"RESTORE":mode==2?"PRESETS":"USB BACKUP",
+                          mode==3?"DO NOT SWITCH OFF":"CHECKING SECTORS");
+            }
+            unsigned done=c1_checked,total=c1_total;
+            if(b2_latched){
+                done=0;total=B2_SECTORS;
+                for(unsigned i=0;i<total;i++)done+=!b2_marks[i];
+            }
+            if(done&&total)c1_progress(done,total);else ldr_anim(fm1_ms);
+            continue;
+        }
+        np=page; /* USB may have changed the focused engine. */
+#else
         if(b1_active){b1_discard_inputs();if(!b1_shown){lcd_fill(0,0,240,240,C_PANEL);end_ui_seen=0;draw_text_box(0,90,240,&FONT_S,b2_latched?"RESTORE / SAVED DATA":"BACKUP / SAVED DATA",C_CREAM,1);draw_text_box(0,120,240,&FONT_S,"USB - DO NOT EDIT",C_AMBER,1);b1_shown=1;}continue;}
+#endif
         if(b1_shown){b1_discard_inputs();if(fm1_in.keys||fm1_in.notes||fm1_in.buttons)continue;b1_shown=0;save_ui_restore=1;}
 #endif
 #if BOARD_SMK37
@@ -2885,9 +2999,6 @@ static void app_main(void)
         b = su2_init_buttons(b,&rel);
         b = mm_entry_buttons(b,&rel);
         if(mm_on)continue;
-#if OBV_DUAL_CORE && !defined(OBV_HOST)
-        if(dc_diag_poll(b,rel)){rec_down=0;continue;}
-#endif
         if(pb_confirm&&(b>>BTN_HOME&1u)){pb_cancel();b&=~(1u<<BTN_HOME);}
         b=save_button_poll(b,rel);
         b=pf_home_poll(b,rel);
@@ -2933,7 +3044,7 @@ static void app_main(void)
                         else if (LL[k] == L_EDIT && is_seq_page(page) && SV_ENTRY(seq_view)) seq_clear_cursor();
                         else if (LL[k] == L_EDIT) np = obv_drums_selected() ? (page==PG_DKIT?PG_DSOUND:PG_DKIT) : super_edit_page();
                         else if (LL[k] == L_FX) np = cycle_page(PG_CHORUS, 4);
-                        else if (LL[k] == L_GLO) np = page == PG_GLOBAL ? PG_TEMPO : page == PG_TEMPO ? PG_VOICE : page == PG_VOICE ? PG_OUTPUT : page == PG_OUTPUT ? PG_ENGINE : (BOARD_SMK37 && page == PG_ENGINE) ? PG_CONTROLS : (BOARD_SMK37 && page == PG_CONTROLS) ? PG_THEME : (BOARD_SMK37 && page == PG_THEME) ? PG_MIDI : (BOARD_SMK37 && page == PG_MIDI) ? PG_INITIALIZE : PG_GLOBAL;
+                        else if (LL[k] == L_GLO) np = page == PG_GLOBAL ? PG_TEMPO : page == PG_TEMPO ? PG_VOICE : page == PG_VOICE ? PG_OUTPUT : page == PG_OUTPUT ? PG_ENGINE : (BOARD_SMK37 && page == PG_ENGINE) ? PG_CONTROLS : (BOARD_SMK37 && page == PG_CONTROLS) ? PG_THEME : (BOARD_SMK37 && page == PG_THEME) ? AFTER_THEME : page==PG_USBHOST ? PG_MIDI : (BOARD_SMK37 && page == PG_MIDI) ? PG_INITIALIZE : PG_GLOBAL;
 
                     }
                     layer = L_NONE;
@@ -2965,7 +3076,7 @@ static void app_main(void)
                 if (b & (1u << BTN_OCT_UP) && seq_pg[t] + 1u < seq_pages(t)) seq_pg[t]++;
                 msg[0] = 0; scat(msg, "PAGE "); fmt_u(msg + slen(msg), seq_pg[t] + 1u); scat(msg, " OF "); fmt_u(msg + slen(msg), seq_pages(t));
                 say(msg);
-            } else if ((fm1_in.buttons & (3u << BTN_OCT_DOWN)) == (3u << BTN_OCT_DOWN)) {   /* both: octave 0 */
+            } else if ((b & (3u << BTN_OCT_DOWN)) == (3u << BTN_OCT_DOWN)) {   /* both: octave 0 */
                 panel_octave_set(0); set_dirty = 1; set_t = fm1_ms; say("OCTAVE 0");
             } else {
                 if (b & (1u << BTN_OCT_DOWN) && panel_octave() > -2) { panel_octave_set(panel_octave()-1); set_dirty = 1; set_t = fm1_ms; }
@@ -3153,13 +3264,18 @@ static void app_main(void)
         uint32_t period = 60000u / (bpm ? bpm : 120u);
         fm1_led_key(BTN_SEL, !ctl_seq_run && !rec && (fm1_ms - tap_beat_t) % period < 35u);
 #endif
-        fm1_led_key(BTN_GLO, (page >= PG_VOICE && page <= PG_GLOBAL) || page == PG_CONTROLS || page == PG_MIDI || page == PG_THEME || page==PG_INITIALIZE || page==PG_TEMPO);
+        fm1_led_key(BTN_GLO, (page >= PG_VOICE && page <= PG_GLOBAL) || page == PG_CONTROLS || page == PG_MIDI || page == PG_THEME || page==PG_INITIALIZE || page==PG_TEMPO || page==PG_USBHOST);
         fm1_led_key(BTN_SAVE, preset_ui==1||preset_ui==2||preset_down);
 #if BOARD_SMK37
-        smk_leds();                             /* the step pads, FADER BANK, < > */
+        const int defer_view = smk_leds();  /* one timing decision for pads and LCD */
 #endif
 
 #if BOARD_SMK37
+#if SMK_COMPANION_C1 && !defined(OBV_HOST)
+        if(c1_overlay && (fm1_ms-c1_since>=950u || fm1_in.buttons || save_ui_active())){
+            c1_overlay=0;save_ui_restore=1;
+        }
+#endif
         if(save_ui_restore){save_ui_restore=0;lcd_fill(0,0,240,240,C_PANEL);end_ui_seen=0;dirty_hdr=dirty_tags=dirty_page=dirty_steps=1;hints_key=leds_q=0xFFFFFFFFu;scope_state=1;t_scope=0;}
         {   /* KNOB BANK held: the panel check owns the screen; let go, everything is drawn again */
             uint32_t redraw = 0;
@@ -3174,8 +3290,21 @@ static void app_main(void)
         {
         /* the screen: only what changed */
         idle_ok = 1;
+#if SMK_COMPANION_C1 && !defined(OBV_HOST)
+        if(c1_overlay){
+            if(c1_overlay==1){
+                char hint[]="PART A   RAM ONLY";
+                hint[5]+=c1_part;
+                c1_screen("PRESET RECEIVED",hint);
+                c1_overlay=2;
+            }
+            if(fm1_ms-c1_since<360u)ldr_anim(fm1_ms);
+            else if(!ldr_writing)c1_progress(1,1);
+        }else
+#endif
         if(save_ui_active()){save_ui_draw();}else{
 #if BOARD_SMK37
+        if(defer_view){}else
         if(zm_display_poll()){}else
         if(!layer&&mui_full_page(page)){
             if((dirty_page||dirty_hdr||dirty_tags||dirty_steps)&&fm1_ms-t_page>=40u){dirty_page=dirty_hdr=dirty_tags=dirty_steps=0;t_page=fm1_ms;draw_page();}
@@ -3313,6 +3442,9 @@ static void app_main(void)
         if (ui_pat_swapped != swap_seen) {      /* the ISR swapped the next pattern in on the downbeat, its sounds and mix too */
             static char msg[16];
             uint32_t left = set.pat, t;
+#if SMK_COMPANION_C2
+            c2_temp=0;
+#endif
             swap_seen = ui_pat_swapped;
             RING_TAKE();
             if (!OBV_MANUAL_STORAGE) {   /* automatic mode retains the outgoing working copy */
@@ -3360,7 +3492,7 @@ static void app_main(void)
                 int bad;
                 if (snd_changed(set.pat)) snd_capture(set.pat);
                 bad = pattern_slot_save(set.pat,&pat,&psnd[set.pat]);
-                if (!bad) slot_saved(set.pat, &pat);
+                if (!bad) {slot_saved(set.pat, &pat);dirty_hdr=dirty_page=1;}
                 if (pat_save_say) {             /* (by itself, or before a load: no message) */
                     msg[0] = 0; scat(msg, bad ? "SAVE FAILED " : "SAVED IN "); fmt_u(msg + slen(msg), set.pat + 1u); say(msg);
                 }

@@ -1,3 +1,17 @@
+# SMKSYNTH Companion 1.5.0
+
+Physical testing of this edition covers a preserving update on SMK-37 Pro. First installation and Elite were verified in software. USB Host remains in beta with simulator testing. Dense Supersaw and DRUM-X arrangements may still cause dropouts, particularly Synth Orchestra in STABLE mode. Try PERFORMANCE and restart after switching profiles. USB audio clicks can occur when recording video on iPhone.
+
+## Version 1.5.0 checks
+
+- After the USB update, the Pro reported ID 19696. A full readback matched all 286,720 bytes of saved data across 70 sectors after testing.
+- The test covered 77 presets and 16 temporary scenes with 35,128 note events on four channels. About 19 minutes of stereo USB capture at 48 kHz completed without a capture error or an unexpected reboot. HOLD was disabled in three temporary scenes to allow playback to end in INT mode.
+- Chrome confirmed 231 of 231 temporary transfers. A separate test bridge missed one acknowledgement. Two receivers confirmed all 308 transfers in four subsequent bridge runs. The cause of the isolated event remains unknown. If an acknowledgement is missing, check the part on the keyboard before sending again.
+- In simulation, 64 comparisons against LAB3 and 20 runs with pattern changes during MIDI input produced identical digital audio. Median processing time differed by less than 1.6% per group. These are computer benchmarks. They do not measure CPU load or internal audio deadlines on the chip.
+- The SEQ → TRANSPOSE redraw test covered ANALOG and DRUM-X on all four parts in simulation. Physical screen inspection is pending.
+
+---
+
 # Public validation 1.3.1
 
 Approved runtime: PS3 /19667. Firmware sources are byte-identical to the approved PS3; promotion changes build version/identity to 19668 for Pro and Elite. Static RAM 96,384/98,304 bytes; pool 332,180/344,064; unchanged polyphony. No additional synthesis changes were introduced in the promotion.

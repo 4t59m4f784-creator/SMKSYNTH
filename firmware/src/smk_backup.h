@@ -7,9 +7,22 @@ static uint32_t b1_crc(const uint8_t*p,unsigned n){uint32_t c=~0u;while(n--){c^=
 static unsigned b1_pack(const uint8_t*p,unsigned n,uint8_t*out){uint32_t a=0;unsigned bits=0,o=0;while(n--){a|=(uint32_t)*p++<<bits;bits+=8;while(bits>=7){out[o++]=(uint8_t)(a&127);a>>=7;bits-=7;}}if(bits)out[o++]=(uint8_t)a;return o;}
 #include "smk_restore.h"
 static unsigned b2_unpack(const uint8_t*p,unsigned n,uint8_t*out){uint32_t a=0;unsigned bits=0,o=0;while(n--){a|=(uint32_t)*p++<<bits;bits+=7;if(bits>=8){out[o++]=(uint8_t)a;a>>=8;bits-=8;}}return o;}
+#if SMK_COMPANION_C1
+static int c1_apply(unsigned t,const uint8_t *raw);
+static unsigned c1_checked,c1_total,c1_start;
+#endif
+#if SMK_COMPANION_C2
+#include "smk_c2_wire.h"
+#endif
+#if SMK_COMPANION_C3
+#include "smk_c3_store.h"
+#endif
 static int b1_route(void){
  const uint8_t *p;uint32_t n;
  if(!b2_latched&&b1_active&&(int32_t)(ota_now_ms()-b1_deadline)>=0)b1_active=0;
+#if SMK_COMPANION_C2
+ if(!b1_active)c2_received=0;
+#endif
  if(!ota_frame_get(&p,&n)||n<5||memcmp(p,"\x7dSMKB",5))return 0;
  uint8_t req[15],data[513],wire[620],payload[512];unsigned len=0,status=0;
  if(n<15){ota_frame_done();return 1;}memcpy(req,p,15);
@@ -21,6 +34,29 @@ static int b1_route(void){
  uint32_t off=req[9]|(uint32_t)req[10]<<7|(uint32_t)req[11]<<14;
  unsigned count=req[12]|(unsigned)req[13]<<7,cmd=req[6];
  if(req[5]!=1||check!=req[14]||(extra&&(payload_n>512||b1_crc(payload,payload_n)!=payload_crc)))status=1;
+#if SMK_COMPANION_C1
+#if SMK_COMPANION_C2
+ else if(cmd>=15&&cmd<=17)status=count!=payload_n?4:c2_command(cmd,off,payload_n,payload,data,&len);
+ else if(c2_received&&cmd!=4)status=2;
+#endif
+#if SMK_COMPANION_C3
+ else if(cmd==18){
+  if(off>=99||count!=89||payload_n!=89||memcmp(payload,"C3PS",4)||payload[4]!=off)status=4;
+  else if(b1_active||b2_pending||b2_latched||c1_total!=B2_SECTORS||c1_checked!=B2_SECTORS||!b1_can_begin()||!c2_ready())status=2;
+  else{
+   c1_checked=0;
+   status=c3_store(off,b2_le(payload+5),payload+9);
+   if(!status){memcpy(data,payload,89);len=89;}
+  }
+ }
+#endif
+ else if(cmd==14){
+  /* Part repeated inside the CRC. No session, restore or flash commands. */
+  if(off>=4||count!=85||payload_n!=85||memcmp(payload,"C1EP",4)||payload[4]!=off)status=4;
+  else if(b1_active||b2_pending||b2_latched||!b1_can_begin())status=2;
+  else if(!(status=c1_apply(off,payload+5))){memcpy(data,payload,85);len=85;}
+ }
+#endif
  else if(cmd==1){memcpy(data,"SMK16P1",7);data[7]=(uint8_t)B1_SIZE;data[8]=(uint8_t)(B1_SIZE>>8);data[9]=(uint8_t)(B1_SIZE>>16);data[10]=(uint8_t)(B1_SIZE>>24);len=11;}
  else if(cmd==2){if(b2_latched||!b1_can_begin())status=2;else b1_active=1;}
  else if(cmd==3){if(!b1_active)status=3;else if(!count||count>128||off>B1_SIZE||count>B1_SIZE-off)status=4;else if(st_read(0x57000u+off,data,count))status=5;else len=count;}
@@ -41,6 +77,13 @@ static int b1_route(void){
  else if(cmd==12){data[0]=b2_pending;data[1]=b2_valid;data[2]=b2_complete&&b2_latched;memcpy(data+3,b2_header+8,32);memcpy(data+35,b2_marks,B2_SECTORS);len=35+B2_SECTORS;}
  else if(cmd==13){if(!b2_latched||!b2_complete)status=3;else b2_reboot_at=ota_now_ms()+250u;}
  else status=1;
+#if SMK_COMPANION_C1
+ if(!status&&cmd==2){c1_checked=c1_start=0;c1_total=B2_SECTORS;}
+ if(!status&&cmd==7&&count==4096){
+  if(!c1_checked&&off==(B2_SECTORS-4u)*4096u){c1_start=off;c1_total=2;}
+  if(off==c1_start+4096*c1_checked && c1_checked<c1_total)c1_checked++;
+ }
+#endif
  if(b1_active)b1_deadline=ota_now_ms()+5000u;
  wire[0]=0xf0;memcpy(wire+1,req,9);wire[7]=(uint8_t)(cmd|0x40u);wire[10]=(uint8_t)status;
  wire[11]=req[9];wire[12]=req[10];wire[13]=req[11];wire[14]=(uint8_t)(len&127);wire[15]=(uint8_t)(len>>7);

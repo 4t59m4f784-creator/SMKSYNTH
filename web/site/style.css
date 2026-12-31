@@ -31,3 +31,7 @@
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+.companion-promo{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center}
+.companion-promo img{display:block;width:100%;height:auto;border-radius:12px}
+@media (max-width:850px){.companion-promo{grid-template-columns:1fr}.nav nav{flex-wrap:wrap}}

@@ -1,11 +1,13 @@
-# SMKSYNTH 1.4.1 - Wireless MIDI - Quick start guide
+# SMKSYNTH 1.5.0 - Companion - Quick start guide
 
-[PDF](pdf/SMKSYNTH-1.4.1-Quick-Start-EN.pdf) · [Português](QUICKSTART.md) · [English](QUICKSTART.en.md)
+[PDF](pdf/SMKSYNTH-1.5.0-Quick-Start-EN.pdf) · [Português](QUICKSTART.md) · [English](QUICKSTART.en.md)
 
-Reference: firmware 1.4.1, SMK-37 Pro_19682 / SMK-37 Elite_19682.
+Reference: firmware 1.5.0, SMK-37 Pro_19696 / SMK-37 Elite_19696.
 
 ## Contents
 
+- SMKSYNTH Companion
+- Transpose and USB Host beta
 - New in 1.3.0: SUB OSC and performance
 - Wireless MIDI and GLOBE
 - Quick start / 1. First steps
@@ -23,6 +25,46 @@ Reference: firmware 1.4.1, SMK-37 Pro_19682 / SMK-37 Elite_19682.
 ## AI-assisted development
 
 Developed using AI: Marcus Padrini defined and directed the experience, created the patterns and tested on hardware. ChatGPT (OpenAI) contributed technical solutions and generated and revised code, tools, documentation and graphics. Original engines: authors in CREDITS.md. No OpenAI endorsement.
+
+## SMKSYNTH Companion
+
+### Start in the library
+
+Open 4t59m4f784-creator.github.io/SMKSYNTH/companion/ in desktop Chrome or Edge. You can audition collections and try the simulator without a keyboard. Open Library and choose a collection or a full project.
+
+The Amber 37 collection has 57 presets and its project includes five patterns. Padrini SMK 1 has 49 entries. Padrini SMK - Patterns and Presets combines 16 patterns with 45 user presets. Opening it creates a working copy.
+
+### Compare before saving
+
+In Synth mode, select USB DEVICE and connect a single keyboard with a USB data cable. Allow MIDI and SysEx. Save edits on the instrument, stop PLAY and REC, release keys and pedal, and read the entire bank. Export a backup before the first change.
+
+In Presets open A/B. A is the new sound and B is the keyboard slot. Audition both with the same phrase. Use the arrows on A to browse the filtered list. Send A temporarily to try it. To save it, select a slot, check the name and confirm.
+
+The library stays in this browser and site. Export files to move between computers or browsers. The expansion lives in Companion. The update preserves your saved instrument bank.
+
+![SMKSYNTH Companion](images/companion-library-en.png)
+
+## Transpose and USB Host beta
+
+### Change key
+
+With ENDLESS HOLD enabled, releasing keys keeps the sequence playing. INT ignores incoming MIDI Stop. Before reading the bank, stop with the panel PLAY button, release the pedal and wait for the sound to decay.
+
+In Synth, open GLOBE and find TEMPO / TR. Use K3 for -12 to +12 semitones. K2 resets to zero. DRUM-X drum assignments stay fixed. The SEQ transpose page controls how the sequence responds to the keyboard.
+
+### Switch between synth and controller
+
+Hold OCT- and OCT+ together for one second. Release both and repeat to switch back. The gesture stops transport and releases notes. Leave recording, EDIT and step editing first. Disable Host. In MIDI mode the modulation wheel spans CC1 values 0 to 127.
+
+### Connect a USB MIDI peripheral
+
+Host is beta and starts disabled. Power the SMK independently. Disconnect the computer, stop transport and release keys and pedal. Use a compatible self-powered USB MIDI device or a powered hub.
+
+In GLOBE > USB HOST, K1 selects DEVICE or HOST. K2 enables incoming clock and K3 incoming notes. K4 selects output OFF, CLOCK, NOTES or ALL. Avoid MIDI loops. To use Companion, disconnect the peripheral, switch to DEVICE, then reconnect the computer.
+
+For demanding arrangements, try PERFORMANCE under THEME / CORES. A profile change requires a restart. Dense Supersaw and DRUM-X arrangements may cause audio interruptions, especially in STABLE.
+
+![Transpose and USB Host beta](images/usb-host-beta.png)
 
 ## New in 1.3.0: SUB OSC and performance
 
@@ -48,7 +90,7 @@ In the synth, hold GLOBE for Mute (1–4), Solo (9–12) and Tap Tempo (16, T). 
 
 ## Quick start / 1. First steps
 
-SMKSYNTH 1.4.1 Wireless MIDI - M-VAVE SMK-37 Pro. Use this guide after installation. First installation requires official V016 and replaces the bank. Save and export your work before returning to official firmware.
+SMKSYNTH 1.5.0 Companion - M-VAVE SMK-37 Pro. Use this guide after installation. First installation requires official V016 and replaces the bank. Save and export your work before returning to official firmware.
 
 1. Set K8/master to a suitable level and press PLAY.
 2. K6 selects A-D; K7 changes the part preset.
@@ -75,7 +117,7 @@ ENDLESS is included in official version 1.2. It works in SINGLE, with four parts
 5. K1 RATE, K2 GATE, K3 DIR (FWD/REV/RND), K4 HOLD. Save in the pattern bank to retain sequences, sounds and settings.
 6. Holding REC for over 1.2 s clears the selected part sequence and automation. Stopping, leaving the page or disabling ENDLESS does not delete recorded notes.
 
-ENDLESS sends notes through USB and TRS/DIN using each part channel, like the regular sequencer. It does not send MIDI Clock/Start/Stop.
+ENDLESS sends notes through USB and TRS/DIN using each part channel, like the regular sequencer. Outgoing clock is available in USB Host beta.
 
 ## MIDI MODE: independent controller
 
@@ -124,7 +166,7 @@ Performance values are the default view. A short PATCH opens the logo, overall-o
 
 ## Battery and release identification
 
-Wireless MIDI identifies edition 1.4.1 on the splash and in GLOBE → THEME / CORES.
+Companion identifies edition 1.5.0 on the splash and in GLOBE → THEME / CORES.
 
 A discreet battery meter appears in Obervave and Zoom headers, the oscilloscope, ENDLESS view and MIDI MODE performance. It uses the existing instrument reading, filtered to avoid fluctuations. It does not change audio or write settings.
 
@@ -218,7 +260,7 @@ Connect 3.5 mm MIDI OUT to the destination’s MIDI IN using the keyboard’s ap
 
 Pitch Bend is sent in 14 bits (centre 8192); the mod wheel uses CC1 (0-127). Both follow only the selected part, including Split/Layer, matching the local engine. Changing focus neutralizes the previous channel. Wheel state is resent after Panic.
 
-MIDI Clock/Start/Stop output and automatic Program Change on internal preset selection are not included. Received notes are not simple MIDI Thru; generated arpeggios can transmit. Incoming bend remains global on the base channel, inherited from the engine; this differs from per-part output.
+Internal preset selection does not send Program Change. Use USB Host beta for outgoing clock. Received notes are not simple MIDI Thru; generated arpeggios can transmit. Incoming bend remains global on the base channel, inherited from the engine; this differs from per-part output.
 
 ## Sustain and MIDI PANIC
 
@@ -237,6 +279,7 @@ Press GLOBE and PLAY together in either order. This stops PLAY/REC, clears HOLD/
 
 ## Links
 
+- [Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/?lang=en)
 - [Site](https://4t59m4f784-creator.github.io/SMKSYNTH/?lang=en)
 - [Installer](https://4t59m4f784-creator.github.io/SMKSYNTH/install/?lang=en)
 - [Simulator](https://4t59m4f784-creator.github.io/SMKSYNTH/simulator/?lang=en)

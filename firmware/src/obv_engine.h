@@ -130,6 +130,10 @@ static volatile uint32_t ctl_wheel_part;
 static volatile int32_t ctl_wheel_bend;
 static volatile int32_t ctl_vib;                /* the SMK-37's mod wheel 0..127: a vibrato from the LFO, up to +-1/2 semitone */
 #endif
+/* C6: session state only. The ISR snapshots it once per control block.
+ * Keep keyboard, recorder, arpeggiator and pattern notes in their original key. */
+static volatile int32_t ctl_global_tr;
+static int32_t audio_global_tr;
 static volatile int32_t ctl_seq_transpose; /* latched, all ANALOG sequences only */
 static volatile uint32_t eng_t; /* rendered audio frames */
 static uint8_t seq_note_source; /* ISR-scoped origin, including deferred engine-switch events */
@@ -325,7 +329,7 @@ static void voice_trigger(uint32_t part, uint32_t note, uint32_t vel)
     if (es->phase == OBV_ENGINE_OUT) { obv_pending_add(part,note,vel); return; }
 #if BOARD_SMK37
     unsigned kind=seq_note_source?MOUT_SEQ:pt[part].p->v[P_ARP_MODE]!=A_OFF?MOUT_ARP:MOUT_KEY;
-    mout_on(part,note,vel,kind,seq_note_source&&es->active!=OBV_DRUMS?ctl_seq_transpose:0);
+    mout_on(part,note,vel,kind,es->active==OBV_DRUMS?0:audio_global_tr+(seq_note_source?ctl_seq_transpose:0));
     if(seq_note_source&&es->active==OBV_DRUMS){
         static const uint8_t notes[8]={36,38,39,42,46,45,37,56};
         for(unsigned d=0;d<8;d++)if(notes[d]==note){mout_drum_note[part][d]=(uint8_t)note;mout_drum_due[part][d]=eng_t+FS/50u+1u;}
@@ -648,11 +652,18 @@ static void engine_events(void)
 #if BOARD_SMK37
     for(unsigned t=0;t<4;t++)for(unsigned d=0;d<8;d++)if(mout_drum_due[t][d]&&(int32_t)(eng_t+1u-mout_drum_due[t][d])>=0){mout_off(t,mout_drum_note[t][d],MOUT_SEQ);mout_drum_due[t][d]=0;}
     static int32_t previous_transpose;
-    if(previous_transpose!=ctl_seq_transpose){
+    const int32_t next_tr=ctl_global_tr;
+    const unsigned moved=audio_global_tr!=next_tr;
+    audio_global_tr=next_tr;
+    if(moved||previous_transpose!=ctl_seq_transpose){
         previous_transpose=ctl_seq_transpose;
         for(unsigned t=0;t<4;t++)if(obv_patch_engine(&live_p[t])!=OBV_DRUMS)
-            for(unsigned n=0;n<128;n++)if(mout_owner[MOUT_SEQ][t][n]){
-                unsigned vel=mout_seq_vel[t][n];mout_on(t,n,vel,MOUT_SEQ,ctl_seq_transpose);
+            for(unsigned src=moved?MOUT_KEY:MOUT_SEQ;src<MOUT_SOURCES;src++){
+                int shift=next_tr+(src==MOUT_SEQ?previous_transpose:0);
+                for(unsigned n=0;n<128;n++){
+                    uint16_t wire=mout_owner[src][t][n];
+                    if(wire)mout_on_channel(t,n,mout_vel[src][t][n],src,shift,(wire>>7)&15u);
+                }
             }
     }
 #endif
@@ -862,7 +873,7 @@ static void voice_block(voice_t *v, uint32_t card)
     v->drift += (int32_t)(xorshift(&v->noise) & 31u) - 16;
     v->drift -= v->drift >> 11;
     /* pitch, Q8 semitones */
-    int32_t seq_tr = v->seq_owned ? ctl_seq_transpose : 0;
+    int32_t seq_tr = audio_global_tr + (v->seq_owned ? ctl_seq_transpose : 0);
     int32_t played_note = seq_tr ? clampi((int32_t)v->note+seq_tr,0,127) : v->note;
     int32_t played_pitch = (v->pitch16 >> 8);
     if(seq_tr)played_pitch=clampi(played_pitch+seq_tr*256,0,127*256);

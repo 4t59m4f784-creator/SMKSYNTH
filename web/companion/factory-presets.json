@@ -1,0 +1,600 @@
+{
+  "format": "smksynth-factory-patch80",
+  "version": "1.4.3",
+  "presets": [
+    {
+      "slot": 0,
+      "name": "DARK ARP",
+      "data": "AUBuAAFAaRgAAEBFLhZcRgQAKDwAOiM3AUg3PABGAAEAAAAAAgIABB4ANzICZAABAwFLAB4oGQMwLTpkSx40REFSSyBBUlAgICAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 1,
+      "name": "POLY BRASS",
+      "data": "AUBuAAFAZBgAAEBHNw9oQAQAKDw3UC08KEZkNwBLPAEUAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQAUE9MWSBCUkFTUyAgICAgICA=",
+      "category": "Brass"
+    },
+    {
+      "slot": 2,
+      "name": "SYNC LEAD",
+      "data": "AUAAAAFAeB8BAGhGWgpQQAQAKDwUUBQ8AkZkKABGAAEAAAAAAgIDBB4UHjwCZAAAAwFAACgyAAMoRiNGPBQWU1lOQyBMRUFEICAgICAgICA=",
+      "category": "Lead"
+    },
+    {
+      "slot": 3,
+      "name": "UNISON LD",
+      "data": "AUBuAAFAZBgAAEBDVQ9aQAQAKDwKRig8BUZkMgBGRgEKAAAAAgICBjIZHmQCZAAAAwFAACgyAAQjRh5QPBQZVU5JU09OIExEICAgICAgICA=",
+      "category": "Lead"
+    },
+    {
+      "slot": 4,
+      "name": "PWM STRING",
+      "data": "AkBuAAIoZBgAAEBJSwVKQAQAKDwyRig8PEZkWgAyAAIAPAAAAgIABB4AMmQCZAAAAwFAACMyNwMyRgBkPBQjUFdNIFNUUklORyAgICAgICA=",
+      "category": "Strings"
+    },
+    {
+      "slot": 5,
+      "name": "BELL XMOD",
+      "data": "AUBkAAFAZCsARkBGZBReQAQAKDwUWgA8AV8AUABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAIyRihuPBQtQkVMTCBYTU9EICAgICAgICA=",
+      "category": "Pluck"
+    },
+    {
+      "slot": 6,
+      "name": "FAT BASS",
+      "data": "AUBuAAIyZAwAAEBGKB5tQAQoKDwUPAo8AkZkHgBGAAEAAAAAAgIDBB4KHjwCZAAAAwFAACgyAAMyRgBQPBQARkFUIEJBU1MgICAgICAgICA=",
+      "category": "Bass"
+    },
+    {
+      "slot": 7,
+      "name": "ARP SEQ",
+      "data": "AihuAAFAZAwAAEBGMih8QAQAKDwULQA8ATIAKABGAAEAAAAAAgIABB4AHjwCZAABAwIyACgyAAMoRiNQPBQAQVJQIFNFUSAgICAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 8,
+      "name": "SWEEP PAD",
+      "data": "AUBuAAFAZBgAAEBKHhR/QAQAKDxuZDxkWkZkaQAeAAEAAA8AAgIABB4APG4CZAAAAwFAACgyKAMyRgBuPBQtU1dFRVAgUEFEICAgICAgICA=",
+      "category": "Pad"
+    },
+    {
+      "slot": 9,
+      "name": "BP QUACK",
+      "data": "AUBuAAIeZBgAAEBGMkZ8QAIAKDwUNwA8AVBGPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQAQlAgUVVBQ0sgICAgICAgICA=",
+      "category": "FX"
+    },
+    {
+      "slot": 10,
+      "name": "DUAL SAW",
+      "data": "AUBuAABAZBgAAEBGRhRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIBBDwAHm4CZAAAAwFAACgyAAMyRgBQPBQARFVBTCBTQVcgICAgICAgICA=",
+      "category": "Poly"
+    },
+    {
+      "slot": 11,
+      "name": "RESO ZAP",
+      "data": "AkBuFAFAZBgAAEBGFG5/QAAAKDwUKAA8ASgAHgBGAAEAAAAAAgIDBB4AHjwCZAAAAwFAACgyAAMyRgBQPBQAUkVTTyBaQVAgICAgICAgICA=",
+      "category": "FX"
+    },
+    {
+      "slot": 12,
+      "name": "BRASS STAB",
+      "data": "AUBuAAFAZBgAAEBIPBlyQAQUKDweSx4yDDxaLQBGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQAQlJBU1MgU1RBQiAgICAgICA=",
+      "category": "Brass"
+    },
+    {
+      "slot": 13,
+      "name": "NOISE WASH",
+      "data": "AEBuZABAZBgAAEBGRjJAQAIAKDw8Rig8ZEZkbgAUAAEAADwAAgIABB4AHjwCZAAAAwFAACgyAAMyRgB/KBQ8Tk9JU0UgV0FTSCAgICAgICA=",
+      "category": "FX"
+    },
+    {
+      "slot": 14,
+      "name": "HOLLOW PAD",
+      "data": "AhRuAAJsZBgAAEBMRhRAQAMAKDwURig8RkZkZAAoAAIAKAAAAgIABB4AHjwCZAAAAwFAACgyMgMyRgBkPBQoSE9MTE9XIFBBRCAgICAgICA=",
+      "category": "Pad"
+    },
+    {
+      "slot": 15,
+      "name": "SQUARE LD",
+      "data": "AkBuAAJAZBgAAEBFWhRaQAQeKDwURig8A0ZkKABGMgEIAAAAAgIDBB4eHjwCZAAAAwFAACgyAAIjRh5QPBQAU1FVQVJFIExEICAgICAgICA=",
+      "category": "Lead"
+    },
+    {
+      "slot": 16,
+      "name": "SUB BASS",
+      "data": "AkBuAAFAPAwAAEBGIwpUQAQAKDwUMhQ8ATxkFABGAAEAAAAAAgIDBB4FHjwCZAAAAwFAACgyAAMyRgBQPBQAU1VCIEJBU1MgICAgICAgICA=",
+      "category": "Bass"
+    },
+    {
+      "slot": 17,
+      "name": "SOFT KEYS",
+      "data": "AUBaAAIePCQAAEBGPApjQAQAUFoURhQ8A1o8PABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyHgMyRgBQPBQeU09GVCBLRVlTICAgICAgICA=",
+      "category": "Keys"
+    },
+    {
+      "slot": 18,
+      "name": "SYNC BRASS",
+      "data": "AUA8AAFAbh0BAFlGQRRoQAQAKDwURig8CkZkMgBGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQAU1lOQyBCUkFTUyAgICAgICA=",
+      "category": "Brass"
+    },
+    {
+      "slot": 19,
+      "name": "DRONE UNI",
+      "data": "AUBuAAFAZAwAAEBGLQpPQAQAKDxkRig8ZEZkbgAZAAEAABQAAgICCFAAUH8CZAAAAwFAACgyAAMyRgB4UBQyRFJPTkUgVU5JICAgICAgICA=",
+      "category": "FX"
+    },
+    {
+      "slot": 20,
+      "name": "CLAV PLUCK",
+      "data": "AhRuAAIUZBgAAEBDNyh/fwAAKDwUIwA8ATwAHgBGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQAQ0xBViBQTFVDSyAgICAgICA=",
+      "category": "Pluck"
+    },
+    {
+      "slot": 21,
+      "name": "WOBBLE BS",
+      "data": "AUBuAAFAZAwAAEBGIzJAQAQyKDwURmQ8AkZ/FAAtAAEAAEYAAgIDBB4AHjwCZAAAAwFAACgyAAMyRgBQPBQAV09CQkxFIEJTICAgICAgICA=",
+      "category": "Bass"
+    },
+    {
+      "slot": 22,
+      "name": "ARP PLUCK",
+      "data": "AUBuAAIoZCQAAEBGPB5yQAQAKDwUKAA8AS0AMgBGAAEAAAAAAgIABB4AHmQCZAADAwMoACgyAAMtMi1aPBQcQVJQIFBMVUNLICAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 23,
+      "name": "ARP CHORD",
+      "data": "AUBuAAFAZBgAAEBGRhRaQAQAKDwURig8BUZkPABGAAEAAAAAAgIBBCgAHjwCZAAFAQFQACgyAAIeRh5QPBQZQVJQIENIT1JEICAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 24,
+      "name": "RANDOM ARP",
+      "data": "AkBuAAFAZB8AAEBGRjJaQAIAKDwUKAA8ATIAPABGAAEAAAAAAgIABB4AHjwCZAAEBAIeACgyAAEyRi1QPBQeUkFORE9NIEFSUCAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 25,
+      "name": "UPSIDE ARP",
+      "data": "AyhuAAFARgwAAEBIKCNkQAUAKDwUMgo8ATwURgBGAAEAAAAAAgIABB4ARlACZAADAwI8EigyAAI+I0BzVShCVVBTSURFIEFSUCAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 26,
+      "name": "FIFTHS LD",
+      "data": "AUBuAAFAZB8AAEBGVQ9aQAQZKDwURig8AkZkKABGPAEKAAAAAgIDBB4PHjwCZAAAAwFAACgyAAMoRiNQPBQURklGVEhTIExEICAgICAgICA=",
+      "category": "Lead"
+    },
+    {
+      "slot": 27,
+      "name": "VINTAGE PD",
+      "data": "AUBuAAFAZBgAAEBJNw9eQAQAKDxGRihaPEZkWgBGAAEAAAAAAgIABB4Af3gCZAAAAwFAACgyLQMyRgBpPBQtVklOVEFHRSBQRCAgICAgICA=",
+      "category": "Pad"
+    },
+    {
+      "slot": 28,
+      "name": "NEON PAD",
+      "data": "AjJuAANQZBgAAEBKNAxQQAQAKDxaZDJkVUZkbgAqAAIALQAAAgIABB4APHgCZAAAAwFAABk8RgUoHhl2PDJGTkVPTiBQQUQgICAgICAgICA=",
+      "category": "Pad"
+    },
+    {
+      "slot": 29,
+      "name": "XMOD GROWL",
+      "data": "AUBuAAFAZBMAWkBGMhRyQAQoKDwUPB48AkZkKABGAAEAAAAAAgIDBB4AHjwCZAAAAwFAACgyAAMyRgBQPBQAWE1PRCBHUk9XTCAgICAgICA=",
+      "category": "Bass"
+    },
+    {
+      "slot": 30,
+      "name": "PERC HIT",
+      "data": "AUBuPAFAZDAAAEBGWh58QAAAKDwUGQA8AR4AGQBGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBaPBQoUEVSQyBISVQgICAgICAgICA=",
+      "category": "Drums"
+    },
+    {
+      "slot": 31,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 32,
+      "name": "NIGHTDRIVE",
+      "data": "Ay1uAAFAWhgAAEBINCZoUAQAKDwAMA88ATwoMgBGAAEAAAAAAgIABB4AHloCZAABAwI3ACgyHgM3KDdfPBQoTklHSFREUklWRSAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 33,
+      "name": "MINOR FALL",
+      "data": "AUBuAAIjZBgAAEBGMB5uQAQAKDwUKgA8ATcANwBGAAEAAAAAAgIABB4AHjwCZAACAwItACgyAAIyIzJpPBQtTUlOT1IgRkFMTCAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 34,
+      "name": "SHADOW ARP",
+      "data": "AUBuAAFARh8AAEBGPj5kQAIAKDwUMgo8ATwUPAAjAAEAABQAAgIABB4AHjwCfwADAgIyACgyAAQ8HjdzPBQ3U0hBRE9XIEFSUCAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 35,
+      "name": "GLASS ARP",
+      "data": "AUBuAAFAZCsAN0BGXxRaQAQAKDwUMgA8AUYARgBGAAEAAAAAAgIABB4AHm4CZAABAwMjACgyAAMyRi1zKBQyR0xBU1MgQVJQICAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 36,
+      "name": "PULSE ARP",
+      "data": "AkBuAAIeZBgAAEBHPhlkQAQAKDwULRQ8AUZkLQAtAAEAMgAAAgIABB4AHjwCZAADAwE8ACgyIwMoRihQPBQeUFVMU0UgQVJQICAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 37,
+      "name": "ARP BASS",
+      "data": "AUBuAAFAUAwAAEBGJihwQAQjKDwUJgU8ATI8GQBGAAEAAAAAAgIDBB4AHjwCZAABAwE3ACgyAAMyRgBQPBQAQVJQIEJBU1MgICAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 38,
+      "name": "DREAM ARP",
+      "data": "AihuAAFAZBgAAEBKPBRaQAQAKDwUUCg8D0ZkWgAoAAEAIwAAAgIABB4AHngCZAAFAQJVACgyNwU8IzJ4PBQ8RFJFQU0gQVJQICAgICAgICA=",
+      "category": "Sequence"
+    },
+    {
+      "slot": 39,
+      "name": "STAB CHORD",
+      "data": "AUBuAAFAZBgAAEBGOhRwQAQZKDwFMhQ8AjceKABGAAEAAAAAAgIBBC0AHmQCZAAAAwFAACgyAAMyRgBaPBQjU1RBQiBDSE9SRCAgICAgICA=",
+      "category": "Poly"
+    },
+    {
+      "slot": 40,
+      "name": "BIG BRASS",
+      "data": "AUBuAAFAZBgAAEBJNBJsQAQAKDxBVTdGMkZuQQBGAAEAAAAAAgIABB4APG4CZAAAAwFAACgyKAMyRgBkPBQjQklHIEJSQVNTICAgICAgICA=",
+      "category": "Brass"
+    },
+    {
+      "slot": 41,
+      "name": "HORN SECT",
+      "data": "AUBuAAFAZBgAAEBHPgxkQAQPUDwjRjI8GUZkMgBISwESAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQZSE9STiBTRUNUICAgICAgICA=",
+      "category": "Brass"
+    },
+    {
+      "slot": 42,
+      "name": "WARM PAD",
+      "data": "Ai1uAAFAZBgAAEBKMgpQQAQAKDxQZDxkUEZkaQAjAAIAKAAAAgIABB4AN3gCZAAAAwFAACgyPAMyRgBuPBQyV0FSTSBQQUQgICAgICAgICA=",
+      "category": "Pad"
+    },
+    {
+      "slot": 43,
+      "name": "DARK PAD",
+      "data": "AUBuAAFAZAwAAEBIIB5aQAQAKDxpbihpX0ZkcAAUAAEAAAwAAgIABB4ARngCZAAAAwFAACgyAAUtGRl6VSg8REFSSyBQQUQgICAgICAgICA=",
+      "category": "Pad"
+    },
+    {
+      "slot": 44,
+      "name": "AIR CHOIR",
+      "data": "Ah5uDAJfZBgAAEBLQh5AQAUAKDwURig8WkZkaQAeAAIANwAAAgIABB4AHjwCZAAAAwFAKChGSwMyRgB2PBQ3QUlSIENIT0lSICAgICAgICA=",
+      "category": "Pad"
+    },
+    {
+      "slot": 45,
+      "name": "SLOW SWEEP",
+      "data": "AUBuAAFAZBgAAEBIGUZ4QAQAKDx2czJuRkZkbgBGAAEAAAAAAgIABB4AHm4CZAAAAwFAACgyIwMyRgBzPBQyU0xPVyBTV0VFUCAgICAgICA=",
+      "category": "Pad"
+    },
+    {
+      "slot": 46,
+      "name": "GHOST PAD",
+      "data": "AUBuLQFAZBgAAEBMPDxAQAIAKDwURig8ZEZkcwUoAAIAAC0AAgIABB4AHjwCZAAAAwFAACgyAAYyRh5/MjxGR0hPU1QgUEFEICAgICAgICA=",
+      "category": "Pad"
+    },
+    {
+      "slot": 47,
+      "name": "ENSEMBLE",
+      "data": "AUBuAAFAWhgAAEBLSAVGQAQAKDw8Rig8N0ZkVQA8AAIGAAAAAgIABB4AMnMCZAAAAwFAAC1BUAMyRgBkPBQoRU5TRU1CTEUgICAgICAgICA=",
+      "category": "Strings"
+    },
+    {
+      "slot": 48,
+      "name": "SYNC PAD",
+      "data": "AUBGAAFAZB8BAEBGPA9QQAQAKDxGRig8RkZkZAAZAAIeAAAAAQIABB4AHnMCZAAAAwFAACgyMgMyRgBwPBQyU1lOQyBQQUQgICAgICAgICA=",
+      "category": "Pad"
+    },
+    {
+      "slot": 49,
+      "name": "ICE BELLS",
+      "data": "AUBfAAFAZC0AVUBGaRRgQAQAKDwUXwA8AWkAXwBGAAEAAAAAAgIABB4AHm4CZAAAAwFAACgyHgQtRiN6IxQ8SUNFIEJFTExTICAgICAgICA=",
+      "category": "Pluck"
+    },
+    {
+      "slot": 50,
+      "name": "SOFT EP",
+      "data": "AjxuAAIZLSQAAEBGNxRkWgAAX2QUSxk8Al8oPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAADIyNwMyRgBQPBQeU09GVCBFUCAgICAgICAgICA=",
+      "category": "Keys"
+    },
+    {
+      "slot": 51,
+      "name": "PULSE ORGN",
+      "data": "AkBuAAJAUCQAAEBGVQBAQAAAKDwURig8AkZ/FABQAAEFAAAAAgIABB4AHjwCZAAAAwFAAEYyPAMyRgBQPBQZUFVMU0UgT1JHTiAgICAgICA=",
+      "category": "Organ"
+    },
+    {
+      "slot": 52,
+      "name": "TAPE KEYS",
+      "data": "AUBuAAIoZBgAAEBIOhRgQAQARjwUUB48BFoyRgAZAAEEAAAAAgIABB4AbjwCZAAAAwFAACgyKAMtHiNQPBQeVEFQRSBLRVlTICAgICAgICA=",
+      "category": "Keys"
+    },
+    {
+      "slot": 53,
+      "name": "ACID LINE",
+      "data": "AUBuAABAZBgAAEBGHl92QAQ3WjwULQA8AUZuFABGAAEAAAAAAgIDBB4ZHjwCZAAAAwFAACgyAAMeRhRQPBQAQUNJRCBMSU5FICAgICAgICA=",
+      "category": "Bass"
+    },
+    {
+      "slot": 54,
+      "name": "PLUCK BASS",
+      "data": "AUBuAAItZAwAAEBGIhlzQAQeKDwUKAA8ATwAGQBGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQAUExVQ0sgQkFTUyAgICAgICA=",
+      "category": "Bass"
+    },
+    {
+      "slot": 55,
+      "name": "DEEP BASS",
+      "data": "A0BuAAFAbgwAAEBCHg9gQAQ8KDwURh48AUZkGQBGAAEAAAAAAgIDBB4IHjwCZAAAAwFAACgyAAMyRgBQPBQAREVFUCBCQVNTICAgICAgICA=",
+      "category": "Bass"
+    },
+    {
+      "slot": 56,
+      "name": "SYNC BASS",
+      "data": "AUBQAAFAZCEBAGBGLRRsQAQoKDwULRQ8AUZkGQBGAAEAAAAAAgIDBB4KHjwCZAAAAwFAACgyAAMyRgBQPBQAU1lOQyBCQVNTICAgICAgICA=",
+      "category": "Bass"
+    },
+    {
+      "slot": 57,
+      "name": "SOLO LEAD",
+      "data": "AUBuAAFAZBgAAEBGUBlcQAQjKDwURjI8A0ZkLQBIUAEOAAAAAgIDBB4jHjwCZAAAAwFAACgyAAMtRiNfPBQeU09MTyBMRUFEICAgICAgICA=",
+      "category": "Lead"
+    },
+    {
+      "slot": 58,
+      "name": "PWM LEAD",
+      "data": "AkBuAAIoZBgAAEBEVQ9aQAQAKDwURig8AkZkKAA3AAEAQQAAAgIDBB4ZHjwCZAAAAwFAACgyAAIoRh5QPBQUUFdNIExFQUQgICAgICAgICA=",
+      "category": "Lead"
+    },
+    {
+      "slot": 59,
+      "name": "SCREAM LD",
+      "data": "AUBuAAFAZBgAAEBGS1VkQARQKDwUUDw8AkZkKABGRgEMAAAAAgICBCMUHjwCZAAAAwFAACgyAAMtRiNQPBQZU0NSRUFNIExEICAgICAgICA=",
+      "category": "Lead"
+    },
+    {
+      "slot": 60,
+      "name": "SOFT FLUTE",
+      "data": "AkBuEgBAZBgAAEBGPApLZAAAKDweRig8HkZkMgBGVQEKAAAAAgIDBB4PHjwCZAAAAwFAACgyAAMyRgBkPBQoU09GVCBGTFVURSAgICAgICA=",
+      "category": "Keys"
+    },
+    {
+      "slot": 61,
+      "name": "LASER",
+      "data": "AUBaAAFAZDABAH9GZChAQAQAKDwANwA8AUYAKABGAAEAAAAAAgIDBB4AHjwCeAAAAwFAACgyAAM8Ri1QPBQeTEFTRVIgICAgICAgICAgICA=",
+      "category": "FX"
+    },
+    {
+      "slot": 62,
+      "name": "WIND RISE",
+      "data": "AEBubgBAZBgAAEBGHkt8QAIAKDx4eGRubkZkcwAyAAEAAA8AAgIABB4AHjwCZAAAAwFAACgyAAQ3Rh59PBRBV0lORCBSSVNFICAgICAgICA=",
+      "category": "FX"
+    },
+    {
+      "slot": 63,
+      "name": "SPACEDRONE",
+      "data": "AUBuAAFARh8AAEBGNi1AQAQAKDwURig8WkZkeAQeAAEAACMAAgICCF8AWn8CeAAAAwFAACgyAAVGHih/PBRBU1BBQ0VEUk9ORSAgICAgICA=",
+      "category": "FX"
+    },
+    {
+      "slot": 64,
+      "name": "KICK",
+      "data": "AEBuBgJAfwwAAH9AKAhkfwQtHjIAOgA6AFQAUgBGAAEAAAAAAgIDBB4AAAACfwAAAwFAACgyAAMyRgBQPBQAS0lDSyAgICAgICAgICAgICA=",
+      "category": "Drums"
+    },
+    {
+      "slot": 65,
+      "name": "SNARE",
+      "data": "AEBucwJAVR8AAGRGYApcQABGMkYAMgA8AEsASABGAAEAAAAAAgIABB4AAAACfwAAAwFAACgyAAMyRgA8PBQSU05BUkUgICAgICAgICAgICA=",
+      "category": "Drums"
+    },
+    {
+      "slot": 66,
+      "name": "HIHAT",
+      "data": "AEBufwBAZBgAAEBGZBlAKAE8KFAURig8ADoAOABGAAEAAAAAAgIABB4AAAACfwAAAwFAACgyAAMyRgBQPBQASElIQVQgICAgICAgICAgICA=",
+      "category": "Drums"
+    },
+    {
+      "slot": 67,
+      "name": "CLAP",
+      "data": "AEBufwBAZBgAAEBGYhlAHgBQKEYURig8AE4ATAN6AAAAAABuAgIABB4AAAACfwAAAwFAACgyAAMyRgBGPBQZQ0xBUCAgICAgICAgICAgICA=",
+      "category": "Drums"
+    },
+    {
+      "slot": 68,
+      "name": "E-PIANO",
+      "data": "AkB4AAFAJjAAHEBGNAVkZAQAbmQASBRGAGYSUABaAAIAAAAWAgIABB4AGVoCZAAAAwFAAB4tKAMyRgBVPBQWRS1QSUFOTyAgICAgICAgICA=",
+      "category": "Keys"
+    },
+    {
+      "slot": 69,
+      "name": "WURLI",
+      "data": "AiZuAAIyMCQAAEBGMg9kWgAjZFoAQhY8AV4ePgBgAAEAAAAeAgIABB4AHjwCZAAAAwFAACgyAAMyRgBLPBQUV1VSTEkgICAgICAgICAgICA=",
+      "category": "Keys"
+    },
+    {
+      "slot": 70,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 71,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 72,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 73,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 74,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 75,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 76,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 77,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 78,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 79,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 80,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 81,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 82,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 83,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 84,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 85,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 86,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 87,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 88,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 89,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 90,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 91,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 92,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 93,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 94,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 95,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 96,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 97,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    },
+    {
+      "slot": 98,
+      "name": "INIT",
+      "data": "AUBuAAFAZBgAAEBGUBRaQAQAKDwURig8CkZkPABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQASU5JVCAgICAgICAgICAgICA=",
+      "category": "Uncategorized"
+    }
+  ]
+}

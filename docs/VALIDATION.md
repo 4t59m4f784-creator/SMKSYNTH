@@ -1,3 +1,17 @@
+# SMKSYNTH Companion 1.5.0
+
+O teste de bancada físico desta edição cobre a atualização no SMK-37 Pro. A instalação inicial e o Elite foram verificados em software. O USB Host continua em beta, com testes em simulador. Arranjos densos com Supersaw e DRUM-X ainda podem causar interrupções, em particular Synth Orchestra em STABLE. Para esses arranjos, use PERFORMANCE e reinicie o instrumento depois de mudar o perfil. Podem ocorrer cliques na gravação de vídeo por USB no iPhone.
+
+## Ensaios da versão 1.5.0
+
+- Após a atualização por USB, o Pro respondeu com a identificação 19696. A leitura completa confirmou os 286.720 bytes salvos e os 70 setores após os testes.
+- Foram testados 77 timbres e 16 cenas temporárias, com 35.128 eventos de nota nos quatro canais. A captura estéreo por USB a 48 kHz durou cerca de 19 minutos, sem erro do capturador ou reinício inesperado. Em três cópias temporárias, HOLD ficou desligado para permitir o encerramento em INT.
+- O Chrome confirmou 231 de 231 envios temporários. Houve uma confirmação ausente em um ensaio separado com uma ponte de teste. As quatro novas rodadas pela ponte confirmaram os 308 envios com dois receptores. A causa da ocorrência isolada não foi determinada. Se faltar confirmação, confira a parte no teclado antes de enviar de novo.
+- Em simulação, 64 comparações com a LAB3 e outras 20 séries de trocas de patterns com MIDI simultâneo produziram áudio digital idêntico. A diferença mediana do tempo de processamento ficou abaixo de 1,6% por grupo. Os dados comparam as engines no computador. Não medem a ocupação de CPU ou os prazos internos do chip.
+- O teste de redesenho de SEQ → TRANSPOSE cobre ANALOG e DRUM-X nas quatro partes em simulador. A inspeção do visor físico continua pendente.
+
+---
+
 # Validação pública 1.3.1
 
 Runtime aprovado: PS3 /19667. As fontes do firmware são idênticas à PS3 aprovada; a promoção muda versão/identidade para 19668 em Pro e Elite. RAM estática 96.384/98.304 bytes; pool 332.180/344.064; mesma polifonia. Nenhuma alteração de síntese adicional entrou na promoção.

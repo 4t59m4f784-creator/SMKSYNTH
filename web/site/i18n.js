@@ -27,6 +27,9 @@ function visit(root){
  for(const child of [...root.childNodes])visit(child);
 }
 function init(){
+ document.querySelectorAll('[data-pt][data-en]').forEach(e=>e.textContent=e.dataset[lang]);
+ for(const a of document.querySelectorAll('a[href^="companion/"]'))a.href='companion/?lang='+lang+a.hash;
+ if(lang==='en')for(const i of document.querySelectorAll('img[src$="companion-library-pt.png"]'))i.src='assets/companion-library-en.png';
  visit(document);
  const bar=document.createElement('nav');bar.setAttribute('aria-label','Language / Idioma');bar.style.cssText='padding:8px 24px;text-align:right;font:14px system-ui;background:#101827;color:#e5edf9';
  const base=new URL(location.href);bar.innerHTML=['pt','en'].map(l=>{const u=new URL(base);u.searchParams.set('lang',l);return `<a href="${u.pathname+u.search+u.hash}" lang="${l}" ${lang===l?'aria-current="true"':''} style="color:${lang===l?'#fff':'#8cc8ff'};margin-left:16px">${l.toUpperCase()}</a>`}).join('');document.body.prepend(bar);

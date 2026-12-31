@@ -143,19 +143,23 @@ class Updater {
 
   // every in/out pair with the same port name that answers the handshake
   async find(filter) {
+    const discovery = this.discovery = {};
     const outs = [...this.access.outputs.values()];
     for (const input of this.access.inputs.values()) {
       if (input.state === "disconnected") continue;
       const name = input.name || "";
       if (!this.all && !PORT_RE.test(name)) { this.say(`port "${name}": not probed`); continue; }   // never probe other gear
+      discovery.candidate = true;
       const output = outs.find((o) => o.name === input.name) ||
         outs.find((o) => portBase(o.name || "") === portBase(name)) || (outs.length === 1 ? outs[0] : null);
       if (!output) { this.say(`port "${name}": no output of that name`); continue; }
       try { await input.open(); await output.open(); } catch (_) { this.say(`port "${name}": cannot open (in use?)`); continue; }
+      discovery.opened = true;
       const link = new Link(input, output);
       const id = await handshake(link, 2);
       this.say(`port "${name}" / "${output.name}": ${id ? id.text : "no answer"}`);
       if (id && (!filter || filter(id))) return { link, id, name: input.name };
+      if (id) discovery.rejected = id.text;
       link.close();
     }
     return null;

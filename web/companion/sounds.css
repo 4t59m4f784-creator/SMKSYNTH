@@ -1,0 +1,83 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#presets .bank-switch{margin-bottom:18px}
+#presetViews{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:5px;background:#0e1824;border:1px solid #263649;border-radius:12px;margin:0 0 16px}
+#presetViews button{font-size:14px;font-weight:600;padding:10px 3px;border:1px solid transparent;background:none;color:#b5c6da}
+#presetViews button:hover{background:#1a293d}
+#presetViews button.active{color:#d4ebff;border-color:#507ca8;background:#203b56}
+#presets .presetgrid{grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);align-items:start;gap:18px}
+#presets .panel{min-width:0;margin:0;background:#101a26;border-color:#2b3b50;border-radius:15px}
+#presets .preview{background:linear-gradient(150deg,#172b40,transparent 250px),#101a26}
+.tone-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tone-head h2{font-size:22px;margin:0}
+#presets .tone-head small{color:#98ccff;margin:0}
+#presetCount{font-size:13px;color:#bbcee1}
+#presets .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+#presets :is(input,select,button){min-width:0}
+#presets select{font-size:14px;max-width:100%}
+#presets #search{grid-column:1/-1;background:#09121e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239dc5e9' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15L22 22'/%3E%3C/svg%3E") no-repeat 13px center/18px;padding:12px 12px 12px 42px;font-size:15px}
+#search::placeholder{color:#93a8bf}
+#presets input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue);margin:0}
+.selectionbar label{display:flex;align-items:center;gap:10px;font-size:13px;padding:0 12px;cursor:pointer}
+#batchTools{padding:10px;gap:7px;background:#17283a;border-radius:9px;margin:8px 0}
+#batchTools :is(button,select){padding:7px 10px;font-size:13px}
+#presetList{border-top:1px solid var(--line);max-height:clamp(345px,58vh,680px);scrollbar-color:#435b77 transparent;scrollbar-width:thin}
+#presetList .sound{padding:4px 12px;gap:7px;border-left:0;min-height:60px}
+#presetList .sound:hover{background:#18293b}
+#presetList .sound.active{background:#203e59;box-shadow:inset 3px 0 var(--blue)}
+#presetList .sound button{padding:8px;overflow-wrap:anywhere;font-size:15px}
+#presetList .sound small{font:13px system-ui;letter-spacing:0;margin-top:3px;color:#b0c2d6}
+#presetList .origin-badge{white-space:normal;max-width:30%;overflow-wrap:anywhere;line-height:1.35}
+#presetTitle{font-size:30px;letter-spacing:-.03em;margin:10px 0 2px;overflow-wrap:anywhere}
+#presetMeta{margin:0;font-size:14px}
+.tone-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0 13px}
+.tone-options label{font-size:13px;color:#bdcfe3;margin:0;min-width:0}
+.tone-options select{display:block;width:100%;margin-top:6px;padding:9px 6px}
+#presets .preview .actions{gap:7px}
+#presets .preview .actions button{font-size:14px;padding:10px;flex:auto}
+#presets #audition{background:#82dfc1;color:#071c20;font-weight:700;border-color:#84e6cd}
+#presets .scope{height:110px}
+#presets #keys{height:72px;margin:10px 0 16px}
+#presets .transfer-box{background:#0a1420;border-radius:10px;margin-top:18px}
+#presets .transfer-box small{margin:0;color:var(--blue)}
+#presets #sendPreset{background:#17352f;color:#8be4c7;border-color:#347866}
+#presets #comparePreset{background:#a12c38;border-color:#eb5963}
+#presets .slot-map summary{font:600 13px ui-monospace,monospace;color:#accded;cursor:pointer;padding:16px 0 0}
+#pads,#ptPads,#bankGrid{grid-template-columns:repeat(8,minmax(0,1fr))}
+#patternDialog{width:min(820px,96vw)}
+#ptPads button{min-height:70px}
+#bankDialog{width:min(1060px,96vw)}
+.bank-scroll{overflow-x:auto}
+#bankGrid:not(:empty){min-width:770px}
+#bankGrid b{display:block;font-size:12px}
+@media(max-width:980px){
+ #presets .presetgrid{grid-template-columns:1fr 1fr;gap:12px}
+ #presets .panel{padding:14px}
+ #presetViews button{font-size:13px}
+ #pads{gap:5px}
+ #pads .pad{padding:8px 4px}
+}
+@media(max-width:800px){
+ #presets .presetgrid{grid-template-columns:1fr}
+ #presetList{max-height:310px}
+ #presetViews{grid-template-columns:repeat(3,1fr)}
+ #pads .pad b{font-size:20px}
+ #pads .pad em{font-size:9px}
+ #pads .dots{gap:2px;width:100%}
+ #pads .dots i{width:20%}
+}
+@media(max-width:690px){
+ #patternDialog{padding:14px}
+ #ptPads,#pads{gap:4px}
+ #ptPads button{min-height:48px}
+ #ptPads button span,#pads .pad-tag,#pads .pad em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #pads .pad{min-height:52px;justify-content:center;align-items:center;padding:4px 1px}
+ #pads .pad b,#ptPads b{font-size:clamp(13px,4vw,18px)}
+ #pads .dots{justify-content:center}
+ #presets .scope-label{flex-wrap:wrap;gap:5px}
+}
+@media(max-width:480px){
+ #presetViews{grid-template-columns:1fr 1fr}
+ #presets .filters select{padding:9px 4px;font-size:13px}
+ #presets .tone-options{grid-template-columns:1fr}
+ #presets .preview .actions button{padding:9px 6px;font-size:13px}
+}

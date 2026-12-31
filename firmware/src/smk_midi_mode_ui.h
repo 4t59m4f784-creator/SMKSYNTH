@@ -13,8 +13,19 @@ static void mm_pedal_event(unsigned down){
  mm_touch(108,down?127:0);
 }
 static void mm_discard_midi(void){uint8_t s,a,b;while(midi_get(&s,&a,&b)){}midi_back[3]=0;}
+#include "amber_mod_cc.h"
+static am_mod_cc_t mm_mod_cc;
+#ifdef OBV_HOST
+/* Simulator only. A test can publish Q8 samples from the actual ADC filter. */
+static int32_t smk_wheel_q[2];
+#endif
+#include "smk_oct_mode.h"
 static void mm_enter(void){
+#ifdef SMK_HOST
+ if(uh.on||uh.want){mm_mode_target=0;say("USB HOST OFF FIRST");return;}
+#endif
  if(mm_on)return;
+ oct_cancel();mm_mod_cc.hi=0;
  mm_mode_select=mm_mode_target=0;
 #ifdef OBV_WIRELESS_MIDI
  mm_radio_view=MM_RADIO_CLOSED;
@@ -45,7 +56,7 @@ static void mm_leave(void){
 static void mm_safety_complete(void){if(!mm_on&&!mm_wait_release&&!smk_panic_tx)mout_blocked=0;}
 static int mm_return_poll(void){
  if(fm1_in.keys||fm1_in.buttons)return 1;
- mm_wait_release=0;keys_prev=0;mout_blocked=!!(mm_panic_left||smk_panic_tx);
+ oct_cancel();mm_wait_release=0;keys_prev=0;mout_blocked=!!(mm_panic_left||smk_panic_tx);
  return 0;
 }
 static void mm_setting_turn(unsigned k,int e){
@@ -67,6 +78,13 @@ static uint32_t mm_entry_buttons(uint32_t b,uint32_t *rel){
  static unsigned swallowed;
  const unsigned play=1u<<BTN_PLAY;
  if(swallowed){*rel&=~play;if(!(fm1_in.buttons&play))swallowed=0;}
+ if(layer==L_EDIT||steps_on()||su2_init_stage){
+  oct_cancel(); /* keep native undo, step paging and confirmations */
+ }else if(oct_mode_poll(&b,rel)){
+  if(rec||rec_down)say("STOP REC FIRST");
+  else mm_enter();
+  return 0;
+ }
  if(page!=PG_MIDI||layer){mm_mode_target=0;return b;}
  if(b&play){
   swallowed=1;
@@ -248,6 +266,7 @@ static void mm_input(void){
  if((cur&pair)==pair&&!panic_pair){mm_safety();smk_pedal.blocked=1;smk_pedal.down=0;mm_status="MIDI PANIC";panic_pair=1;}
  if(panic_pair){b&=~pair;rel&=~pair;if(!(cur&pair))panic_pair=0;}
  mm_buttons_blocked&=cur;b&=~mm_buttons_blocked;rel&=~mm_buttons_blocked;
+ if(oct_mode_poll(&b,&rel)){mm_leave();return;}
 #ifdef OBV_WIRELESS_MIDI
  if((b>>BTN_HOME&1u)&&!mm_settings&&!mm_edit&&!mm_reset_ask) {
   mm_radio_view=mm_radio_view==MM_RADIO_MENU ? MM_RADIO_CLOSED : MM_RADIO_MENU;
@@ -336,8 +355,7 @@ static void mm_input(void){
 static void mm_wheels_poll(void){
  if(fm1_in.frames<300u)return;
  int bend=clampi(smk_pw_bend(&smk_pitch_calibration,fm1_in.wheel[0],fm1_ms)+8192,0,16383);
- static int lo=485,hi=615;int raw=fm1_in.wheel[1];if(raw<lo)lo=raw;if(raw>hi)hi=raw;
- int mod=clampi((hi-raw-12)*127/(hi-lo-12>1?hi-lo-12:1),0,127);
+ int mod=am_mod_step(&mm_mod_cc,*(volatile int32_t *)&smk_wheel_q[1],fm1_ms);
  int value[2]={bend,mod};
  for(unsigned w=0;w<2;w++){
   if(mm_edit&&mm_wheel_prev[w]<0){mm_wheel_prev[w]=value[w];continue;}

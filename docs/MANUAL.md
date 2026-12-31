@@ -1,11 +1,14 @@
-# SMKSYNTH 1.4.1 - Wireless MIDI - Manual completo
+# SMKSYNTH 1.5.0 - Companion - Manual completo
 
-[PDF](pdf/SMKSYNTH-1.4.1-Manual-PT.pdf) · [Português](MANUAL.md) · [English](MANUAL.en.md)
+[PDF](pdf/SMKSYNTH-1.5.0-Manual-PT.pdf) · [Português](MANUAL.md) · [English](MANUAL.en.md)
 
-Referência: firmware 1.4.1, SMK-37 Pro_19682 / SMK-37 Elite_19682.
+Referência: firmware 1.5.0, SMK-37 Pro_19696 / SMK-37 Elite_19696.
 
 ## Índice
 
+- SMKSYNTH Companion
+- Transpose e USB Host beta
+- Arquivos, patterns e recuperação
 - Wireless MIDI e GLOBE
 - Novidades 1.3.0: SUB OSC e performance
 - 1. Visão geral e navegação
@@ -41,6 +44,62 @@ Referência: firmware 1.4.1, SMK-37 Pro_19682 / SMK-37 Elite_19682.
 
 Desenvolvido com IA: Marcus Padrini definiu e orientou a experiência, criou os patterns e testou no instrumento. O ChatGPT (OpenAI) contribuiu com soluções técnicas e gerou e revisou código, ferramentas, documentação e gráficos. Engines originais: autores em CREDITS.md. Sem endosso da OpenAI.
 
+## SMKSYNTH Companion
+
+### Comece pela biblioteca
+
+Abra 4t59m4f784-creator.github.io/SMKSYNTH/companion/ no Chrome ou Edge do computador. Para ouvir as coleções e experimentar o simulador, você pode começar sem o teclado. Clique em Biblioteca e abra uma coleção ou um projeto completo.
+
+A coleção inspirada no Amber 37 traz 57 timbres e o projeto inclui cinco patterns. Padrini SMK 1 reúne 49 entradas. O projeto Padrini SMK - Patterns and Presets combina 16 patterns com 45 presets de usuário. Abrir o projeto cria uma cópia de trabalho.
+
+### Compare antes de gravar
+
+No synth, use USB DEVICE e conecte um único teclado por cabo de dados. Autorize MIDI e SysEx. Salve edições no instrumento, pare PLAY e REC, solte teclas e pedal e faça uma leitura completa. Exporte o backup antes da primeira troca.
+
+Em Presets, abra a comparação A/B. A é o novo timbre e B é a posição do teclado. Ouça os dois com a mesma frase. As setas de A percorrem a lista filtrada. Para experimentar sem gravar, envie A temporariamente. Para guardar, selecione a posição, confira o nome e confirme.
+
+A biblioteca fica neste navegador e endereço. Exporte os arquivos para mudar de computador ou navegador. A expansão fica no Companion. A atualização preserva o banco salvo do instrumento.
+
+![SMKSYNTH Companion](images/companion-library-pt.png)
+
+## Transpose e USB Host beta
+
+### Mude a tonalidade
+
+Com ENDLESS em HOLD, soltar as teclas mantém a sequência tocando. Em INT, o STOP recebido por MIDI é ignorado. Para ler o banco, pare pelo botão PLAY do painel, solte o pedal e aguarde a cauda do som.
+
+No synth, abra GLOBE e procure TEMPO / TR. K3 transpõe de -12 a +12 semitons. K2 volta a zero. As partes DRUM-X mantêm as peças de bateria. A página de transpose do SEQ controla a resposta da sequência ao teclado.
+
+### Alterne entre synth e controlador
+
+Segure OCT- e OCT+ juntos por um segundo. Solte os dois e repita para voltar. O gesto interrompe o transporte e libera as notas. Saia da gravação, de EDIT e da edição de passos. Desative o Host. No modo MIDI a roda de modulação cobre CC1 de 0 a 127.
+
+### Conecte um periférico MIDI USB
+
+O Host é beta e inicia desligado. Alimente o SMK de forma independente. Desconecte o computador, pare o transporte e solte notas e pedal. Use um periférico MIDI USB compatível com alimentação própria ou um hub alimentado.
+
+Em GLOBE > USB HOST, K1 alterna DEVICE e HOST. K2 recebe clock e K3 recebe notas. K4 seleciona a saída OFF, CLOCK, NOTES ou ALL. Evite loops de MIDI. Para usar o Companion, desconecte o periférico, volte a DEVICE e só então reconecte o computador.
+
+Para arranjos exigentes, experimente PERFORMANCE em THEME / CORES. A troca de perfil exige reinício. Muitas vozes com Supersaw e DRUM-X podem causar interrupções, especialmente em STABLE.
+
+![Transpose e USB Host beta](images/usb-host-beta.png)
+
+## Arquivos, patterns e recuperação
+
+### O que guardar
+
+Exporte .smkbank para compartilhar uma coleção de timbres. Use .smkproject para levar patterns, cenas, timbres e favoritos. Guarde também o backup .smksynth do banco gravado no teclado. Edições temporárias não entram nesse backup.
+
+### Do projeto para o instrumento
+
+Para testar uma ideia, envie o pattern temporariamente e confira o pad no teclado. Para gravar o banco de patterns, confira os 16 destinos na revisão. O Companion cria uma cópia de segurança e verifica os setores. A transferência de patterns mantém o banco de presets. Use A/B para gravar timbres individuais.
+
+Aguarde a confirmação mantendo cabo, alimentação e aba abertos. Reinicie somente quando solicitado. Se houver interrupção, retome no mesmo navegador com a cópia original. Não reinstale o firmware durante uma restauração pendente.
+
+A restauração completa substitui os dados salvos. Confira o modelo de origem e a data. Para recuperar apenas um timbre substituído, procure em Biblioteca > Recuperação e use a comparação A/B.
+
+![Arquivos, patterns e recuperação](images/companion-ab-pt.png)
+
 ## Wireless MIDI e GLOBE
 
 Percorra GLOBE até MODE, escolha MIDI com K1, confirme com PLAY e pressione PATCH. A seta esquerda liga/desliga o Bluetooth MIDI. Selecione SMKSYNTH no painel Bluetooth MIDI ou dentro do instrumento no seu dispositivo.
@@ -65,7 +124,7 @@ Zoom: nomes e partes no Split/Layer, cores das partes no Mixer, identificação 
 
 ## 1. Visão geral e navegação
 
-Firmware 1.4.1 Wireless MIDI para M-VAVE SMK-37 Pro e Elite. Quatro partes A-D; ANALOG (OberVave) ou DRUM-X em cada parte. Oito vozes ANALOG compartilhadas. 16 patterns; até 256 steps por track e até quatro notas por step ANALOG.
+Firmware 1.5.0 Companion para M-VAVE SMK-37 Pro e Elite. Quatro partes A-D; ANALOG (OberVave) ou DRUM-X em cada parte. Oito vozes ANALOG compartilhadas. 16 patterns; até 256 steps por track e até quatro notas por step ANALOG.
 
 ![knobs](diagrams/knobs-pt.svg)
 
@@ -94,7 +153,7 @@ ENDLESS faz parte da versão oficial 1.2. Funciona em SINGLE, com as quatro part
 5. K1 RATE, K2 GATE, K3 DIR (FWD/REV/RND), K4 HOLD. Salve no banco de patterns para guardar sequências, sons e ajustes.
 6. Segurar REC por mais de 1,2 s apaga a sequência e automações da parte selecionada. Parar, trocar de tela ou desligar ENDLESS não apaga o que foi gravado.
 
-ENDLESS transmite as notas por MIDI USB e TRS/DIN usando o canal de cada parte, como o sequenciador normal. Não envia MIDI Clock/Start/Stop.
+ENDLESS transmite as notas por MIDI USB e TRS/DIN usando o canal de cada parte, como o sequenciador normal. A opção de clock de saída fica no USB Host beta.
 
 ## MODO MIDI: controlador independente
 
@@ -143,7 +202,7 @@ Performance com valores é a tela padrão. PATCH curto abre a tela de logo, osci
 
 ## Bateria e identificação da versão
 
-Wireless MIDI identifica a edição 1.4.1 na splash e em GLOBE → THEME / CORES.
+Companion identifica a edição 1.5.0 na splash e em GLOBE → THEME / CORES.
 
 O medidor discreto de bateria aparece nos cabeçalhos Obervave e Zoom, no osciloscópio, na tela ENDLESS e na performance do MODO MIDI. Usa a leitura existente do instrumento, filtrada para evitar oscilações. Não altera o áudio nem grava configurações.
 
@@ -434,7 +493,7 @@ TEMPO: 40-240 BPM. CLICK: OFF, REC, ON ou COUNT-IN. Em COUNT-IN, arme REC parado
 | Pitch Bend / CC 1 | Pitch MIDI e profundidade de modulação; controles físicos têm roteamento da parte selecionada. |
 | Clock / Start / Continue / Stop | AUTO aceita relógio e transporte MIDI recebido; INTERNAL ignora essas mensagens. |
 
-As notas MIDI recebidas são absolutas: não aplique a elas a oitava física do SMK como se fossem teclas locais. A saída MIDI USB/TRS transmite as quatro partes: A usa o canal-base; B-D os seguintes. OMNI transmite em 1-4. Teclas, pads, Split/Layer, ARP e sequenciadores enviam notas com suas oitavas e transposições. Não há MIDI Clock/Start/Stop de saída.
+As notas MIDI recebidas são absolutas: não aplique a elas a oitava física do SMK como se fossem teclas locais. A saída MIDI USB/TRS transmite as quatro partes: A usa o canal-base; B-D os seguintes. OMNI transmite em 1-4. Teclas, pads, Split/Layer, ARP e sequenciadores enviam notas com suas oitavas e transposições. A saída de clock do synth está disponível no USB Host beta com K4 em CLOCK ou ALL.
 
 O apêndice lista os CCs dos parâmetros ANALOG. Em DRUM-X, vários endereços internos são reutilizados para macros/lanes; use a interface DRUM para editar e o mapa de notas da seção 7 para acionar bateria.
 
@@ -449,15 +508,15 @@ O apêndice lista os CCs dos parâmetros ANALOG. Em DRUM-X, vários endereços i
 
 Salvamento manual: uma edição na tela não é uma escrita em flash. Pare o transporte, solte notas/sustain e aguarde a mensagem de conclusão. Pattern e preset pendentes bloqueiam outras operações que conflitem. Exporte somente depois de salvar no instrumento.
 
-1. Para primeira instalação, parta do firmware oficial M-VAVE V016 do seu modelo Pro ou Elite. Use o M-UPGRADE oficial para retornar a essa versão.
+1. Para primeira instalação, parta do firmware oficial M-VAVE V016 do seu modelo Pro ou Elite. Use o M-UPGRADE apenas se estiver em outra versão de fábrica. Se já usa SMKSYNTH, escolha Atualizar diretamente.
 2. Exporte seu .smksynth antes de retornar ao oficial. A primeira instalação inicializa/substitui o banco.
 3. Use Chrome/Edge no computador, HTTPS, cabo USB de dados e alimentação estável. Feche outros aplicativos MIDI.
-4. No instalador web, conecte, confira origem/destino e confirme. Aguarde SMK-37 Pro_19664 / SMK-37 Elite_19664.
+4. No instalador web, conecte, confira origem/destino e confirme. Aguarde SMK-37 Pro_19696 / SMK-37 Elite_19696.
 5. Se interromper, retome no mesmo navegador/site com o mesmo pacote. Não troque de instalador no meio.
 
 Backup: pare PLAY/REC, solte controles/notas e conecte a ferramenta. Exporte o banco atual nesta sessão antes de restaurar. Escolha o arquivo, revise e digite RESTAURAR (também na interface inglesa). Restauração substitui o banco inteiro; não mescla. Ao concluir, reinicie e confira seus sons.
 
-RESTORE PENDING: retome obrigatoriamente o mesmo arquivo; o instrumento fica bloqueado até concluir. Firmware oficial não importa .smksynth. Após reinstalar SMKSYNTH, restaure seu banco pelo navegador. A instalação física foi confirmada por Marcus no instrumento; os logs automatizados documentam os demais testes.
+RESTORE PENDING: retome obrigatoriamente o mesmo arquivo; o instrumento fica bloqueado até concluir. Firmware oficial não importa .smksynth. Após reinstalar SMKSYNTH, restaure seu banco pelo navegador. Na 1.5.0, a atualização foi testada no Pro. A primeira instalação e o Elite foram verificados em software.
 
 ## 16. Simulador, problemas e referência
 
@@ -517,7 +576,7 @@ Conecte MIDI OUT de 3,5 mm ao MIDI IN do destino com o adaptador TRS-DIN adequad
 
 Pitch Bend é enviado em 14 bits (centro 8192); mod wheel usa CC1 (0-127). Ambos acompanham somente a parte selecionada, inclusive em Split/Layer, como a engine local. Trocar a parte neutraliza o canal anterior. O estado das rodas é reenviado após Panic.
 
-Não há transmissão de MIDI Clock/Start/Stop nem envio automático de Program Change ao trocar um preset interno. Notas MIDI recebidas não fazem Thru simples; os arpejos gerados podem transmitir. A recepção de bend é global no canal-base, herdada da engine; isto é diferente do envio por parte.
+Trocar de preset interno não envia Program Change. Para clock de saída, use USB Host beta. Notas MIDI recebidas não fazem Thru simples; os arpejos gerados podem transmitir. A recepção de bend é global no canal-base, herdada da engine; isto é diferente do envio por parte.
 
 ## Sustain e MIDI PANIC
 
@@ -626,12 +685,13 @@ Constantes: NFTYPE-1 = 5; NDDIV-1 = 6. WAVE 0-4; MODE 0-3; SHAPE 0-5. Para cada 
 
 ## Atualização e áudio USB
 
-Já usa SMKSYNTH? Exporte um backup e escolha Atualizar no instalador público. As versões públicas e experimentais compatíveis até Endless MIDI A são aceitas e o banco salvo é preservado. Instalar é exclusivo para a primeira instalação a partir da V016 e substitui o banco. A nova identidade pública é SMK-37 Pro_19664 / SMK-37 Elite_19664.
+Já usa SMKSYNTH? Exporte um backup e escolha Atualizar no instalador público. A atualização preserva o banco salvo nas versões reconhecidas pelo instalador. Instalar é exclusivo para a primeira instalação a partir da V016 e substitui o banco. A nova identidade pública é SMK-37 Pro_19696 / SMK-37 Elite_19696.
 
 Áudio USB estéreo de 16 bits, 44,1/48 kHz: testado no Mac e no iPhone com AudioShare. Problema conhecido: vídeos gravados no iPhone com áudio USB podem conter cliques ou cortes.
 
 ## Links
 
+- [Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/)
 - [Site](https://4t59m4f784-creator.github.io/SMKSYNTH/)
 - [Instalador](https://4t59m4f784-creator.github.io/SMKSYNTH/install/)
 - [Simulador](https://4t59m4f784-creator.github.io/SMKSYNTH/simulator/)

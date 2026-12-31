@@ -24,9 +24,10 @@ jobs:
       - name: Verify firmware and installer
         run: |
           python3 tests/release_factory_test.py
-          python3 tests/release_package_test.py releases/1.4.3/SMKSYNTH-1.4.3-first-install-SMK37-Pro.fwsc
-          python3 tests/release_package_test.py releases/1.4.3/SMKSYNTH-1.4.3-first-install-SMK37-Elite.fwsc
+          python3 tests/release_package_test.py releases/1.5.0/SMKSYNTH-1.5.0-first-install-SMK37-Pro.fwsc
+          python3 tests/release_package_test.py releases/1.5.0/SMKSYNTH-1.5.0-first-install-SMK37-Elite.fwsc
           node tests/wireless_release_installer_test.mjs
+          node tests/companion_release_test.mjs
           mkdir -p build/su2 build/su3 build/ema
           for name in su3_workflow su2_workflow midi_mode_transition battery_release; do
             cc -O1 -DOBV_HOST -DBOARD_SMK37=1 -DOBV_DUAL_CORE=1 -Ifirmware/src -Ifirmware/gen tests/${name}_test.c -lm -o /tmp/${name}
@@ -45,20 +46,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SMK_WIRELESS_BASE: ${{ github.workspace }}/build/fm1-base
         run: |
-          if gh release view v1.4.3 >/dev/null 2>&1; then
-            gh release download v1.4.3 --dir releases/1.4.3 --clobber --pattern 'SMKSYNTH-1.4.3-source.zip' --pattern SHA256SUMS.txt
+          if gh release view v1.5.0 >/dev/null 2>&1; then
+            gh release download v1.5.0 --dir releases/1.5.0 --clobber --pattern 'SMKSYNTH-1.5.0-source.zip' --pattern SHA256SUMS.txt
             python3 tools/package_release.py build/public-site --reuse-release
           else
             python3 tools/package_release.py build/public-site
           fi
           python3 tools/check_public_web.py build/public-site --verify-pocket-downloads
-          cd releases/1.4.3 && sha256sum -c SHA256SUMS.txt
+          cd releases/1.5.0 && sha256sum -c SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: wireless-midi-release
+          name: companion-release
           path: |
-            releases/1.4.3/*
-            docs/pdf/SMKSYNTH-1.4.1-*.pdf
+            releases/1.5.0/*
+            docs/pdf/SMKSYNTH-1.5.0-*.pdf
           if-no-files-found: error
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -72,14 +73,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: wireless-midi-release
+          name: companion-release
           path: release-assets
       - name: Publish versioned firmware, guides and corresponding source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view v1.4.3 >/dev/null 2>&1; then
-            gh release create v1.4.3 release-assets/releases/1.4.3/* release-assets/docs/pdf/SMKSYNTH-1.4.1-*.pdf --target "$GITHUB_SHA" --title 'SMKSYNTH 1.4.3 — Wireless MIDI' --notes-file docs/RELEASE-1.4.3.md --latest
+          if ! gh release view v1.5.0 >/dev/null 2>&1; then
+            gh release create v1.5.0 release-assets/releases/1.5.0/* release-assets/docs/pdf/SMKSYNTH-1.5.0-*.pdf --target "$GITHUB_SHA" --title 'SMKSYNTH Companion 1.5.0' --notes-file docs/RELEASE-1.5.0.md --latest
           fi
   pages:
     needs: release

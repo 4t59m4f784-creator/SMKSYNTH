@@ -20,20 +20,27 @@ static void su3_clock_set(unsigned internal){
  if(internal){ctl_ext_quarter=0;clk_n=0;}
  su2_redraw();
 }
+static void global_tr_turn(unsigned k,int delta){
+ if(k!=1u&&k!=2u)return;
+ ctl_global_tr=k==1u?0:clampi(ctl_global_tr+delta,-12,12);
+ su2_redraw();
+}
 static void su3_tempo_draw(void){
  char live[12],saved[12];
- fmt_u(live,su3_bpm());
+ fmt_u(live,su3_bpm());if(ctl_ext_quarter)scat(live," E");
  unsigned bpm=pattern_tempo(&pat);if(bpm)fmt_u(saved,bpm);else mui_copy(saved,"--");
- const char *values[]={ctl_pattern_tempo?"PATTERN":"MASTER",live,saved,set.sync_int?"INT":"AUTO"};
- const char *labels[]={"K1 SRC","K5 LIVE","PATTERN BPM","K4 CLOCK"};
+ char tr[8],hint[28]="K2 RESET TR   PAT BPM ";
+ fmt_s(tr,ctl_global_tr);scat(hint,saved);
+ const char *values[]={ctl_pattern_tempo?"PATTERN":"MASTER",live,tr,set.sync_int?"INT":"AUTO"};
+ const char *labels[]={"K1 SRC","K5 LIVE","K3 TRANSPOSE","K4 CLOCK"};
  for(unsigned y=0;y<240;y+=120){
-  mui_begin(y);zm_head("TEMPO SOURCE","GLOBE",'G');
+  mui_begin(y);zm_head("TEMPO / TR","GLOBE",'G');
   for(unsigned i=0;i<4;i++){
    int x=4+(int)(i%2)*120,top=54+(int)(i/2)*76;
    mui_border(x,top,112,74,C_RULE);zm_text(x+7,top+7,labels[i],16,C_AMBER);
    zm_value(x+4,top+30,values[i],104,C_CREAM);
   }
-  zm_center(120,222,zm_theme_pending?"WAIT: STOP / RELEASE":ctl_ext_quarter?"EXT CLOCK ACTIVE":"SAVE PATTERN TO STORE BPM",16,C_DIMT);mui_end(y);
+  zm_center(120,222,zm_theme_pending?"WAIT: STOP / RELEASE":hint,16,C_DIMT);mui_end(y);
  }
 }
 static void su3_ui_poll(void){

@@ -1,0 +1,34 @@
+#exportDaw{border-color:#648bb3;background:#19334d;color:#bee0ff;font-weight:650}
+#exportDaw:hover{background:#244967}
+#dawExport{background:#111c2b;color:var(--text);border:1px solid #40546c;border-radius:18px;padding:24px;width:min(700px,95vw);max-height:94dvh;box-shadow:0 20px 95px #010814b3;font-size:15px}
+#dawExport::backdrop{background:#020812c9;backdrop-filter:blur(5px)}
+#dawExport [hidden]{display:none!important}
+#dawExport .daw-head,#dawExport .daw-song,#dawExport .daw-bottom,#dawExport .daw-info{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#dawExport h2{font-size:28px;letter-spacing:-.65px;margin:4px 0}
+#dawExport small{font-size:12px;color:#9db7d2}
+#dawExport .daw-close{font-size:24px;line-height:1;padding:7px 11px;background:none}
+#dawExport .daw-song{margin:15px 0 22px;background:#1c3048;color:#dceaff;border:1px solid #365271;border-radius:9px;padding:12px 15px;overflow-wrap:anywhere}
+#dawExport .daw-song b{color:#9ed4ff;font:600 15px ui-monospace,monospace}
+#dawExport fieldset{border:none;min-width:0;padding:0;margin:0 0 18px}
+#dawExport legend{padding:0;font-size:16px;font-weight:650;margin-bottom:11px}
+#dawExport .daw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+#dawExport label{cursor:pointer;color:#dbe7f7;display:flex;align-items:center;gap:8px;font-size:14px}
+#dawExport input[type=checkbox]{margin:0;width:17px;height:17px;flex:none;accent-color:#89c2ff}
+#dawExport .daw-parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#dawExport .daw-parts label{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px;border:1px solid #35475a;border-radius:10px;background:#101a27}
+#dawExport .daw-parts label:has(:checked){background:#1b2a3e;border-color:var(--part)}
+#dawExport .daw-parts input{grid-area:1/2}
+#dawExport .daw-parts span{grid-area:1/1;color:var(--part);font-weight:750}
+#dawExport .daw-parts div{grid-column:1/-1;overflow-wrap:anywhere}
+#dawExport .daw-parts small{display:block;letter-spacing:0;margin-top:3px}
+#dawExport label:has(:disabled){opacity:.56;cursor:default}
+#dawExport [data-part="0"]{--part:#81bcff}#dawExport [data-part="1"]{--part:#c4a1ff}#dawExport [data-part="2"]{--part:#70e0bd}#dawExport [data-part="3"]{--part:#ff9a86}
+#dawExport select{flex:1;min-width:0;font-size:14px;padding:8px}
+#dawExport p,#dawExport summary,#dawExport .daw-info,#dawExport [role=status]{font-size:14px;line-height:1.45;color:#b4c7db}
+#dawExport p{margin:9px 0 0}
+#dawExport summary{cursor:pointer;color:var(--blue)}
+#dawExport .daw-info{margin:16px 0 14px;padding-top:14px;border-top:1px solid #314257}
+#dawExport .daw-bottom div{flex:1;overflow-wrap:anywhere}
+#dawExport .primary,#dawExport a.button{background:#8ac6ff;color:#0a1927;font-weight:700;text-decoration:none}
+#dawExport progress{width:100%;height:10px;accent-color:#86dcbc;margin-bottom:12px}
+@media(max-width:620px){#dawExport{padding:16px}#dawExport .daw-parts{grid-template-columns:repeat(2,minmax(0,1fr))}#dawExport .daw-grid{grid-template-columns:minmax(0,1fr)}#dawExport .daw-bottom div:not(:empty){flex-basis:100%}}

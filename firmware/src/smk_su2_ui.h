@@ -34,21 +34,42 @@ static void su2_dots(int x,int step,int y,int radius){
  }
 }
 /* Called inside either a full-screen canvas or a y=200 footer strip. */
+static void perf_footer_line(int y){
+ if(page==PG_PERFORM&&ctl_global_tr){
+  char label[12]="TR ";fmt_s(label+3,ctl_global_tr);
+  if(y==223){
+   zm_text(8,y,label,16,C_AMBER);
+   zm_text(72,y,su2_pad_name()+6,16,C_CREAM);
+   su3_bpm_draw(232,y);
+  }else zm_text(232-(int)zm_width(label,16),y,label,16,C_AMBER);
+ }else{
+  if(y==223)zm_text(8,y,su2_pad_name(),16,C_CREAM);
+  su3_bpm_draw(232,y);
+ }
+}
 static int su2_footer_body(void){
- if(mm_on||layer||save_ui_active()||is_seq_page(page)||page==PG_INITIALIZE||page==PG_THEME||page==PG_TEMPO||(page==PG_KEYBOARD&&zm_zoom))return 0;
+ if(mm_on||layer||save_ui_active()||is_seq_page(page)||page==PG_INITIALIZE||page==PG_USBHOST||page==PG_THEME||page==PG_TEMPO||(page==PG_KEYBOARD&&zm_zoom))return 0;
  if(page!=PG_PERFORM&&page!=PG_MIXER&&page!=PG_KEYBOARD&&page!=PG_ARP)return 0;
  if(!zm_zoom&&page==PG_MIXER&&!zm_scope_active())return 0;
+#if SMK_COMPANION_C2
+ if(c2_temp&&page==PG_PERFORM&&!rec){
+  cv_rect(0,200,240,40,C_PANEL);su2_dots(22,28,207,3);cv_rect(8,219,224,1,C_RULE);
+  char msg[32]="* HOLD PAD ";mui_u2(msg+11,c2_temp);scat(msg," TO SAVE");
+  zm_text(8,223,perf_pattern_bank()?msg:"* UNSAVED PATTERN",16,RGB(0,255,185));
+  return 1;
+ }
+#endif
  if(page==PG_KEYBOARD){cv_rect(0,200,240,40,C_PANEL);su2_dots(22,28,207,3);cv_rect(8,219,224,1,C_RULE);zm_text(8,223,su2_pad_name(),16,C_CREAM);su3_bpm_draw(232,223);return 1;}
  char status[32];unsigned active=su2_end_status(status);
  cv_rect(0,200,240,40,C_PANEL);
  if(zm_scope_active()){
   if(active){char line[36]={(char)('A'+seq_trk%NTRK),' ',0};scat(line,status);zm_text(8,200,line,16,active==2?C_RED:C_AMBER);su2_dots(22,28,231,6);}
-  else su2_dots(22,28,224,6);su3_bpm_draw(232,200);
+  else su2_dots(22,28,224,6);perf_footer_line(200);
   return 1;
  }
  if(active){zm_text(8,200,status,16,active==2?C_RED:C_AMBER);su2_dots(142,12,207,3);}
  else su2_dots(22,28,207,3);
- cv_rect(8,219,224,1,C_RULE);zm_text(8,223,su2_pad_name(),16,C_CREAM);su3_bpm_draw(232,223);return 1;
+ cv_rect(8,219,224,1,C_RULE);perf_footer_line(223);return 1;
 }
 static void su2_mixer_colors(void){
  for(unsigned i=0;i<4;i++){int x=4+(i%2)*120,y=54+(i/2)*76;char l[2]={(char)('A'+i),0};

@@ -165,19 +165,28 @@ static volatile uint32_t mi_w, mi_r, mo_w, mo_r;
 #define USB_TRS_ISOLATION 1
 static volatile uint8_t mo_overflow, mo_recover;
 #endif
+#ifdef SMK_HOST
+static unsigned am_packet_limit;
+#include "amber_trs.h"
+#define AM_SMK_TX 1
+static unsigned host_music_enabled(void);
+#define SMK_MUSIC_PORT (usb.config || host_music_enabled())
+#else
+#define SMK_MUSIC_PORT usb.config
+#endif
 static void midi_out_event(uint32_t pkt)            /* main-loop producer */
 {
 #if USB_TRS_ISOLATION
     if (mo_overflow || mo_recover)
         return;
 #endif
-    if (usb.config && mo_w - mo_r < MQ) {
+    if (SMK_MUSIC_PORT && mo_w - mo_r < MQ) {
         midi_out_q[mo_w % MQ] = pkt;
         RING_PUBLISH();
         mo_w++;
     }
 #if USB_TRS_ISOLATION
-    else if (usb.config) {
+    else if (SMK_MUSIC_PORT) {
         /* Dropping just a Note Off would leave the USB receiver sounding.
          * Once it reads again, discard stale events and reset every channel.
          * The TRS stream continues; USB resumes with subsequent new gestures. */
@@ -794,6 +803,9 @@ static void midi_in_event(uint32_t pkt)
 #endif
     }
     if (cin == 0xFu && (st == 0xF8u || st == 0xFAu || st == 0xFBu || st == 0xFCu)) {   /* clock, transport */
+#ifdef SMK_HOST
+        am_usb_rx_time=fm1_ticks();am_usb_hold=1;
+#endif
         if (mi_w - mi_r < MQ) {
             midi_in_q[mi_w % MQ] = 0xFu | st << 8;
             RING_PUBLISH();
@@ -1247,9 +1259,18 @@ static void uac_service(void)
 }
 #endif
 
+#ifdef SMK_HOST
+#include "../hal/host_phy.h"
+#define FELUCCA_USB_HOST 1
+static void usb_start(void);
+#include "usb_host.c"
+#endif
 static void usb_poll(void)                              /* TIMER5 ISR, 2 kHz */
 {
     uint32_t iu, it, ir;
+#ifdef SMK_HOST
+    if(uh.on){if(uh.run)uh_poll();return;}
+#endif
     if (!usb.up)
         return;
     if (fm1_usb_sof_take()) {                           /* SOF pending: not a reliable "host is there", */

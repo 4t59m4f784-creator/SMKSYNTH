@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 · SMKSYNTH Companion
+
+- New [Companion](https://4t59m4f784-creator.github.io/SMKSYNTH/companion/) for projects, presets, four-part patterns, A/B browsing, safety backups and recovery.
+- Included Amber 37 collection with 57 inspired presets and five Endless patterns, expanded Padrini SMK 1 and the updated 16-pattern Padrini project.
+- Added ±12 semitones of global transpose, the one-second OCT pair Synth/MIDI shortcut and USB MIDI Host in beta, off at boot.
+- Corrected the MIDI modulation wheel range and the DRUM-X transpose redraw in Zoom.
+- [Release notes and testing limits](docs/RELEASE-1.5.0.en.md). [Notas em português](docs/RELEASE-1.5.0.md).
+
 ## 1.4.3 · Wireless MIDI
 
 - Fixed saving the Stable / Performance selection after reboot and a crash when opening TEMPO SOURCE (GLOBE) with DRUM-X selected.

@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 // SPDX-License-Identifier: GPL-3.0-only
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -60,6 +61,6 @@ for(const [model,firmware] of [...['19614',...B2_FIRMWARES,'19629'].map(f=>['SMK
 }
 console.log('PASS: stable/SS/UI/ENDLESS/SP1 identities and files; B2 signature, unknown identity, model, layout and SHA guards before restore writes');
 if(process.argv.includes('--protocol'))for(const [model,firmware] of [...B2_FIRMWARES.map(f=>['SMK-37 Pro',f]),...ELITE_FIRMWARES.map(f=>['SMK-37 Elite',f])]){
- execFileSync(process.execPath,[new URL('./release_backup_client_test.mjs',import.meta.url).pathname,new URL('../factory/bank-SMK16P1.bin',import.meta.url).pathname,firmware,model],{stdio:'pipe'});
+ execFileSync(process.execPath,[fileURLToPath(new URL('./release_backup_client_test.mjs',import.meta.url)),fileURLToPath(new URL('../factory/bank-SMK16P1.bin',import.meta.url)),firmware,model],{stdio:'pipe'});
  console.log(`PASS: ${model}_${firmware} full export, CRC retry, interrupted restore/resume and exact bank readback`);
 }

@@ -1,3 +1,13 @@
+# Build SMKSYNTH Companion 1.5.0
+
+[Build instructions](BUILD-COMPANION.md)
+
+## Historical 1.2.1 build
+
+The instructions below are archived. For 1.5.0, use the guide above.
+
+---
+
 # Building SMKSYNTH 1.2.1
 
 [Português](BUILD.md) · [English](BUILD.en.md)

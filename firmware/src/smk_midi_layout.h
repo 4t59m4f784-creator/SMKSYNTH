@@ -28,9 +28,9 @@ static void mui_big(int cx,int y,const char *s,unsigned scale,uint16_t color){
  if(scale<2){mui_center(cx,y,&FONT_L,s,color);return;}
  const felucca_font_t *f=&FONT_L;int x=cx-(int)(text_w(f,s)*scale/2u);
  for(;*s;s++){
-  unsigned gi=glyph(f,(uint8_t)*s),w=f->bw[gi],bpr=(w+1u)/2u;const uint8_t *p=f->data+f->off[gi];
+  unsigned gi=glyph(f,(uint8_t)*s),w=f->bw[gi];
   for(unsigned gy=0;gy<f->h;gy++)for(unsigned gx=0;gx<w;gx++){
-   unsigned a=p[gy*bpr+gx/2u];a=gx&1u?a&15u:a>>4;
+   unsigned a=glyph_a(f,gi,gx,gy);
    if(a)for(unsigned sy=0;sy<scale;sy++)for(unsigned sx=0;sx<scale;sx++)cv_pset(x+((int)gx-(int)f->pad)*(int)scale+(int)sx,y+(int)(gy*scale+sy),blend565(0,color,a*256u/15u));
   }
   x+=(int)(f->adv[gi]*scale);

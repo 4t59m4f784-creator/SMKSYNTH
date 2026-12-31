@@ -1,0 +1,337 @@
+{
+  "format": "smksynth-companion-experimental",
+  "version": 1,
+  "kind": "collection",
+  "payload": {
+    "name": "Padrini SMK 1",
+    "author": "Marcus Padrini",
+    "description": "Some of my favorite custom presets I've created for the SMKSYNTH",
+    "presets": [
+      {
+        "data": "AUBkAAFAZBgAAEBEcVBAEAQAAABKRkBeLE5kUABaAAEAAAAAAgIDBB4kHjwCZAAAAwFAAB4oLgNSO1BwRRBQTEVBRCBTUCAgICAgICAgICA=",
+        "name": "LEAD SP",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AUB3AAJifykBFkBGYUs6EAR/AABkZDxeACp/IgAyAAFzAAAAAQIDAh4AHjwCZAADAwFgAB4oLgNSO1BwRRBQREFSSyBEUyAgICAgICAgICA=",
+        "name": "DARK DS",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AUB3AAJifykBFkBGbUs6EAR/AABkZDxeACp/IgAyAAFzAAAAAQIDAh4AHjwCZAADAwFgAB4oLgNSO1BwRRBQRFMxMCBMRUFEICAgICAgICA=",
+        "name": "DS10 LEAD",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AUBcAAFAcCQAAEBQODhrNgQAAABWXG5iFE5/YgBcAAEOAAAAAgIDBB4kHjwCZAAAAwFAAB4oLgNGO1BmNQZGQVRLTEVBRCAgICAgICAgICA=",
+        "name": "ATKLEAD",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AUBaAAFAcgwAAEBEIABzFAQACCIAZ0RwAEZ5bQBEKAEOAA8AAgIABB4AVlACZAAAAwFAAB4oLgNUGzhmNQZGU1dFRVAgUEFEINIgICAgICA=",
+        "name": "SWEEP PAD",
+        "engine": "ANALOG",
+        "category": "Poly"
+      },
+      {
+        "data": "BCZ/AAEmSAwAAEBGdRRaQAQqKDwURigyCkZkMABGAAEAAAAAAgIABB4AHjwCZAAAAwFAACgyAAMyRgBQPBQAU0lNUExFQlJTUyBTUwF/f6U=",
+        "name": "SIMPLEBRSS",
+        "engine": "ANALOG",
+        "category": "Brass"
+      },
+      {
+        "data": "AUBkAAFAZBgAAEBEcVBAEAQAAABKRkBeLE5kUABaAAEAAAAAAgIDBB4kHjwCZAAAAwFAAB4oLgNSO1BwRRBQT1BFTiBMRUFEICAgICAgICA=",
+        "name": "OPEN LEAD",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AhBkAAI7ShgAAEBATFBAEAQAAABKRkBeLE5kUABaAAEAAAAAAgIDBB4iODwCZAAAAwFAAA5WWAJIL15gIwpUVU5FWFBFQ1RFRNMgICAgICA=",
+        "name": "UNEXPECTED",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AUBoAAFAWQwAAEBRImF3QAQAKDxGcyRWAEZuRQBaIAEQAAAAAgIABB4ATkYAWwAAAwFAAB4oLgNUGzhmNQZGUkVTT0JSQVNTINJTVcDAZAk=",
+        "name": "RESOBRASS",
+        "engine": "ANALOG",
+        "category": "Brass"
+      },
+      {
+        "data": "AUBuAAFAZBgAAEBJJDJ5QAQAKDxBXVdGAEZ/QQBGAAEAAAAAAgIABB4APBICZAAAAwFAAB4odgNUGzhmNQZGSU5GTFVFTkNFU9FTVcBAJcg=",
+        "name": "INFLUENCES",
+        "engine": "ANALOG",
+        "category": "Brass"
+      },
+      {
+        "data": "AUBuAAFAZAwAAEBKNihbQAQAKDw8eWBkWnM6aQA8GAEQAA8AAgIABB4APG4CZAAAAwFAAB4oLgNUGzhmNQZGQkxBREUgSU5TUCAgICAgICA=",
+        "name": "BLADE INSP",
+        "engine": "ANALOG",
+        "category": "Poly"
+      },
+      {
+        "data": "AUBuAAFAZBgAAEBEcBRAQAQAAABKRiheQE5kPABaAAEAAAAAAgIDBB4eHjwCZAAAAwFAAB4oLgNUGzhmNQZGT0RZU1NFWSAgICAgICAgICA=",
+        "name": "ODYSSEY",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "BCZ/AAEmRAwAAEBGdRRaQAQqKDwURihWCkZkNwBGAAEAAAAAAgIABB4AHjwCZAAAAwFAAB4oLgNUGzhmNQZGU1NBVyBMRUFEICBTUwF/f6U=",
+        "name": "SSAW LEAD",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "BB5/AAEmKAwAAEBGaQBBIgQqAABpdDxaWFxlWwBgAAEAAAAAAgIABB4AMjICegAAAwFAAB4oLgNUGzhmNQZGU1VQRVJTQVcgUyBTUwF/f6U=",
+        "name": "SUPERSAW S",
+        "engine": "ANALOG",
+        "category": "Pad"
+      },
+      {
+        "data": "AUB3AAJifykBFkBGa306EARUAABkZDxeACp/IgA6AAFzXhIAAQIDAh4AHjwCZAAAAwFAAB4oLgNUGzhmNQZGU1lOQyBMRUFEICAgICAgICA=",
+        "name": "SYNC LEAD",
+        "engine": "ANALOG",
+        "category": "Lead"
+      },
+      {
+        "data": "AkBuAAFAZAwAAEBEaRQ+QAQAAABKRiheQE5kPABaAAEAAAAAAgIDBB4eHjwCZAAAAwFAAB4oLgNUGzhmNQZGU1FVQVJFIExEINMgICAgICA=",
+        "name": "SQUARE LD",
+        "engine": "ANALOG",
+        "notes": "A simple square lead",
+        "category": "Lead"
+      },
+      {
+        "data": "AUBaAAFAcgwAAEBEIABzFAQACCIAZ0RwAEZ5UQBEKAEOAA8AAgIABB4AVlACZAAAAwFAAB4oLgNUGzhmNQZGU1dFRVAgUEFEINIgICAgICA=",
+        "name": "SWEEP PAD",
+        "engine": "ANALOG",
+        "category": "Poly"
+      },
+      {
+        "data": "AkBuAAJAUCQAAEBGSXRAQAAAKDwURig8AkZ/FABQAAEFAAAAAgIABB4AHjwCZAAEAwJAAB4oLgNUGzhmNQZGUFVMU0UgT1JFRCAgICAgICA=",
+        "name": "PULSE ORED",
+        "engine": "ANALOG",
+        "category": "Sequence"
+      },
+      {
+        "data": "AUBaAAFAcgwAAEBEIABzFAQACCIAZ0RwAEZ5bQBEKAEOAA8AAgIABB4AVlACZAAAAwFAAB4oLgNUGzhmNQZGU1dFRVAgUEFEINIgICAgICA=",
+        "name": "SWEEP PAD",
+        "engine": "ANALOG",
+        "category": "Poly"
+      },
+      {
+        "data": "AkBYAAFUbRgAAEA1JxVcEwQAbX90djNlZHd1aQAXNgIAKysAAQAABB4AL38CcQAAAwFAAAZGOgEWJgBgXjMuQiBFTUJFUlMgMiAgICAgICA=",
+        "name": "B EMBERS 2",
+        "engine": "ANALOG",
+        "notes": "Cordas em dó menor. Largura ampliada, grave contido e médios que crescem com o acorde. Roda em zero. Experimente CC1 até 32 e volte antes da troca.",
+        "category": "Pad"
+      },
+      {
+        "data": "AkBaAAFUaxgAAEA1KhZXEgQMRXV0djhlZHd1aQAXNgIAOigAAQAABB4AL24CcAAAAwFAAAczHAMyRgBTWRwjQiBFTUJFUlMgICAgICAgICA=",
+        "name": "B EMBERS",
+        "engine": "ANALOG",
+        "notes": "Pulso móvel, batimentos e vozes desencontradas. Sustente o acorde. Roda em zero. Suba suavemente durante a sustentação.",
+        "category": "Pad"
+      },
+      {
+        "data": "AilgAAI0RSQAAEA1Pw5TdgQAIksOVRVPG1ofWQApAAIFDQAAAQAABBIABVMCVwAAAwFAACE8OAITOwhdQhslQkxVRSBGRUxUICAgICAgICA=",
+        "name": "BLUE FELT",
+        "engine": "ANALOG",
+        "notes": "Dois pulsos levemente desafinados dão mais corpo ao médio. O ataque lembra um piano elétrico macio.",
+        "category": "Keys"
+      },
+      {
+        "data": "AiovAAIpaCQAGUBKSRlTdQQAJlIQVA5XGVofWwAsAAECAAAAAQAABBYABCsCVgAAAwFAAC03MAMaPw9dNw8hQ1VUIEdMQVNTICAgICAgICA=",
+        "name": "CUT GLASS",
+        "engine": "ANALOG",
+        "notes": "Ataque fino e metálico. A modulação cruzada destaca o toque, principalmente nas notas mais fortes.",
+        "category": "Keys"
+      },
+      {
+        "data": "AkBAAQFAeSQAAEBTPg1fcwQAFFYEOBxiC1UWYgAqAAIAAAAAAQEABBgAAzkCagAAAwFAABw3QAIRNgBZNQ8wSVZPUlkgQkVMTCAgICAgICA=",
+        "name": "IVORY BELL",
+        "engine": "ANALOG",
+        "notes": "Uma oitava brilhante sobre um corpo mais suave. O filtro fecha rápido e deixa a nota ressoar.",
+        "category": "Keys"
+      },
+      {
+        "data": "AUB1AAFAOiQAAEA8ag1OLwQABwcENycmATR3JABLQQEPAAAAAgIDAxMQEgACcAAAAwFAACg3AAMpTBpPQBEQU0tZIFRPV0VSICAgICAgICA=",
+        "name": "SKY TOWER",
+        "engine": "ANALOG",
+        "notes": "Uma serra uma oitava acima reforça o ataque. O filtro abre mais e o eco pontua as pausas.",
+        "category": "Lead"
+      },
+      {
+        "data": "AUBvAAFAYBgAAEBGXhNTPwQABgUCPTsqATd1JQBKRQEOAAAAAgIDAxMWGAACbgAAAwFAACo0AAIbPQtETgwKQ1JPV04gNzMgICAgICAgICA=",
+        "name": "CROWN 73",
+        "engine": "ANALOG",
+        "notes": "Duas serras quase em uníssono, ataque rápido e vibrato discreto nas notas longas.",
+        "category": "Lead"
+      },
+      {
+        "data": "AUBqAAFAYxgAAEBNPQ5hNwUAEw5JSkBEO0JwRABHRgIMAAAAAgIABBQAOnECXgAAAwFAACMtGgMcOABcRRcYT0IgSEFMTCAgICAgICAgICA=",
+        "name": "OB HALL",
+        "engine": "ANALOG",
+        "notes": "Abertura lenta do filtro SEM e vozes bem espalhadas no estéreo. Sustente as tríades para ouvir o crescendo.",
+        "category": "Brass"
+      },
+      {
+        "data": "AUBqAAFAXhgAAEA5RBdnNwQAKh8nNyUpCDpZJABGSAEAAAAAAgIABBQAJDoCbQAAAwFAACgtAAMaQAA5UgwLT0IgU05BUCAgICAgICAgICA=",
+        "name": "OB SNAP",
+        "engine": "ANALOG",
+        "notes": "Ataque curto, filtro ressonante e pouca ambiência. A velocidade das teclas acentua os metais.",
+        "category": "Brass"
+      },
+      {
+        "data": "AUBqAAFAYxgAAEBJQhJhNwAAEg89RjMxGEBqMwBISAEMAAAAAgIABBQAL1wCYgAAAwFAACcqCwMaQABIRRMQT0IgR09MRCAgICAgICAgICA=",
+        "name": "OB GOLD",
+        "engine": "ANALOG",
+        "notes": "Duas serras levemente desafinadas e filtro de 12 dB. O ataque cresce antes de assentar no acorde.",
+        "category": "Brass"
+      },
+      {
+        "data": "AUBYAQIpPiQAAEBJNhVSYAQAIDs9VkBfSl1dZgAkAAIFGAwAAQEABBgAB3QCZwAAAwFAACZAUgMWNQpgQBYqTEFURSBMSUdIVCAgICAgICA=",
+        "name": "LATE LIGHT",
+        "engine": "ANALOG",
+        "notes": "A oitava superior aparece no ataque e logo recua. Dá para tocar a harmonia com um toque de piano elétrico.",
+        "category": "Pad"
+      },
+      {
+        "data": "Ai5TAAFAUhgAAEA2NhNJYgQACS1nZFlhZW1waQAoAAIDIwwAAAAABBYACG4CZQAAAwFAACE5TwMQMglfQxIrTUlTVCBCTFVFICAgICAgICA=",
+        "name": "MIST BLUE",
+        "engine": "ANALOG",
+        "notes": "Mais escuro e redondo. O pulso modulado traz um movimento discreto às notas longas, com pouca definição no ataque.",
+        "category": "Pad"
+      },
+      {
+        "data": "AUBaAAFAUhgAAEBNOBlJbwQACkNobWBhX2lxaAAtAAIFABMAAQAABBkAC3cCZgAAAwFAAB86WQITMgZYSBYmU09GVCBWRUlMICAgICAgICA=",
+        "name": "SOFT VEIL",
+        "engine": "ANALOG",
+        "notes": "Acorde aveludado, com uma leve ondulação entre duas serras. A abertura lenta do filtro deixa a voz em primeiro plano.",
+        "category": "Pad"
+      },
+      {
+        "data": "AhNCLQFAUhgAAEA7O25LAAEAAH9SWBJUN1BQXAAnAAIAJAAAAgAABBQAB0wCXwAAAwFAACQyOwMbSA9ZMA4zVk9XRUwgTUlTVCAgICAgICA=",
+        "name": "VOWEL MIST",
+        "engine": "ANALOG",
+        "category": "Uncategorized"
+      },
+      {
+        "data": "AyVkAAFAWAwAHUBLMkRxVwUZV0UGbwZZE15faQU2PAIAMx8AAgAABB4AJ24CWAAAAwFAAw5EJAQfRhVXTiclVklUUkFMICAgICAgICAgICA=",
+        "name": "VITRAL",
+        "engine": "ANALOG",
+        "notes": "Vidro âmbar • filtro SEM, oitava inferior de serra e movimento aleatório suave.",
+        "category": "Pad"
+      },
+      {
+        "data": "BCB3AAIgOCQAAEBHNS5iVwAAV0UGbAlZE15oaQAfQQIALhMKAgEABB4AJ2oCfwAAAwFAABY1FgMfRg1XRScnT1BBTElOQSAgICBTUwFEQKE=",
+        "name": "OPALINA",
+        "engine": "ANALOG",
+        "notes": "Cristal leitoso • sete serras em leque, pulso de oitava e espaço amplo.",
+        "category": "Pad"
+      },
+      {
+        "data": "Ay1eAAJFVBgALkA2OzhtVwQQV0UGZwlZE15eaQBYSAIMKAAAAQIABB4AJ1UCWAAAAwFAABY1KgMfRg1XRSclTVVSQU5PICAgICAgICAgICA=",
+        "name": "MURANO",
+        "engine": "ANALOG",
+        "notes": "Vidro rubi • modulação cruzada e pulsos em batimento, com vibrato tardio.",
+        "category": "Pad"
+      },
+      {
+        "data": "AUByAAFAURgAAEBIPhhiSQQTSGM3VC49KlBsPQBcMwEMAAAAAgIABB4AHDQCagAAAwFAABU7JAMdRA9IPh8dVEZDIEpYICAgICAgICAgICA=",
+        "name": "TFC JX",
+        "engine": "ANALOG",
+        "notes": "Duas serras em batimento, chorus e abertura arredondada. Toque as notas longas até o vibrato entrar.",
+        "category": "Brass"
+      },
+      {
+        "data": "AUBwAAIzUhgAAEA2Qh1hOgUMERdAXDtFJ1l5SAAxAAIALgAAAgEABB4AIl8CYAAAAwFAAxIzGwMyRgBKPRocQiBTVU5TRVQgICAgICAgICA=",
+        "name": "B SUNSET",
+        "engine": "ANALOG",
+        "notes": "Serra e pulso com PWM lento em fases diferentes. Filtro SEM e estéreo amplo para os acordes longos.",
+        "category": "Brass"
+      },
+      {
+        "data": "AUBsAAFAZRgAAEBPPxhkLgAMERdGWz5FIV12RwBGAAEAAAAAAgIABB4ANEgCYQAAAwFAABIrCAMyRgBKPRofQSA1MTUwICAgICAgICAgICA=",
+        "name": "A 5150",
+        "engine": "ANALOG",
+        "notes": "Duas serras com afinação ligeiramente diferente. Filtro de dois polos, dispersão entre vozes e ambiência curta.",
+        "category": "Brass"
+      },
+      {
+        "data": "AUBuAAEvOBgAAEA9NidVTgQYP0VGXClRO2F3TABcPQEMAAAAAgEDBB4ZFgACcwAAAwFAACgyAAMkMwtZQiIfQyBMQU5URVJOICAgICAgICA=",
+        "name": "C LANTERN",
+        "engine": "ANALOG",
+        "notes": "Solo de palco com resposta ao toque e portamento. Use CC1 em movimentos pequenos no fim da nota.",
+        "category": "Lead"
+      },
+      {
+        "data": "AUBuAAFAOxgAAEBENCFWSAQTEx9RZylVS2d4WABaNgEMAAAAAgIDBB4YFgACdgAAAwFAACgyAAMfMw5XRyotQSBHQVJORVQgICAgICAgICA=",
+        "name": "A GARNET",
+        "engine": "ANALOG",
+        "notes": "Duas serras próximas e filtro de quatro polos. Deixe o sol respirar antes de ligar a descida. Vibrato tardio.",
+        "category": "Lead"
+      },
+      {
+        "data": "AEAAeABAABgAAEBAPEUyRQIAKjFhYjZkVmhibQUxAAEAAEAAAgIABB4AGToCdwAAAwFAABc3IAM+QSZtQhU8Q0lUWSBSQUlOICAgICAgICA=",
+        "name": "CITY RAIN",
+        "engine": "ANALOG",
+        "notes": "16 Blade Runner · Main Titles · Vangelis • D • Textura",
+        "category": "FX"
+      },
+      {
+        "data": "AkB1AAFAOiQAEUA/OBpfRQQATlgCRBlVBlcYVwBGAAEAAAAAAgIABB4AGToCdgAAAwFAABc3GgMqQRJcQhUpU1lDQU1PUkUgICAgICAgICA=",
+        "name": "SYCAMORE",
+        "engine": "ANALOG",
+        "notes": "15 Laura Palmer’s Theme · Angelo Badalamenti • D • Textura",
+        "category": "Keys"
+      },
+      {
+        "data": "Aj5jAAIzSCsAJEBITxpfVgAAVTECPg5bA1kMYABGAAEAAAAAAgIABB4AGV4CcgAAAwFAABc3IAM+QSZtQhU8UkFJTiBHTEFTUyAgICAgICA=",
+        "name": "RAIN GLASS",
+        "engine": "ANALOG",
+        "notes": "16 Blade Runner · Main Titles · Vangelis • C • Complemento",
+        "category": "Keys"
+      },
+      {
+        "data": "AUBmAAFAVxgAAEBMUBhORQUAKjFAWT5bRVVxVwBWNgEMAAAAAgIABB4AJkkCZAAAAwFAFRc3IAM+QSZtQhU8RVVSIFNUUiAgICAgICAgICA=",
+        "name": "EUR STR",
+        "engine": "ANALOG",
+        "notes": "08 Sweet Dreams (Are Made of This) · Eurythmics • C • Complemento",
+        "category": "Strings"
+      },
+      {
+        "data": "AixtAAFAXBgAAEA3MBZVOwAAHzFhaTpmWmlzZAAdAAIANgAAAgIABB4AOmQCcAAAAwFAAA5MLAQnQQ5vQhU+TEFVUkEgICAgICAgICAgICA=",
+        "name": "LAURA",
+        "engine": "ANALOG",
+        "notes": "15 Laura Palmer’s Theme · Angelo Badalamenti • A • Dois acordes escuros em alternância. A abertura lenta do filtro acompanha a entrada das cordas e do piano sintético.",
+        "category": "Pad"
+      },
+      {
+        "data": "AzRwAAIlXBgAAEA9KURrPQQvYDEMRBg0BElIMABGAAEAAAAAAgIDBB4JDAACawAAAwFAABc3BgIUQQA9QhUSQ0hBTUVMRU9OICBTVUBAGHU=",
+        "name": "CHAMELEON",
+        "engine": "ANALOG",
+        "notes": "12 Chameleon · Herbie Hancock • A • Baixo com aproximações cromáticas, acentos e notas fantasma. Filtro ressonante sensível ao toque e respostas de metais.",
+        "category": "Bass"
+      },
+      {
+        "data": "AUB0AAI4VhgAAEBKNhxgMAQhQTEEPR41AkJPMQAiAAEAIQAAAgIDBB4ADAACaAAAAwFAABc3CgIXQQlOQhUYQkxVRSBNT04gICBTVUBALkM=",
+        "name": "BLUE MON",
+        "engine": "ANALOG",
+        "notes": "10 Blue Monday · New Order • A • Semicolcheias secas, saltos de oitava e rajadas de bumbo. Uma resposta melódica aparece na segunda metade.",
+        "category": "Bass"
+      },
+      {
+        "data": "AUBzAAMuUBgAAEA5QR9lRQQkPTEbRys4DU5gPAAsAAEAIAAAAgIABB4AJkkCYgAAAwFAABc3FQMhQQ9TQhUcU0VQIFdBWVMgICAgICAgICA=",
+        "name": "SEP WAYS",
+        "engine": "ANALOG",
+        "notes": "03 Separate Ways (Worlds Apart) · Journey • A • Golpes em mi menor com a quinta no grave. O segundo oscilador engrossa o ataque, e a bateria responde com tons.",
+        "category": "Brass"
+      }
+    ]
+  },
+  "sha256": "15a72268e381a84e5ecaf0a2d7d79a98b9630497b1ca5a8732dbb70df4170968"
+}

@@ -1,0 +1,153 @@
+{
+  "version": "1.5.0",
+  "identity": "SMK-37 Pro_19696",
+  "required_origin": "SMK-37 Pro_016",
+  "installation": "first-install-or-preserving-update",
+  "runtime_base": "SMKSYNTH 1.4.3 + Companion",
+  "factory_patterns": 5,
+  "favorites": 8,
+  "extra_user_presets": 0,
+  "tempo": 90,
+  "dp2_runtime_hardware_approved": true,
+  "first_install_hardware_approved": false,
+  "firmware_sha256": "b2af93878c3ce4c2d49cbe5bf01ad5e18ea958de802ec5a5d634dfae833bcc61",
+  "wasm_sha256": "ba982584130587ed6b4afe9ce0930da0a3256085338747ca1776dda746005471",
+  "factory_bank_sha256": "3a5a19cf385ebb73929bce4457d57b4a99b77560835cedad1413297b2aaf2e77",
+  "app_bytes": 284276,
+  "static_ram_bytes": 108676,
+  "pool_bytes": 335504,
+  "loader_bytes": 10215,
+  "update_firmware_sha256": "a6dad817aa5aff3cb02f76688b99d4f558e81d0d53dc526e173e25fa89625f98",
+  "usb_audio": true,
+  "fader_modes": [
+    "JUMP",
+    "CATCH"
+  ],
+  "usb_audio_validation": [
+    "Mac 44.1/48 kHz",
+    "iPhone AudioShare"
+  ],
+  "known_issues": [
+    "iPhone USB video recording clicks/dropouts",
+    "Dense arrangements may miss audio deadlines, especially in Stable mode.",
+    "USB MIDI Host is beta. Physical peripheral compatibility is not established."
+  ],
+  "usb_audio_base": "UA1",
+  "supersaw_hardware_approved": true,
+  "supersaw_origin": "https://github.com/isod89/clipper-fm1",
+  "identities": {
+    "pro": "SMK-37 Pro_19696",
+    "elite": "SMK-37 Elite_19696"
+  },
+  "supported_models": [
+    "SMK-37 Pro",
+    "SMK-37 Elite"
+  ],
+  "hardware_approved": false,
+  "elite_installer_hardware_approved": false,
+  "firmware": {
+    "pro": {
+      "model": "SMK-37 Pro",
+      "release": {
+        "name": "SMKSYNTH Companion 1.5.0 · first-install",
+        "product": "SMK-37 Pro_19696",
+        "url": "./firmware/SMKSYNTH-1.5.0-first-install-SMK37-Pro.fwsc",
+        "size": 654331,
+        "sha": "b2af93878c3ce4c2d49cbe5bf01ad5e18ea958de802ec5a5d634dfae833bcc61"
+      },
+      "update": {
+        "name": "SMKSYNTH Companion 1.5.0 · update",
+        "product": "SMK-37 Pro_19696",
+        "url": "./firmware/SMKSYNTH-1.5.0-update-SMK37-Pro.fwsc",
+        "size": 654729,
+        "sha": "a6dad817aa5aff3cb02f76688b99d4f558e81d0d53dc526e173e25fa89625f98"
+      }
+    },
+    "elite": {
+      "model": "SMK-37 Elite",
+      "release": {
+        "name": "SMKSYNTH Companion 1.5.0 · first-install",
+        "product": "SMK-37 Elite_19696",
+        "url": "./firmware/SMKSYNTH-1.5.0-first-install-SMK37-Elite.fwsc",
+        "size": 654331,
+        "sha": "ca2fe8b3b95e419f9b925995d00f10aa73e4bf2b156b60174808b39d4fa01c16"
+      },
+      "update": {
+        "name": "SMKSYNTH Companion 1.5.0 · update",
+        "product": "SMK-37 Elite_19696",
+        "url": "./firmware/SMKSYNTH-1.5.0-update-SMK37-Elite.fwsc",
+        "size": 654729,
+        "sha": "4926d2250f258beba4a37cb70e04aebc2ccf0a8121f445ce6d48635cd62870a9"
+      }
+    }
+  },
+  "midi_trs": true,
+  "midi_usb": true,
+  "midi_output_channels": "base + part index; OMNI output 1-4",
+  "midi_panic": "GLOBE + PLAY",
+  "physical_sustain": true,
+  "endless_included": true,
+  "hardware_validation": {
+    "pro": "Preserving update tested on SMK-37 Pro. Factory install tested in simulation.",
+    "elite": "Packages and installer tested in software only."
+  },
+  "required_origins": {
+    "pro": "SMK-37 Pro_016",
+    "elite": "SMK-37 Elite_016"
+  },
+  "midi_mode": true,
+  "midi_mode_bluetooth": true,
+  "midi_mode_profiles": 4,
+  "display_themes": [
+    "Obervave",
+    "Zoom"
+  ],
+  "default_theme": "Zoom",
+  "preset_rename": true,
+  "supersaw_oscillators": [
+    1
+  ],
+  "supersaw_voice_limit": 5,
+  "source_identity": "SMKSYNTH Companion 1.5.0 / 19696",
+  "edition": "Companion",
+  "battery_meter": true,
+  "battery_bands": 4,
+  "midi_keyboard_channel_layers": true,
+  "midi_keyboard_channel_count": 16,
+  "release_name_display": [
+    "splash",
+    "Global > Theme"
+  ],
+  "minor_fix": "Global transpose, DRUM-X Zoom redraw, OCT mode shortcut and MIDI CC1 range",
+  "vintage_tuning_fix": true,
+  "dual_core": true,
+  "sub_osc": true,
+  "pattern_tempo": true,
+  "tempo_source_default": "MASTER",
+  "k5_synth_tempo": true,
+  "app_bytes_by_model": {
+    "pro": 284276,
+    "elite": 284276
+  },
+  "loader_bytes_update": {
+    "pro": 10613,
+    "elite": 10613
+  },
+  "documentation_version": "1.5.0",
+  "midi_mode_wifi": "direct RTP-MIDI",
+  "multicore_default": "PERFORMANCE",
+  "model_versions": {
+    "pro": "1.5.0",
+    "elite": "1.5.0"
+  },
+  "usb_host": "beta, disabled on boot",
+  "companion": "https://4t59m4f784-creator.github.io/SMKSYNTH/companion/",
+  "global_transpose": [
+    -12,
+    12
+  ],
+  "mod_wheel_range": [
+    0,
+    127
+  ]
+}

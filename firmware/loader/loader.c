@@ -34,7 +34,24 @@
 #include "fm1_flash.h"
 #include "../src/libc.c"
 #include "../src/usb.c"
-#if !BOARD_SMK37                                /* the screen: UPDATE MODE, WRITING (ldr_screen.c, the hub's look) */
+#if SMK_COMPANION_C1
+/* Both boards have 240 x 240 panels. lcd.c selects the correct SPI pins
+ * and initialization sequence at compile time. No pad LED frames here. */
+#define fm1_irq_off() ((void)0)
+#define fm1_irq_on() ((void)0)
+#include "fm1_lcd_hw.h"
+#include "../src/lcd.c"
+/* A stalled LCD must not hold up USB recovery. Stop drawing on SPI timeout. */
+static void loader_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t colour)
+{
+    if (!fm1_lcd_timeouts) lcd_fill(x, y, w, h, colour);
+}
+#define lcd_fill loader_fill
+#include "../src/smk_c1_screen.h"
+#undef lcd_fill
+
+
+#elif !BOARD_SMK37                                /* the screen: UPDATE MODE, WRITING (ldr_screen.c, the hub's look) */
 #define fm1_irq_off() ((void)0)                 /* (lcd.c's, around port A: interrupts are off for the whole loader) */
 #define fm1_irq_on() ((void)0)
 #include "fm1_lcd_hw.h"

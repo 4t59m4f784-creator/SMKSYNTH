@@ -86,22 +86,22 @@ static void zm_theme_poll(void){
  zm_mark_dirty();
 }
 static int zm_scope_active(void){return zm_scope&&page==PG_PERFORM&&!layer&&!mm_on;}
-static int zm_transpose_active(void){return zm_zoom&&page==PG_SEQ&&seq_view==SV_TRANSPOSE&&!layer;}
+static int zm_transpose_active(void){return zm_zoom&&is_seq_page(page)&&seq_view==SV_TRANSPOSE&&!layer;}
 static int zm_grid_active(void){return zm_zoom&&!is_seq_page(page)&&layer!=L_SEQ&&page!=PG_MIDI&&page!=PG_CONTROLS&&!mm_on;}
 static int zm_globe_full(void){
  return layer==L_GLO||(!layer&&(page==PG_GLOBAL||page==PG_VOICE||page==PG_OUTPUT||
-        page==PG_ENGINE||page==PG_TEMPO||page==PG_THEME||page==PG_INITIALIZE));
+        page==PG_ENGINE||page==PG_TEMPO||page==PG_USBHOST||page==PG_THEME||page==PG_INITIALIZE));
 }
 static int zm_full(void){return zm_globe_full()||zm_scope_active()||zm_grid_active()||zm_transpose_active();}
 static void zm_text(int x,int y,const char*s,unsigned size,uint16_t color){
  const felucca_font_t*f=size>=32?&FONT_L:&FONT_S;
  for(;*s;s++){
-  unsigned gi=glyph(f,(uint8_t)*s),w=f->bw[gi],bpr=(w+1)/2;const uint8_t*p=f->data+f->off[gi];
+  unsigned gi=glyph(f,(uint8_t)*s),w=f->bw[gi];
   unsigned width=(w*size+f->h-1u)/f->h;
   for(unsigned yy=0;yy<size;yy++){
    int dy=y+(int)yy;if((unsigned)(dy+cv_oy)>=cv_h)continue;unsigned sy=yy*f->h/size;
    for(unsigned xx=0;xx<width;xx++){int dx=x+(int)xx-(int)(f->pad*size/f->h);if((unsigned)dx>=cv_w)continue;
-    unsigned sx=xx*f->h/size,a=p[sy*bpr+sx/2u];a=sx&1?a&15:a>>4;
+    unsigned sx=xx*f->h/size,a=glyph_a(f,gi,sx,sy);
     if(a)cv_pset(dx,dy,a==15?color:blend565(cv_get(dx,dy),color,a*256u/15u));
    }
   }
@@ -156,7 +156,7 @@ static void zm_activity_body(void){
   for(unsigned i=0;i<NCARD;i++){int32_t level=0;for(unsigned v=i;v<NV;v+=NCARD)if(ui_vlevel[v]>level)level=ui_vlevel[v];unsigned bright=clampi(level>>7,0,255);int x=22+(int)i*28;uint16_t c=blend565(blend565(C_PANEL,accent,45),accent,bright);if(bright>8)cv_disc(x,224,9,0,blend565(C_PANEL,c,64));cv_disc(x,224,6,0,c);cv_disc(x,224,6,1,blend565(C_PANEL,c,170));}
  }
 }
-static int zm_activity_visible(void){return page!=PG_KEYBOARD&&!zm_globe_full();}
+static int zm_activity_visible(void){return page!=PG_KEYBOARD&&!zm_globe_full()&&!zm_transpose_active();}
 static void zm_activity(void){if(!zm_activity_visible())return;cv_begin(240,40,C_PANEL);cv_oy=-200;zm_activity_body();cv_oy=0;cv_blit(0,200);}
 static void zm_scope_plot(void){
  for(unsigned y=60;y<198;y+=69){cv_begin(240,69,C_PANEL);cv_oy=-(int)y;cv_rect(8,60,224,138,C_SCOPE_BG);cv_line(8,129,231,129,C_SCOPE_MID);for(int x=64;x<232;x+=56)cv_line(x,60,x,197,C_SCOPE_MID);

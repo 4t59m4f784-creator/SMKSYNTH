@@ -78,3 +78,7 @@ firmware bundle.
 ## SMKSYNTH 1.4.0 Wireless MIDI
 
 The SMK-37 Pro radio integration uses the native fm1-base and felucca-bsp sources at the pins specified in [the build guide](docs/BUILD-WIRELESS-MIDI.md). The release source includes their licence texts, notices and original source headers, including the applicable MPL-2.0, Apache-2.0 and BSD notices. See their LICENSING and NOTICE files for radio code attribution and provenance.
+
+## USB MIDI Host
+
+The MPL-2.0 notices for the USB Host driver and descriptor handling are preserved in the source files and [NOTICE](NOTICE). The release source archive includes the corresponding files in firmware/src and firmware/hal.

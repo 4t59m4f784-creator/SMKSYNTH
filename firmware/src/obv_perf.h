@@ -154,6 +154,7 @@ static uint16_t pb_led(uint32_t p){
     if(p>=NPAT)return 0;
     if(pb_write_target==p+1u&&pb_busy())return C_CREAM;
     if(pb_confirm==p+1u&&fm1_ms-pb_confirm_t<4000u)return smk_dim(C_RED,(fm1_ms/200u)&1u?255u:30u);
+    if(c2_temp==p+1u)return smk_dim(RGB(0,255,185),(fm1_ms/330u)&1u?255u:28u);
     if(pat_queue==p+1u)return smk_dim(blue,(fm1_ms/250u)&1u?240u:45u);
     if(!(pat_used>>p&1u))return smk_dim(C_RED,PF_SLOT_EMPTY);
     if(p==set.pat)return smk_dim(blue,pb_edited()?PF_SLOT_EDITED:PF_SLOT_SELECTED);
@@ -290,7 +291,17 @@ static uint16_t keyboard_pad_led(uint32_t p){
  if(local==7u)return pat.keyboard_selected==row?RGB(255,255,255):RGB(5,5,5);
  const keyboard_cfg_t*k=keyboard_row(&pat,row);
  if(local<4u){if(obv_patch_engine(&live_p[local])!=OBV_ANALOG)return smk_dim(C_DIMT,10);
-  unsigned sel=k->mode&&(local==k->part[0]||local==k->part[1]);return smk_dim(C_TRKC[local],row==kb_edit_row&&(kb_pad_down>>local&1u)?255u:sel?180u:local==seq_trk?90u:18u);}
+  /* Focus belongs to the single voice. A pair belongs to this row only. */
+  unsigned held=row==kb_edit_row?kb_pad_down:0u;
+  unsigned member=local==k->part[0]||local==k->part[1];
+  unsigned level=k->mode?(member?180u:18u):(local==seq_trk?90u:18u);
+  /* While choosing a new first part, preview that pad instead of a trio. */
+  if(held && !(held&(held-1u)) && k->mode &&
+     kb_pad_first!=k->part[0] && kb_pad_first!=k->part[1])
+      level=(held>>local&1u)?255u:18u;
+  else if((held>>local&1u)&&(!k->mode||member))level=255u;
+  return smk_dim(C_TRKC[local],level);
+ }
  return smk_dim(local==4?C_CREAM:local==5?PF_SLOT_BLUE:C_RED,k->mode==local-4u?220u:25u);
 }
 static uint32_t pf_page_request;
