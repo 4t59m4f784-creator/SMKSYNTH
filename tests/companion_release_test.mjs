@@ -40,3 +40,14 @@ for(const [name,count,patterns] of [
   await assert.rejects(readFile(new Blob([JSON.stringify(changed)])));
 }
 console.log('PASS Companion 1.5.0 and 1.5.1 identities, included sounds, projects and checksum rejection');
+
+// Navigation belongs in the page header. An unclosed logo link can wrap
+// the whole dialog, clip its buttons and navigate away on the next tap.
+const html=await bytes(new URL('../web/companion/index.html',import.meta.url),'utf8');
+for(const [id,close] of [['usbDialog','usbExit'],['recovery','restoreCancel']]){
+  const dialog=html.split(`<dialog id="${id}"`)[1]?.split('</dialog>')[0];
+  assert.ok(dialog?.includes(`id="${close}"`),id);
+  assert.doesNotMatch(dialog,/<a\b/i,id);
+  assert.match(dialog,/<div class="brand-logo">\s*<img [^>]*>\s*<\/div>/,id);
+}
+console.log('PASS USB read and restore dialogs have non-navigating, self-contained logos');
