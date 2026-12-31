@@ -115,7 +115,7 @@ with tempfile.TemporaryDirectory() as tmp:
     host=(ROOT/'tests/host.c').read_text().replace('host_out','host_output_name')
     (tree/'tests/host.c').write_text(host.replace('static int midi_get(',mock+'\nstatic int midi_get('))
     (tree/'handoff.c').write_text(test)
-    subprocess.run([os.environ.get('CC','cc'),'-std=c11','-O1',*shlex.split(os.getenv('CFLAGS','')),'-DOBV_HOST','-DOBV_DUAL_CORE=1',
+    subprocess.run([os.environ.get('CC','cc'),'-std=c11','-D_DEFAULT_SOURCE','-O1',*shlex.split(os.getenv('CFLAGS','')),'-DOBV_HOST','-DOBV_DUAL_CORE=1',
                     '-DBOARD_SMK37=1','-Dsection(x)=unused','-Ifirmware/src','-Ifirmware/gen',
                     'handoff.c','-lm','-o','verify'],cwd=tree,check=True)
     subprocess.run(['./verify'],cwd=tree,check=True)
