@@ -35,6 +35,10 @@
 #presets .preview .actions{gap:7px}
 #presets .preview .actions button{font-size:14px;padding:10px;flex:auto}
 #presets #audition{background:#82dfc1;color:#071c20;font-weight:700;border-color:#84e6cd}
+/* Reserve the full peak and gain readout even in silence. Wrap based on
+   panel width, never on the current reading, so keys stay under the fingers. */
+#presets .scope-label{flex-wrap:wrap;gap:4px 8px}
+#presets .scope-meter{flex:0 0 min(26ch,100%);margin-inline-start:auto;text-align:end;white-space:nowrap}
 #presets .scope{height:110px}
 /* Keep the visual separators inside the key hit areas, including both Cs. */
 #presets #keys{height:72px;margin:10px 0 16px;gap:0}
@@ -85,7 +89,6 @@
  #pads .pad{min-height:52px;justify-content:center;align-items:center;padding:4px 1px}
  #pads .pad b,#ptPads b{font-size:clamp(13px,4vw,18px)}
  #pads .dots{justify-content:center}
- #presets .scope-label{flex-wrap:wrap;gap:5px}
 }
 @media(max-width:480px){
  #presetViews{grid-template-columns:1fr 1fr}
