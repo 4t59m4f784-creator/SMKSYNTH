@@ -137,3 +137,9 @@ export function sleeve(full,amber=false){
  a.innerHTML=`<svg viewBox="0 0 174 174" width="100%" height="100%">${art}</svg>`;
  return a;
 }
+
+export function shelfState(){return {selected,sort};}
+export function restoreShelf(state){
+ selected=['all','included',...kinds].includes(state?.selected)?state.selected:'all';
+ sort=state?.sort==='name'?'name':'recent';
+}

@@ -13,7 +13,7 @@ const fmt=i=>String(i).padStart(2,'0');
 const range=n=>Array.from({length:n},(_,i)=>i);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
-export function openStudio(r,host){
+export function openStudio(r,host,saved){
  const d=document.createElement('dialog');d.id='studio';d.setAttribute('aria-label','Pattern Studio');
  const $=id=>d.querySelector('#st'+id),all=s=>d.querySelectorAll(s);
  const info=patternInfo(r),original=clone(r);
@@ -116,7 +116,7 @@ export function openStudio(r,host){
   loop=!loop;last=-1;state();
   if(playing){sync();monitor();}else msg('');
  };
- function close(){stop();host.tick=null;d.close();d.remove();}
+ function close(){stop();host.tick=null;host.draft=null;d.close();d.remove();host.remember?.();}
  $('Close').onclick=()=>{if(same(original,p)||confirm(tr('Discard changes?','Descartar alterações?')))close();};
  d.oncancel=e=>{e.preventDefault();$('Close').click();};
  $('Apply').onclick=()=>{try{host.apply(record(r,p));close();}catch(e){msg(e.message);}};
@@ -282,6 +282,7 @@ export function openStudio(r,host){
   $('Lane').value=lane;
   d.querySelector('aside').hidden=!len();
   tracks();roll();bars();if(len())inspect();state();cursor(last);if(recenter)center();
+  if(!drag)host.remember?.();
  }
  function hit(el){
   const cell=el?.closest('[data-i]');
@@ -368,6 +369,17 @@ export function openStudio(r,host){
   const before=drag.before;drag=null;commit(before);
  };
  d.onlostpointercapture=d.onpointercancel=cancel;
- tool(false);
+ // Recover only a draft for this exact pattern. Keep the original bank
+ // untouched until Apply, including when reloading halfway through a drag.
+ host.draft=()=>({slot:r.slot,source:r.data,p:drag?.before.p??p,t,j,size,lane,picked,writing,follow});
+ if(saved?.source===r.data&&saved.p instanceof Uint8Array&&saved.p.length===original.length&&
+    same(saved.p.slice(0,4),original.slice(0,4))&&range(4).every(i=>length(saved.p,i)<=256&&saved.p[header(i)+2]<=6)){
+  if(!same(original,saved.p))undo.push(snapshot());
+  p=saved.p.slice();t=clamp(saved.t|0,0,3);j=clamp(saved.j|0,0,Math.max(0,len()-1));
+  size=saved.size===32?32:16;$('Size').value=size;
+  lane=clamp(saved.lane|0,0,8);picked=Number.isInteger(saved.picked)?saved.picked:null;
+  follow=saved.follow!==false;
+ }
+ tool(saved?.writing===true);
  render(true);msg(tr('Select a note to inspect it','Selecione uma nota para ver os detalhes'));
 }

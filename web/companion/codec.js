@@ -112,6 +112,11 @@ export async function readFile(file){
  expect(j.format==='smksynth-companion-experimental'&&j.version===1,ui('Unrecognized file'));
  const {format,version,kind,payload}=j,body={format,version,kind,payload};
  expect(await digest(encoder.encode(JSON.stringify(body)))===j.sha256,ui('SHA-256 mismatch'));
+ return decodePayload(kind,payload);
+}
+// Share structural validation with the local working session. Imported files
+// still pass the format and SHA-256 checks above before reaching this point.
+export function decodePayload(kind,payload){
  if(kind==='project'){
   expect(payload?.patterns?.length===16&&typeof payload.name==='string',ui('Invalid project'));
   const patterns=payload.patterns.map((r,i)=>canonicalPattern(r,i));
