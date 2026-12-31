@@ -1,0 +1,22 @@
+/* The same panel runs standalone and inside the Companion iframe.
+   Cover descendants explicitly: a long press may hit a label inside a key. */
+:is(.instrument, #keys, #pads, #parts, #slots, #stSheet, .scope, button),
+:is(.instrument, #keys, #pads, #parts, #slots, #stSheet, button) * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+/* Keep scrolling and pinch zoom available outside held or dragged controls. */
+:where(button) { touch-action: manipulation; }
+#keys, .instrument :is(.hw, .pad, .dial, input[type="range"]) {
+  touch-action: none;
+}
+
+:is(.instrument, #parts, #stSheet) :is(input:not([type="range"]), textarea, select, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+  -webkit-user-drag: auto;
+}

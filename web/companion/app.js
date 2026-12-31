@@ -6,6 +6,7 @@ import {ui,language,bindLanguage} from './language.js?v=1.5.1';
 import {patchName,fromSession,fromBank,readFile,session,patternInfo,libraryPresets,makeFile,projectPayload,presetPayload,b64,editorDocument,factoryCatalog,instrumentCatalog,scenePreset,bytes} from './codec.js?v=1.5.1';
 import {readPreview,seedVerifiedBank} from './usb-read.js?v=1.5.1';
 import {comparison,destination} from './compare.js?v=1.5.1';
+import {previewKeyboard,resumePreview} from './preview-input.js?v=touch1';
 import {phraseFor,PHRASES} from './preview.js';
 import {groupedDocuments,collectionSounds,collectionMeta} from './library-model.js?v=p12';
 import * as lib from './storage.js?v=p19';
@@ -65,6 +66,7 @@ const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.classNa
 for(const c of categories){$('category').add(new Option(ui(c),c));$('categoryFilter').add(new Option(ui(c),c));$('previewStyle').add(new Option(ui(c),c));$('batchCategory').add(new Option(ui(c),c));}
 const blank=()=>{scopeGain=1;document.querySelectorAll('.scope').forEach(c=>{const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);});document.querySelectorAll('.scope-meter').forEach(e=>e.textContent='—');};
 function stop(){
+ presetStart=null;keys.reset();
 
  generation++;pendingSlot=null;playing=false;liveBpm=null;monitorMute=monitorSolo=0;if(audio){const {ctx,worklet}=audio;worklet?.port.postMessage({t:'shutdown'});worklet?.disconnect();void ctx.close().catch(()=>{});audio=null;}
  blank();document.querySelectorAll('.track i').forEach(e=>e.style.width='0');$('play').textContent='▶ PLAY';$('transportInfo').textContent=ui('Stopped');document.querySelectorAll('.pad.queued').forEach(p=>p.classList.remove('queued'));renderMonitor();
@@ -101,7 +103,8 @@ async function start(store,mode,draft=null){
  try{
   if(!window.AudioContext||!window.AudioWorkletNode||!window.isSecureContext)throw Error(ui('Use Chrome/Edge via localhost or HTTPS for audio.'));
   ctx=new AudioContext({sampleRate:44100,latencyHint:'interactive'});audio={ctx,worklet:null,mode,token};
-  await ctx.resume();if(ctx.sampleRate!==44100)throw Error(ui('44.1 kHz output not available.'));
+  if(mode==='pattern')await ctx.resume();else await resumePreview(ctx);
+  if(ctx.sampleRate!==44100)throw Error(ui('44.1 kHz output not available.'));
   const wasm=await getWasm();await ctx.audioWorklet.addModule('./audio-worklet.js?v=studio3');
   const studio=draft&&await digest(wasm)===previewBuild?{build:previewBuild,data:bytes(draft.data),slot:draft.slot}:null;
   if(token!==generation)throw Error('Cancelled');
@@ -283,16 +286,29 @@ $('applyBatch').onclick=()=>{const cat=$('batchCategory').value;if(cat)void setC
 let presetStart;
 async function ensurePreset(){
  if(!chosen||chosen.engine==='VOICE (legacy)')throw Error(ui('Unsupported preset engine'));
- if(audio?.mode==='preset'&&audio.worklet)return audio.worklet;
  if(presetStart)return presetStart;
- presetStart=start(session(project,{preset:chosen}),'preset');try{return await presetStart;}finally{presetStart=null;}
+ if(audio?.mode==='preset'&&audio.worklet){
+  const current=audio;
+  if(current.ctx.state==='suspended'||current.ctx.state==='interrupted')await resumePreview(current.ctx);
+  if(current!==audio)throw Error('Cancelled');
+  return current.worklet;
+ }
+ const pending=start(session(project,{preset:chosen}),'preset');
+ presetStart=pending;
+ try{return await pending;}finally{if(presetStart===pending)presetStart=null;}
 }
 function note(w,n,on){w.port.postMessage({t:'midi',st:on?144:128,d1:n,d2:on?100:0});}
-$('audition').onclick=async()=>{try{const w=await ensurePreset(),p=phraseFor(chosen,$('previewStyle').value);w.port.postMessage({t:'phrase',notes:p.notes});status(ui('Auditioning ')+chosen.name+' · '+p.category+ui(' phrase'));}catch(e){status(e.message);}};
-$('previewStyle').onchange=()=>send({t:'panic'});
+$('audition').onclick=async()=>{try{keys.reset();const w=await ensurePreset(),p=phraseFor(chosen,$('previewStyle').value);w.port.postMessage({t:'phrase',notes:p.notes});status(ui('Auditioning ')+chosen.name+' · '+p.category+ui(' phrase'));}catch(e){if(e.message!=='Cancelled')status(e.message);}};
+$('previewStyle').onchange=()=>{keys.reset();send({t:'panic'});};
 
-for(let i=0;i<13;i++){const b=node('button',[1,3,6,8,10].includes(i)?'black':'',i===0?'C':i===12?'C':'');const n=60+i;let held=false,w=null;b.onpointerdown=async e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held=true;try{w=await ensurePreset();if(held)note(w,n,true);}catch(err){status(err.message);}};const up=()=>{held=false;if(w)note(w,n,false);w=null;};b.onpointerup=up;b.onpointercancel=up;b.onlostpointercapture=up;$('keys').append(b);}
-window.addEventListener('blur',()=>send({t:'panic'}));document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+const keys=previewKeyboard(ensurePreset,note,error=>status(error.message));
+for(let i=0;i<13;i++){
+ const b=node('button',[1,3,6,8,10].includes(i)?'black':'',i===0?'C':i===12?'C':'');
+ keys.bind(b,60+i);
+ $('keys').append(b);
+}
+window.addEventListener('blur',()=>{keys.reset();send({t:'panic'});});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 const download=(o,name)=>{const url=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'})),a=node('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);};
 const filename=s=>s.replace(/[^a-z0-9_-]/gi,'_').slice(0,65)||'smksynth';
 const protectProject=()=>{if(project.patterns.some(r=>r&&!patternInfo(r).sceneValid))throw Error(ui('A saved pattern lacks its own scene; independent export is unsafe. Keep the original backup.'));};
@@ -364,7 +380,7 @@ function editorStore(doc,preset=null){return session(doc,{startSlot:selected,pre
 function launchEditor(preset=null){
  if(editorFrame){if(!confirm(ui('Discard unapplied simulator edits?')))return;closeEditor();}
  stop();editorDoc=currentEditorDoc();editorPreset=preset;editorPresetId=null;setTab('simulator');editorLayout(preset);
- const frame=node('iframe');frame.title=ui('SMKSYNTH integrated simulator');frame.allow='autoplay; midi; midi-sysex';frame.src='./editor/?v=1.0-mw2&lang='+language;editorFrame=frame;$('editorHost').replaceChildren(frame);$('openSim').disabled=true;$('closeSim').hidden=false;
+ const frame=node('iframe');frame.title=ui('SMKSYNTH integrated simulator');frame.allow='autoplay; midi; midi-sysex';frame.src='./editor/?v=1.0-mw2-touch1&lang='+language;editorFrame=frame;$('editorHost').replaceChildren(frame);$('openSim').disabled=true;$('closeSim').hidden=false;
  $('editorStatus').textContent=preset?ui('Opening preset ')+preset.name+ui(' in an isolated edit buffer…'):ui('Loading ')+editorDoc.patterns.filter(Boolean).length+ui(' patterns and ')+editorDoc.presets.length+ui(' virtual user presets…');
 }
 function openPresetEditor(p){if(p.engine==='VOICE (legacy)'){status(ui('Unsupported preset engine'));return;}launchEditor(p);}
